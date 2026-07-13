@@ -1,0 +1,52 @@
+schema: 1
+story: '12.4'
+story_title: 'Additive registration'
+gate: PASS
+status_reason: 'As-built registration verified live in the composition root — workflows: { developStoryWorkflow } present at index.ts:48 with the existing weatherAgent composition untouched; tsc --noEmit clean (IV2). No code change in this verification PR.'
+reviewer: 'QA Engineer'
+updated: '2026-06-11T00:00:00Z'
+
+review_methodology: 'Adaptive strategy override: lite mode — direct tools only (no parallel agents). As-built verification of a single declarative composition-wiring line.'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-25T00:00:00Z'
+
+evidence:
+  tests_reviewed: 0
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2]
+    ac_gaps: []
+  notes: >-
+    AC1 (additive registration) verified: import at src/mastra/index.ts:22,
+    `workflows: { developStoryWorkflow }` constructor key at :48. AC2 / CR1 / NFR5
+    (existing composition unchanged) verified: weatherAgent (:31), scorers (:49),
+    storage (:57), logger (:70), observability (:78), editor (:89) all present and
+    untouched. IV1 (workflows key new/first entry), IV2 (`tsc --noEmit` exit 0),
+    IV3 (workflow resolves — import type-checks + downstream Epics 7–11 resolve it)
+    all satisfied. Registration shipped by Story 10.1 (commit b390a0c, PR #103);
+    this run re-confirms it holds today.
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'No security surface — declarative composition wiring; no secrets, no auth/payment code.'
+  performance:
+    status: PASS
+    notes: 'No runtime cost beyond one additional registry entry resolved at startup.'
+  reliability:
+    status: PASS
+    notes: 'Additive-only change (insertions: src/mastra/index.ts | 3 +); existing composition loads unchanged (CR1/NFR5). Guarded by tsc + mastra build.'
+  maintainability:
+    status: PASS
+    notes: 'Single composition root; annotated with a // Story 10.1 marker. Verified by type-check gate rather than a dedicated unit test (composition root does not load under node --experimental-strip-types — documented constraint).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'On merge of this verification PR, close GitHub issue #127 to clear the OPEN-vs-accepted tracker drift noted in the review report.'
+      refs: ['https://github.com/Gamaroff/syntact/issues/127']

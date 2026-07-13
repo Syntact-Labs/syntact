@@ -1,0 +1,60 @@
+schema: 1
+story: '15.5'
+story_title: 'Dogfood end-to-end proof — drive a real remediation task through developTaskWorkflow + new resume harness'
+gate: WAIVED
+status_reason: >-
+  Deterministic deliverable (AC3 resume harness + AC5 regression/typecheck/build gates + AC1 prereqs) is
+  complete with zero defects. AC2 (model-backed task.8 dogfood run) and AC4 (recording that run) are
+  DEFERRED by explicit maintainer decision (2026-06-17) and are out of scope for PR #196 — waived, not failed.
+reviewer: 'QA Engineer (qa-story, develop-story pipeline)'
+updated: '2026-06-17T14:05:00Z'
+
+top_issues:
+  - issue: 'AC2 (model-backed dogfood run of task.8 → real PR + standalone issue) deferred — not executed in this PR'
+    severity: medium
+    suggested_owner: po
+    waived: true
+  - issue: 'AC4 (record the dogfood run as the epic.14 eval, with run-time MAX_ITER/MAX_QA_CYCLES counts) deferred with AC2'
+    severity: low
+    suggested_owner: po
+    waived: true
+
+waiver:
+  active: true
+  reason: >-
+    AC2/AC4 deferred by maintainer decision (2026-06-17): the model-backed dogfood run is long-running,
+    non-deterministic, and outward-facing (creates a real PR-to-develop + standalone GitHub issue, consumes
+    the reserved task.8). It ships separately and will be recorded as the epic.14 abstraction eval once run.
+    The delivered scope (AC1, AC3, AC5) has no defects.
+  approved_by: 'maintainer (gamaroff)'
+
+quality_score: 90
+
+evidence:
+  tests_reviewed: 2
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 3, 5]
+    ac_gaps: [2, 4]
+    ac_gaps_reason: 'AC2/AC4 intentionally deferred (waived) — model-backed dogfood run out of scope for this PR'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'NFR8 asserted in the harness — fake git token never appears in serialized snapshot/state. No hardcoded secrets; token read from CRED_* env.'
+  performance:
+    status: PASS
+    notes: 'Harness round-trips in ~1s (warm 0.38s, cold 0.62s). NFR3 warm re-attach (no re-clone) proven via bogus-origin discrimination.'
+  reliability:
+    status: PASS
+    notes: 'Warm (re-attach) + cold (FR12a re-clone, sentinel restore) resume round-trips both green; task identity (taskId/workItemBranch/resolvedTaskFile) survives.'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors the existing resume-represent.harness.ts pattern; documented run command in the header; joins the suite via node --import tsx --test. Zero pipeline/ change (NFR7).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Drive the deferred model-backed task.8 dogfood run end-to-end; verify the task.8.* artifact set, PR-to-develop, and standalone issue; record run-time iteration counts to close AC2/AC4.'
+      refs: ['docs/tasks/task.8.per-role-model-config/', 'src/mastra/pipelines/develop-task/develop-task-workflow.ts']

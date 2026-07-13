@@ -1,0 +1,39 @@
+schema: 1
+story: '10.5'
+story_title: 'Lite-mode routing'
+gate: PASS
+status_reason: 'All ACs implemented and covered; npm test 479/479 pass (5 new routing scenarios); tsc --noEmit clean; additive change, no NFR or code-quality concerns.'
+reviewer: 'QA Engineer'
+updated: '2026-06-10T11:45:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-24T11:45:00Z'
+
+evidence:
+  tests_reviewed: 479
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5]
+    ac_gaps: []
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Pure routing logic; no new I/O surface beyond an existing guarded file read; no secrets/auth/crypto. Mapper called via .generate() only (ADR 0001).'
+  performance:
+    status: PASS
+    notes: 'Mapper runs at most once per QA loop (cycle 1; cycles 2+ reuse state.mapperContext) and only in standard mode with >2 ACs. storyText/workingDir reused — no added hot-path I/O. Loops bounded (≤5).'
+  reliability:
+    status: PASS
+    notes: 'detect-lite-mode-step guards the file read (fs.existsSync) and defaults to false/0. Routing predicate pure and total. QA loop cap/gate-exit/empty-diff/PR-diverged logic unchanged.'
+  maintainability:
+    status: PASS
+    notes: 'Pure predicate isolated with a 5-scenario spec covering all routing-table rows. Additive state. No any/@ts-ignore/console/non-null assertions. ESM + naming conventions followed.'
+
+recommendations:
+  immediate: []
+  future: []

@@ -1,0 +1,61 @@
+schema: 1
+task: 'task.64.e2e-run-report-and-file-runner'
+task_title: 'Closed-loop e2e (MVP): RunReport + file:// runner + baseline diff + nightly gate'
+gate: CONCERNS
+status_reason: 'All success criteria met and every deterministic check green; diff code review surfaced one medium correctness/robustness bug (runner never forces process exit — CI-hang risk) plus a low latent bug and two cleanups. Routing to qa-fix.'
+reviewer: 'QA Task Agent'
+updated: '2026-07-01T19:18:50Z'
+
+top_issues:
+  - id: CR-1
+    severity: medium
+    finding: 'run-e2e-file.ts ends with `await main()` and only sets process.exitCode; each scenario opens a Mastra + LibSQLStore never closed, so open handles can keep the event loop alive and hang the nightly CI job until timeout (interactive runner forces exit at scripts/pipeline.ts:234 for this reason).'
+    suggested_action: 'Force process exit after main resolves (mirror pipeline.ts), passing through the intended exit code.'
+    suggested_owner: dev
+  - id: CR-2
+    severity: low
+    finding: 'The scenario loop never resets the fixture module-level mutable state (calls / qaFixWriteCounter / codeReviewObject / codeReviewSequence) between iterations — harmless for the sole happy scenario but a latent cross-contamination bug once task.65 adds a second scenario.'
+    suggested_action: 'Reset fixture shared state (resetCalls / resetQaFixWriteCounter / setCodeReview) at the top of each scenario iteration.'
+    suggested_owner: dev
+
+waiver:
+  active: false
+
+quality_score: 90
+
+evidence:
+  tests_reviewed: 23
+  phases_verified: '5/5'
+  trace:
+    phases_covered: [1, 2, 3, 4, 5]
+    phases_with_issues: [4]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Secret-free by construction — file:// origins + in-process fake credential; e2e.yml has no secrets. creds surface unchanged.'
+  performance:
+    status: PASS
+    notes: 'Zero-token deterministic runner (~22s/scenario). Pure modules add negligible cost.'
+  reliability:
+    status: CONCERNS
+    notes: 'CR-1: missing forced exit risks a hung CI job. Cheap defensive fix pending in qa-fix.'
+  maintainability:
+    status: PASS
+    notes: 'Extraction is behaviour-identical (fullspine harness 16/16); pure modules well-documented; clear stable/volatile contract.'
+
+recommendations:
+  immediate:
+    - action: 'Force process exit in run-e2e-file.ts after main resolves (CR-1).'
+      refs: ['scripts/e2e/run-e2e-file.ts']
+  future:
+    - action: 'Reset fixture shared state per scenario (CR-2).'
+      refs: ['scripts/e2e/run-e2e-file.ts']
+    - action: 'Fix FIELD_SEVERITY completeness comment + drop redundant serialize re-parse (CR-3, CR-4).'
+      refs: ['src/mastra/evals/run-report-diff.ts', 'src/mastra/evals/run-report.ts']
+
+deployment_readiness:
+  staging: CONDITIONAL
+  production: CONDITIONAL
+  conditions:
+    - 'Apply CR-1 forced-exit fix before relying on the nightly e2e.yml gate.'

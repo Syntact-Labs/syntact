@@ -1,0 +1,66 @@
+schema: 1
+task: 'task.81.develop-task-dod-bookkeeping-acceptance'
+task_title: 'Harden develop-task acceptance: stop gating on read-only Success-Criteria checkboxes, deterministically author Progress Tracking, and fix the format:check-on-implementation-report interaction'
+gate: PASS
+status_reason: >-
+  All three code fixes (Phases 1-3) implemented and proven by new/updated unit specs; full suite 1509 pass /
+  0 fail, tsc 0 errors, biome clean. One low-severity code-review concern (scaffold ran every iteration) was
+  proactively fixed. Phase 4 (live multi-LLM benchmark) is a documented post-merge deferral, not a defect.
+reviewer: 'QA Engineer (develop-task pipeline, cycle 1)'
+updated: '2026-07-06T18:20:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 92
+
+evidence:
+  tests_reviewed: 1509
+  phases_verified: '3/4 (Phase 4 benchmark deferred post-merge)'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/secrets/network surface touched; pure string/markdown logic + a reused formatter seam.'
+  performance:
+    status: PASS
+    notes: 'Deterministic regex/string ops with negligible cost; no hot-path or per-token overhead.'
+  reliability:
+    status: PASS
+    notes: >-
+      Phase 3 directly REMOVES the reliability regression that motivated the task (format:check failing on
+      the pipeline''s own report). Phase 2 scaffold + Phase 3 format are best-effort/non-blocking (try-catch
+      / no-op without sandbox). Gate-authoritative acceptance preserved (SC #5).
+  maintainability:
+    status: PASS
+    notes: >-
+      Well-commented, mirrors existing patterns (finalise-deterministic, commit-step, lint/format gates);
+      new helper is pure + @mastra/core-free with a co-located spec; +8 finalise-ac specs.
+
+recommendations:
+  immediate: []
+  future:
+    - action: >-
+        Phase 4 — run the live committed-SHA multi-LLM dogfood-task1 benchmark (target >= ~5/6) and confirm
+        dogfood-story1 still 6/6, post-merge. Evidences SC #1 and the benchmark portion of SC #6.
+      refs: ['docs/tasks/task.81.develop-task-dod-bookkeeping-acceptance/task.81.develop-task-dod-bookkeeping-acceptance.md']
+
+deployment_readiness:
+  staging: APPROVED
+  production: CONDITIONAL
+  conditions:
+    - 'Post-merge: run the Phase 4 multi-LLM acceptance benchmark to confirm the >=5/6 target empirically.'
+
+code_review:
+  bugs_found: 0
+  cleanups_found: 0
+  blocking: 'code_review_blocking=true (pipeline) — 0 high-confidence bugs, gate unaffected'
+  notes: >-
+    One low-severity/medium-confidence semantic concern (scaffolder ran on every non-halted iteration,
+    risking a premature "Implementation completed" record) was proactively fixed by gating the scaffold on
+    a completed status (ready-for-review/accepted). Re-verified: tsc 0 errors, 31 targeted specs pass.

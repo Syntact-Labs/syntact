@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.7.adr-porting-map'
+task_title: 'ADR 0002 — skill-to-workflow porting map'
+gate: PASS
+status_reason: 'Documentation task — authored adr.0002.skill-to-workflow-porting-map.md mirroring ADR 0001. All functional, accuracy, and code-quality success criteria met: (A) inventory complete (12 mechanisms, each PORT/REPLACE/OMIT with file-level evidence), (B) porting template + Mermaid decision flowchart present, structure mirrors ADR 0001. Every disposition was verified against src/mastra/ by a 2-agent pre-pass (6 PORT/REPLACE confirmed in code, 3 OMIT confirmed absent) — anti-hallucination check passed. Links resolve; Mermaid well-formed. No src/mastra change. Two tracking criteria are deferred-by-design (remediation-plan row → epic.14; issue close → finalise/merge).'
+reviewer: 'QA Engineer'
+updated: '2026-06-16T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 96
+
+evidence:
+  tests_reviewed: 0
+  phases_verified: '5/5 (authoring phases; QA + DoD ahead)'
+  trace:
+    criteria_covered: ['functional (4/4)', 'accuracy (2/2)', 'code-quality (3/3)']
+    criteria_deferred: ['migration/tracking: remediation-plan row (epic.14 branch)', 'migration/tracking: issue close (on merge — finalise)']
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Documentation-only change. No code, no secrets, no runtime surface. ADR records decisions already realised by the shipped port.'
+  performance:
+    status: PASS
+    notes: 'N/A — no src/mastra change; npm test / tsc not exercised. Doc PR passes CI typecheck/lint/test unchanged.'
+  reliability:
+    status: PASS
+    notes: 'Self-contained: one new ADR file + one additive See-also line in ADR 0001 + task-doc tracking updates. Rollback is reverting the docs PR; nothing depends on the ADR at merge time.'
+  maintainability:
+    status: PASS
+    notes: 'Net maintainability improvement: ADR 0002 canonicalises previously-scattered porting decisions and makes deliberate omissions explicit/defensible, so epic.14/epic.15 cite it instead of re-litigating. Mirrors ADR 0001 voice and structure; naming follows DOTS convention.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'On the epic.14 branch (where pipeline-review-remediation-plan.md is maintained), set the task.7 tracker row → Done and add the Phase 2 ADR link + Change Log entry. Deferred here to avoid a cross-branch merge conflict (same precedent as task.5).'
+      refs: ['docs/development/pipeline-review-remediation-plan.md']
+    - action: 'Story 14.6 (acceptance gate, FR8) verifies this ADR against its criteria once epic.14 picks it up — track to closure there.'
+      refs: ['docs/prd/development/prd.pipeline-framework/epics/epic.14.pipeline-framework-extraction/stories/story.14.6.adr-porting-map/']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

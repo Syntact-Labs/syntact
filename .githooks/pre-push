@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+# task.100 — local CI governance: block a push if any gate is red.
+#
+# Runs the same four-gate sequence as .github/workflows/ci.yml's `verify` job
+# (and the future Bitbucket Pipelines production CI): typecheck → lint → registry → test.
+# Installed automatically by the `prepare` npm script (git config core.hooksPath .githooks).
+#
+# Bypass in a genuine emergency with:  git push --no-verify
+set -e
+
+echo "▶ pre-push gate: typecheck → lint → sync-registry --check → test"
+
+npm run typecheck
+npm run lint
+npm run sync-registry -- --check
+npm test
+
+echo "✓ pre-push gate passed — push proceeding"

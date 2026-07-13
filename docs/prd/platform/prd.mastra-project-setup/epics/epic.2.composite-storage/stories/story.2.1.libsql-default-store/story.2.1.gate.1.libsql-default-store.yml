@@ -1,0 +1,54 @@
+schema: 1
+story: '2.1'
+story_title: 'Install & wire LibSQL default store'
+gate: PASS
+status_reason: 'Deliverable (LibSQL default store) is live and merged via Story 2.2 PR #15; all ACs verified, tsc clean, DB git-ignored, registration additive.'
+reviewer: 'QA Engineer'
+updated: '2026-06-02T00:00:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-16T00:00:00Z'
+
+# Context: Story 2.1 was never developed on its own branch; its entire scope shipped
+# as the `default` arm of the MastraCompositeStore under the accepted Story 2.2
+# (PR #15, commit 5b38a5d). This is a reconciliation QA pass producing co-located
+# artifacts for the audit trail. No PR comment posted (only relevant PR is merged
+# and belongs to Story 2.2; current epic branch has no PR). Per user decision.
+
+evidence:
+  tests_reviewed: 0 # no automated test runner configured (intentional, per tech-stack.md)
+  risks_identified: 0 # no qa-planning risk/test-design artifacts existed
+  trace:
+    ac_covered: [1, 2] # AC1, AC2 fully covered
+    ac_gaps: []
+    iv_covered: [2] # IV2 fully covered
+    iv_delegated: [1] # IV1 (Studio manual run) confirmed at code level + relied on Story 2.2 QA
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'No secrets; local file: store, no network/auth surface; authToken unused.'
+  performance:
+    status: PASS
+    notes: 'Local file-backed store; negligible impact; no hosted dependency.'
+  reliability:
+    status: PASS
+    notes: 'Mastra auto-inits core schema; additive registration; documented Simple rollback.'
+  maintainability:
+    status: PASS
+    notes: 'Single composition root; additive ESM/named-export style; exemplary docs. No test runner by design (tech-stack.md); NFR1 tsc gate clean.'
+
+low_issues:
+  - issue: 'IV1 (Studio manual run) confirmed at code level + via Story 2.2 QA, not independently re-executed this pass'
+    severity: low
+    suggested_owner: dev
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'If an independent IV1 re-run is ever desired, boot npm run dev and invoke weatherAgent with the store attached'
+      refs: ['src/mastra/index.ts']

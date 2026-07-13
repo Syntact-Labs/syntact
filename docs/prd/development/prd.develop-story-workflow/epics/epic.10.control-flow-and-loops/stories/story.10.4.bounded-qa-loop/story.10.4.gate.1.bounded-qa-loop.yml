@@ -1,0 +1,26 @@
+schema: 1
+story: "10.4"
+story_title: "Bounded QA loop (.dountil, ≤5 cycles)"
+gate: PASS
+status_reason: "All ACs/IVs implemented and traced; 474/474 tests pass (12 new), tsc --noEmit clean. Pure R3-19 gate-exit logic extracted to isQaGateExit and fully unit-tested; step-level behaviours verified by tsc + Manual Testing Steps per the documented strip-types constraint."
+reviewer: "QA Story Agent"
+updated: "2026-06-10T00:00:00Z"
+quality_score: 100
+top_issues: []
+waiver: { active: false, reason: null, approved_by: null }
+evidence:
+  tests_reviewed: 474
+  risks_identified: 1
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    ac_gaps: []
+nfr_validation:
+  security: { status: PASS, notes: "fetchPrState threads the per-run git token from requestContext (NFR8); no hardcoded secrets; credential read via requestContext.get('gitCredential')." }
+  performance: { status: PASS, notes: "Loop bounded at MAX_QA_CYCLES=5; cap enforced before agents; agent work confined to the Epic 6 sandbox." }
+  reliability: { status: PASS, notes: "R3-8 null-PR-state re-poll then optimistic OPEN; try/catch on fetchPrState + hasWorkingDiff; cap + truncated + unfixable + PR-diverged + qa-fix-blocker all set qaHalted with escalation entries." }
+  maintainability: { status: PASS, notes: "Mirrors develop-loop-body-step patterns; pure isQaGateExit extracted + 12 unit scenarios; tsc clean. Low-severity: runRepoTests is replicated (not shared) from develop-loop-body-step — deliberate, documented in-code to avoid refactoring a working file." }
+recommendations:
+  immediate: []
+  future:
+    - action: "Consider extracting the shared runRepoTests helper into a sibling module so develop-loop-body-step and qa-loop-body-step import one copy."
+      refs: ["src/mastra/workflows/develop-story/steps/qa-loop-body-step.ts", "src/mastra/workflows/develop-story/steps/develop-loop-body-step.ts"]

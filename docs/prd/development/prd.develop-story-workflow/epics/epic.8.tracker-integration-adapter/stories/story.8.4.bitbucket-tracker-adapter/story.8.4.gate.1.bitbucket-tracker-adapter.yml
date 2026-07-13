@@ -1,0 +1,43 @@
+schema: 1
+story: '8.4'
+story_title: 'Bitbucket implementation (REST v2 PRs)'
+gate: PASS
+status_reason: 'All 7 ACs and 4 IVs implemented and fully test-covered (8 co-located node:test cases); full suite 165/165 green; tsc --noEmit clean; IV4 verified (no change to index.ts or package.json, no new dependency). Token is sent as a Bearer header and never logged (asserted in-test).'
+reviewer: 'QA Engineer'
+updated: '2026-06-08T00:00:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-22T00:00:00Z'
+
+evidence:
+  tests_reviewed: 8
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6, 7]
+    ac_gaps: []
+    iv_covered: [1, 2, 3, 4]
+  traceability_matrix: '.summaries/qa-traceability-matrix.md'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Token injected via TrackerContext, sent only as Authorization: Bearer header in the factory, never logged. Spec asserts the warn line on failure excludes "token". No hardcoded secrets.'
+  performance:
+    status: PASS
+    notes: 'Bounded retry (withRetry attempts: 2); list-before-write is a single GET; no unbounded loops. Library code, no runtime hot path concern.'
+  reliability:
+    status: PASS
+    notes: 'Every in-scope method routes through nonBlocking(withRetry(...)) (FR16/NFR2) — a forced rejection logs-and-returns (openPR -> { url: "" }, postPRComment -> void). Idempotent create-or-return + marker-keyed upsert (ADR 0001 invariant 4). All paths verified by IV1/IV2/IV3 tests.'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors merged 8.2/8.3 sibling patterns; injected structural BitbucketClient seam keeps the core HTTP-runtime-free and type-strippable. 8 co-located tests, 100% AC/IV coverage. No any/ts-ignore/console.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Story 8.5 wiring: register bitbucketTrackerFactory in resolveTracker() defaults and populate pr.number/marker at call sites.'
+      refs: ['src/mastra/tools/develop-story/tracker/resolve-tracker.ts']

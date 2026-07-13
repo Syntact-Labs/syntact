@@ -1,0 +1,8 @@
+{
+  "step": "5-6-qa-loop",
+  "subagent": "qa-traceability-mapper",
+  "status": "success",
+  "artifact": "docs/tasks/task.61.qa-loop-finalise-acceptance-fixes/.summaries/qa-traceability-matrix.md",
+  "summary": "Mapped task.61 Success Criteria to implementing code + test evidence (F1/F2/F3/F6).",
+  "timestamp": "2026-07-01"
+}

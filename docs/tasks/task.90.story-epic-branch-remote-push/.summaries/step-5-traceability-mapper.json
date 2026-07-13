@@ -1,0 +1,8 @@
+{
+  "subagent": "qa-traceability-mapper",
+  "step": "5-6",
+  "task": "task.90",
+  "artifact": "docs/tasks/task.90.story-epic-branch-remote-push/.summaries/qa-traceability-matrix.md",
+  "summary": "7 success criteria mapped: 5 full coverage, 1 partial (SC4 Phase-2 PR-miss warn/report-note path — code-verified only, no dedicated spec because create-pr-step can't load under strip-types), 1 integration (SC2 live dogfood deferred; file:// fullspine harness stands in).",
+  "flags": ["SC4 partial spec coverage", "SC2 live proof deferred"]
+}

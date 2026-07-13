@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.26.qa-loop-pre-judge-gates'
+task_title: 'Wire StaticGate + TestRunnerGate into QA loop with anti-stagnation indicator'
+gate: PASS
+status_reason: 'All success criteria met; Steps 2b/2c/2d wired per the corrected (review.1) spec; tsc/lint/format clean, npm test exit 0, new harness 3/3. No HIGH/MEDIUM issues; all NFRs PASS.'
+reviewer: 'QA Engineer'
+updated: '2026-06-21T01:30:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 3
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'NFR9 sandbox seam preserved — Test Runner Gate reads package.json and runs the suite via runRepoCommand(sandbox, …), never host child_process. No secrets, no new external surface.'
+  performance:
+    status: PASS
+    notes: 'Gates are deterministic and cheap; the change reduces LLM cost (Static FAIL → zero-token HALT; Test FAIL → skips judge + mapper). No measurable runtime regression.'
+  reliability:
+    status: PASS
+    notes: 'Static FAIL HALTs cleanly via onHaltAt; gate guarded on sandbox presence (absence → SKIP, no regression). gate definite-assignment proven (tsc clean). Cap check and resume branch unchanged.'
+  maintainability:
+    status: PASS
+    notes: 'Additive sub-steps with clear comments and source refs; buildGateFromTestVerdict exported for test isolation; 3-scenario harness; follows coding-standards.md (ESM, named exports, no ext on relative imports).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'If a live model + sandbox harness becomes available, extend scenarios B/C to a full createQaLoopBodyStep.execute() pass (Step 4 testTriageAgent currently blocks full isolation). Tracked as a LOW observation, not blocking.'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.harness.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

@@ -1,0 +1,7 @@
+{
+  "step": "5-traceability-mapper",
+  "subagent": "Explore",
+  "produced": "docs/prd/development/prd.develop-story-workflow/epics/epic.8.tracker-integration-adapter/stories/story.8.5.wire-tracker-into-stages/.summaries/qa-traceability-matrix.md",
+  "summary": "11 criteria mapped (7 ACs + 4 IVs). Coverage: 10 full + 1 partial (AC6 architectural invariant via source-structure determinism) + 0 none.",
+  "result": "ok"
+}

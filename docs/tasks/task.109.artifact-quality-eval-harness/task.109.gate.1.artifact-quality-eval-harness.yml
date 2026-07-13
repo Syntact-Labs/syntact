@@ -1,0 +1,52 @@
+schema: 1
+task: 'task.109.artifact-quality-eval-harness'
+task_title: 'Artifact-quality eval harness + model comparison'
+gate: PASS
+status_reason: 'All four build phases complete with full unit coverage (npm test 1714/1714), typecheck + lint clean; determinism + test-realness ground-truth gates verified offline; two advisory code-review findings addressed proactively. Phase 5 live matrix deferred (cost/credential-gated) and documented — not a blocker for the harness deliverable.'
+reviewer: 'QA Engineer'
+updated: '2026-07-11T18:55:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 55
+  phases_verified: '4/5 (Phase 5 live matrix deferred — harness offline-verified)'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Attribution reuses modelTierIds (id strings only, no url/apiKey); grader is blind to code-model identity; no secrets logged; capture writes to gitignored .e2e only.'
+  performance:
+    status: PASS
+    notes: 'Objective scoring is pure/deterministic (zero tokens); grader diff capped at 24k chars; --max-tokens per cell; --dry-run re-scores for free.'
+  reliability:
+    status: PASS
+    notes: 'Capture + relocate are opt-in (E2E_EVAL_CAPTURE) and non-fatal (git-diff failures warn + record empty); normal dogfood runs byte-unchanged; idempotent trend append by runId.'
+  maintainability:
+    status: PASS
+    notes: 'All new eval modules are zod-only / @mastra/core-free (strip-types-safe), co-located *.spec.ts, mirror the existing run-report/live-trend patterns; no parallel attribution path.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'CR-1 (addressed 1bffe43): non-accepted run gates now map to fail (penalised) not unknown (excluded).'
+      refs: ['scripts/e2e/eval-matrix.ts']
+    - action: 'CR-2 (addressed 1bffe43): dropped redundant E2E_LIVE_MAX_TOKENS env from the matrix cell spawn.'
+      refs: ['scripts/e2e/eval-matrix.ts']
+    - action: 'Run the deferred live ≥2-model matrix on story.1.1 when creds + token budget are available; append the first real comparison rows and update docs/testing/eval-matrix-2026-07-11.md.'
+      refs: ['scripts/e2e/eval-matrix.ts', 'docs/testing/eval-matrix-2026-07-11.md']
+    - action: 'Wire AC → test mapping for the matrix runner (dogfood ACs live in the dogfood repo); currently unscored (null) for live cells in v1.'
+      refs: ['scripts/e2e/eval-matrix.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

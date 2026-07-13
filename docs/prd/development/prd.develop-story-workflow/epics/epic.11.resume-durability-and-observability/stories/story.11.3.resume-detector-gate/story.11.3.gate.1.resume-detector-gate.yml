@@ -1,0 +1,41 @@
+schema: 1
+story: '11.3'
+story_title: 'Resume-detector + artifact re-verification gate'
+gate: PASS
+status_reason: 'Additive resume-detector gate + re-verification + commit-stage re-entry idempotency, fully implemented and verified. tsc --noEmit clean (verifies the @mastra/core gate step + workflow wiring per the story strip-types strategy), 504/504 node:test, mastra build successful. 5/7 ACs have full unit coverage; AC3/AC4 are partial only at the harness-integration level the story explicitly defers to a live driver — no omitted logic.'
+reviewer: 'QA Engineer'
+updated: '2026-06-10T00:00:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-24T00:00:00Z'
+
+evidence:
+  tests_reviewed: 23
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 5, 6, 7]
+    ac_gaps: [3, 4]   # partial — harness-level integration (IV2/IV3) deferred to live driver by the story's testing strategy; unit logic present + tsc-verified
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'NFR8 honoured — the gate reads artifacts read-only and writes no secret to state/logs; commit-stage push helpers scrub credentials from error messages (scrub regex) and resolve tokens only transiently. No hardcoded secrets; no `any`/@ts-ignore in new code.'
+  performance:
+    status: PASS
+    notes: 'Fresh-run short-circuit avoids the model call on the common new-run path; the gate is otherwise one bounded agent call + read-only artifact/git reads. No loops, no N+1.'
+  reliability:
+    status: PASS
+    notes: 'HALT preserves the snapshot (terminalReason=halt → classifyCleanup preserve, D2), keeping the run resumable; commit-stage re-entry converges (push-existing / no-op) instead of surfacing the empty-staging throw; safeGit reads are best-effort with fallbacks so re-verification never crashes the gate.'
+  maintainability:
+    status: PASS
+    notes: 'Pure decision helper (resume-gate-decision.ts) is @mastra/core-free with 9 co-located node:test cases; commit re-entry helpers injectable + 5 new cases; state extended additively (no migration, CR2); QA-cycle reconstructed from latestNum (CR6). Follows ESM/named-export/zod-describe conventions and ADR 0001 §§2-4.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Run harness-level IV1–IV4 in a live driver (artifact-delete re-run, HALTed-then-reinvoked offer, external-edit delta, kill-between-commit-and-push resume) before the epic branch merges to develop — these exercise AC3/AC4 integration paths that are unit-/tsc-verified but not harness-verified in this pipeline.'
+      refs: ['src/mastra/workflows/develop-story/steps/resume-detector-gate-step.ts', 'src/mastra/workflows/develop-story/steps/commit-step.ts']

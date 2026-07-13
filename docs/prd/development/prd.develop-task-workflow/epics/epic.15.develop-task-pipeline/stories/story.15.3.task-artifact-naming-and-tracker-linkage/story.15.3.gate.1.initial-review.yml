@@ -1,0 +1,54 @@
+schema: 1
+story: '15.3'
+story_title: 'Task artifact naming (task.{id}.* report) + standalone tracker linkage (no epic parent)'
+gate: PASS
+status_reason: 'All 6 ACs implemented and verified; additive change keeps developStoryWorkflow byte-identical (CR1) and tracker transport untouched (CR4). Full suite 712/712 green, tsc clean.'
+reviewer: 'QA Engineer'
+updated: '2026-06-17T11:30:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-07-01T11:30:00Z'
+
+evidence:
+  tests_reviewed: 712
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6]
+    ac_gaps: []
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'No auth/secrets/crypto touched; tracker transport untouched; no new external calls. issueRef source generalization is a string-field read change only.'
+  performance:
+    status: PASS
+    notes: 'Pure string/schema changes (stem composition, optional zod field); no hot-path or I/O impact. nextReportNumber regex unchanged.'
+  reliability:
+    status: PASS
+    notes: 'Additive optional reportBaseName field — old LibSQL snapshots deserialize cleanly (CR2). Story path byte-equivalent (reportStem absent ⇒ identical names; issueRef ?? storyId fallback unchanged). 712/712 tests pass.'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors the established 15.2 workItemBranch seam; thorough JSDoc; co-located strip-types-safe specs (task-artifact-naming.spec.ts + 5 reportStem cases). tsc --noEmit clean.'
+
+trace:
+  totals:
+    requirements: 6
+    full: 3
+    partial: 2
+    integration: 1
+    none: 0
+  uncovered: []
+  notes: >
+    AC1 and AC4 are intentionally type/regression-verified rather than unit-tested in isolation:
+    the `@mastra/core`-backed steps cannot be imported from a strip-types spec (project memory:
+    test-runner-strip-types-constraints), so they are verified via tsc --noEmit +
+    develop-story-workflow.spec.ts + the 8 pipeline/tracker/*.spec.ts (all green). This matches
+    the story's own AC5/AC6 verification strategy — not a coverage gap.
+
+recommendations:
+  immediate: []
+  future: []

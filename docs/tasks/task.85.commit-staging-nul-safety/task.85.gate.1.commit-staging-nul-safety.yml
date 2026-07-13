@@ -1,0 +1,55 @@
+schema: 1
+task: 'task.85.commit-staging-nul-safety'
+task_title: 'NUL-safe scoped staging in commit.ts'
+gate: PASS
+status_reason: 'All 9 success criteria met; the 5 scope-relevant reads are NUL-safe with guard semantics byte-identical; full suite 1743 pass / 0 fail incl. 2 new real-repo non-ASCII cases; tsc + biome clean; code review clean.'
+reviewer: 'QA Engineer'
+updated: '2026-07-13T09:40:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 58
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+  full_suite: '1743 pass / 0 fail'
+  traceability_matrix: '.summaries/qa-traceability-matrix.md (9 SCs mapped)'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No security surface touched — parse-format change only; credential/scrub handling untouched. No new dependencies.'
+  performance:
+    status: PASS
+    notes: 'No added git round-trips — `-z` is a flag on the existing five reads; no extra process spawns.'
+  reliability:
+    status: PASS
+    notes: 'Closes a latent crash (fatal git add) + false-positive (guard false-leak) class for special-character filenames. Rollback is an isolated single-file revert; forward-fix (`-c core.quotePath=false`) documented.'
+  maintainability:
+    status: PASS
+    notes: 'Small, well-documented `splitGitLinesNul` sibling to `splitGitLines`; the five reads read clearly; two out-of-scope reads correctly left on newline parse; comprehensive real-repo + fakeRunner coverage.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional tidy: `reportOutOfScopeUntracked`s `git status --porcelain` read still C-quotes a non-ASCII path in its advisory log line (observability-only — never throws or stages). Not a crash/leak; explicitly out of task.85 scope (§4). A future `-z` pass (porcelain `-z` changes the record parse) could make the advisory exact.'
+      refs: ['src/mastra/pipeline/tools/commit.ts']
+
+code_review:
+  bugs: 0
+  cleanups: 0
+  blocking_mode: true
+  promoted_to_gate: 0
+  notes: 'Adversarial diff review (code_review_blocking=true) returned no findings. Confirmed exactly the 5 scope-relevant reads switched to `-z`+splitGitLinesNul; the 2 out-of-scope reads (stageFormatHeal length-check, empty-staging truthiness) correctly left newline; argv positioning valid; splitGitLinesNul filters trailing NUL without trimming; spec mock delimiter/argv consistent with no missed churn; both new real-repo tests non-vacuous.'
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

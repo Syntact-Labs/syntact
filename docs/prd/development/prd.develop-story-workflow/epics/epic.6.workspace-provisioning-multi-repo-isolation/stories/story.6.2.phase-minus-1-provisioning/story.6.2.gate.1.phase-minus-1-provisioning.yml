@@ -1,0 +1,42 @@
+schema: 1
+story: '6.2'
+story_title: 'Phase -1 provisioning (clone into per-runId working dir)'
+gate: PASS
+status_reason: 'All 5 ACs implemented and verified; 17/17 tests pass; tsc clean; IV1–IV5 confirmed; no TypeScript violations; no FR21 violations; missing specs for workspace.ts/provision-step.ts/state.ts are documented architectural decisions consistent with Story 6.1 precedent.'
+reviewer: 'QA Agent'
+updated: '2026-06-06T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 17
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5]
+    ac_gaps: []
+    notes: 'AC5 (state schema) is tsc-only coverage by documented design; no runtime gap'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth surface; execFile with array args (no shell injection); ProvisionError messages contain only paths/URLs; no secrets; no target-repo code execution'
+  performance:
+    status: PASS
+    notes: 'execFile+promisify properly async; one-time clone per runId; repoRoot is an in-memory requestContext lookup'
+  reliability:
+    status: PASS
+    notes: 'Clone failure and missing-docs/ both return clean blocking outcome; docs-as-file edge case handled; setState + requestContext.set both written on success path'
+  maintainability:
+    status: PASS
+    notes: '17/17 tests, tsc strict clean; self-contained helpers; named exports; kebab-case files; comments explain WHY; no deep relative chains'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Add workspace.spec.ts integration test when Workflow Foundation epic assembles the workflow (Epic 12)'
+      refs: ['src/mastra/workspace/develop-story/workspace.ts']

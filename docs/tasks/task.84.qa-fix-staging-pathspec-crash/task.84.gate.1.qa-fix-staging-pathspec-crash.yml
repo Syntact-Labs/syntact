@@ -1,0 +1,90 @@
+schema: 1
+task: 'task.84.qa-fix-staging-pathspec-crash'
+task_title: 'Harden qa-fix commit staging against stale-path git-add crashes'
+gate: PASS
+status_reason: >-
+  Re-review (cycle 2): CR-1 fixed — the drop-log now derives its set from git staged state so a staged
+  deletion is not false-flagged (regression assertion added; commit fdc20fb). CR-2 reclassified as a
+  pre-existing, repo-wide, out-of-task.84-scope future item (the task.42 guard's own name-only read
+  C-quotes too and would false-leak-throw independent of this change). No in-scope blocking/concern
+  issues remain. tsc clean, commit.spec 51/51, full npm test 1538/1538, biome clean.
+reviewer: 'QA Engineer'
+updated: '2026-07-07T01:00:00Z'
+
+top_issues: []
+
+resolved_issues:
+  - id: CR-1
+    severity: medium
+    status: closed
+    fixed_date: '2026-07-07'
+    finding: >-
+      The `existsSync`-based drop-log false-reported a reported tracked-file the agent DELETED (staged as
+      a deletion by the tracked-mods add) as "dropped … absent from the worktree".
+    resolution: >-
+      Drop set now derived from git staged state — entries present in `git diff --cached --name-only` are
+      excluded before the existsSync check. A staged deletion is no longer false-flagged; a genuine
+      phantom (absent from disk AND unstaged) still logs. Verified by the tracked-deletion regression test.
+  - id: CR-2
+    severity: low
+    status: descoped
+    finding: >-
+      `git ls-files -o` C-quotes non-ASCII paths; the enumerated quoted literal fed to `git add` could
+      fatal for special-char filenames.
+    resolution: >-
+      DESCOPED from task.84 — pre-existing, repo-wide limitation: the task.42 leak guard's own
+      `git diff --cached --name-only` C-quotes too and would false-leak-throw regardless of this change,
+      so `-z` on the enumeration alone cannot achieve no-throw. A correct fix NUL-delimits every
+      name-listing call incl. the §4-protected guard → tracked as a separate future NUL-safety task.
+      Documented inline in commit.ts and in the QA report.
+
+waiver:
+  active: false
+
+bug_resolution:
+  bugs_fixed: 1
+  bugs_descoped: 1
+  fix_date: '2026-07-07'
+  total_iterations: 1
+  verification_method: 'tsc + commit.spec (51/51) + full npm test (1538/1538) + biome'
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 51
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: [1]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/secrets/crypto touched; git-runner is injected; no new external surface.'
+  performance:
+    status: PASS
+    notes: 'One `git ls-files -o` replaces the old `git add`; drop-log uses cheap existsSync stats. No token cost, negligible git round-trips.'
+  reliability:
+    status: PASS
+    notes: >-
+      Primary goal met — a stale/phantom reported path no longer fatals staging or halts the pipeline
+      before finalise. task.42 leak guard (assertStagedWithinScope) unchanged and still fails closed on
+      over-scope. CR-2 is a residual reliability edge (non-ASCII names) routed to qa-fix.
+  maintainability:
+    status: PASS
+    notes: 'Surgical, well-commented change; injectable-runGit boundary preserved for the staging path; 3 new + 4 updated specs.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: >-
+        NUL-safety hardening (CR-2): make the whole scoped-staging path — the new-files `ls-files -o`
+        enumeration, the tracked-mods `git diff --name-only`, and the task.42 `assertStagedWithinScope`
+        guard reads — `-z`/NUL-delimited so a non-ASCII/control-char filename can neither fatal `git add`
+        nor false-leak the guard. Pre-existing + repo-wide; a separate task (touches §4-protected guard semantics-adjacent code).
+      refs: ['src/mastra/pipeline/tools/commit.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

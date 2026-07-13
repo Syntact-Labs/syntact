@@ -1,0 +1,64 @@
+schema: 1
+task: 'task.56.deterministic-format-gate'
+task_title: 'Deterministic Format Gate — self-heal prettier/biome format failures in the QA loop'
+gate: CONCERNS
+status_reason: 'All 4 phases implemented; tsc/Biome clean; 115 unit specs pass. Adversarial diff code review found one medium scope-leak defect against the task''s own Risk #1 mitigation plus two low/efficiency hardening items — routed to qa-fix.'
+reviewer: 'QA Engineer'
+updated: '2026-06-29T20:30:00Z'
+
+top_issues:
+  - id: STY-1
+    severity: medium
+    finding: "stageFormatHeal (tools/commit.ts) stages `git add -A -- . :(exclude)<report> :(exclude)<workItemDir>` but does NOT exclude the vendored .agents/.claude trees — the exact task.42/task.39 backstop the task's Risk #1 invokes. A whole-tree `format:write` in a repo that tracks .agents/.claude would sweep reformatted vendored files into the format-heal style(...) commit."
+    suggested_action: "Add :(exclude).agents[/**] and :(exclude).claude[/**] (mirror VENDORED_PREFIXES) to the stageFormatHeal pathspec set; update the spec to assert the vendored excludes."
+    suggested_owner: dev
+  - id: STY-2
+    severity: low
+    finding: "HEALED-path commitAndPush in qa-loop-body-step.ts (Step 2f) is not wrapped in try/catch; a transient push failure mid-cycle aborts an otherwise-green QA cycle. The heal is a best-effort convenience, not a gate result."
+    suggested_action: "Wrap the format-heal commitAndPush in try/catch; on failure log + record advisory and continue (do not abort the cycle)."
+    suggested_owner: dev
+  - id: MNT-1
+    severity: low
+    finding: "resolveFormatCommands always calls detectFormatter (~13 sandbox probes + a second package.json read) before extractFormatCommands, even though extractFormatCommands ignores the detector when a format:check script resolves — wasted probing on the common hot path, every QA cycle. Also the HEALED report line claims 'committed' even when fmtStaged was false."
+    suggested_action: "Make detectFormatter lazy (script-first from the already-read pkgJsonRaw; probe only on fallback). Branch the HEALED appendToReport on fmtStaged."
+    suggested_owner: dev
+
+waiver:
+  active: false
+
+quality_score: 80
+
+evidence:
+  tests_reviewed: 115
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: [3]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets; runs the repo''s own formatter via the existing NFR9 sandbox seam; no host child_process. No new attack surface.'
+  performance:
+    status: CONCERNS
+    notes: 'Gate is bounded (1 check + on-fail 1 write + 1 re-check) and zero LLM tokens, but resolveFormatCommands probes the formatter (~13 runner calls) every cycle even when a script resolves (MNT-1) — fixable on the hot path.'
+  reliability:
+    status: PASS
+    notes: 'Single write + single re-check (no loop); residual FAIL degrades to advisory by default; stageFormatHeal returns false on empty stage so commitAndPush''s empty-throw never fires. STY-2 (un-wrapped HEALED commit) is a low-severity blast-radius hardening, not a correctness defect.'
+  maintainability:
+    status: CONCERNS
+    notes: 'Mirrors the Lint Gate precedent; @mastra/core-free; co-located specs; tsc + Biome clean. STY-1 is a real scope-leak gap against the documented Risk #1 mitigation — must fix before merge.'
+
+recommendations:
+  immediate:
+    - action: 'Add vendored (.agents/.claude) excludes to stageFormatHeal (STY-1)'
+      refs: ['src/mastra/pipeline/tools/commit.ts']
+  future:
+    - action: 'Wrap HEALED commitAndPush + lazy detectFormatter + report-line accuracy (STY-2/MNT-1)'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.ts', 'src/mastra/pipeline/gates/format-gate.ts']
+
+deployment_readiness:
+  staging: CONDITIONAL
+  production: CONDITIONAL
+  conditions:
+    - 'Fix STY-1 (vendored scope-leak) before merge'

@@ -1,0 +1,53 @@
+schema: 1
+task: 'task.28.workspace-skill-discovery'
+task_title: 'Per-run workspace skill discovery — target-repo .agents/skills via hand-rolled skill tools'
+gate: PASS
+status_reason: 'All 5 phases implemented and verified; full suite green (typecheck/lint/test 982 + skill-ops 11 + harness 4). Additive, no breaking changes. Two findings (getReference path contract, remote-stub readdir) resolved/documented during dev — neither gate-affecting.'
+reviewer: 'QA Engineer'
+updated: '2026-06-21T08:21:59Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 997
+  phases_verified: '5/5'
+  trace:
+    phases_covered: [1, 2, 3, 4, 5]
+    phases_with_issues: []
+  success_criteria:
+    functional: '4/4 — discover/load (harness IV1–IV2), references read (IV3), empty-dir graceful (IV4), both agents register both tools (code-verified)'
+    performance: '2/2 — single bounded path stat, empty list when absent; no added network/sandbox cost (workspace fs)'
+    code_quality: '2/2 — skill-ops.ts zero runtime @mastra/core import, loads under strip-types, ≥1 spec per public helper; typecheck/lint/test pass'
+    migration: '1/1 — dogfood-test-repo.md documents the opt-in convention; no behaviour change for repos without .agents/skills/'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Discovery bounded to the single .agents/skills path (no glob, never scans node_modules). Reads route through the workspace filesystem (NFR9), never host child_process. No secrets, no new external surface.'
+  performance:
+    status: PASS
+    notes: 'Absent dir → one bounded path stat → empty list (no measurable overhead). No per-run network or extra sandbox cost beyond the existing filesystem provider.'
+  reliability:
+    status: PASS
+    notes: 'Safe-by-default: absent dir yields empty discovery, never an error. resolveRunSkills throws a clear message when workspace/requestContext is missing (mirrors resolveRunFilesystem). remote-stub discovery degrades to empty without crashing (offline stub has no readdir; a real remote fs provider supports it — harness IV6).'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors the proven file-edit-tools/ops seam; type-strip-safe ops/tools split; ordered-provider design lets Task 29 add the baseline + search without reworking the tools. Instruction fragment appended at construction to preserve the byte-equivalence-locked shared builders. 15 dedicated tests + comment-documented contract findings.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Task 29 — add the syntact baseline provider (prepend repo over baseline) + skillSearchTool (needs a configured searchEngine).'
+      refs: ['src/mastra/pipeline/tools/skill-ops.ts', 'src/mastra/pipeline/tools/skill-tools.ts']
+    - action: 'When a real remote filesystem provider lands, remove the IV6 graceful-degradation caveat — remote skill discovery will work like local with no tool change.'
+      refs: ['src/mastra/pipeline/workspace/remote-filesystem.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

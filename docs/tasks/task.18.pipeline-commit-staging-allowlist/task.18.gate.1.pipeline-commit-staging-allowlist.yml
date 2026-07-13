@@ -1,0 +1,52 @@
+schema: 1
+task: 'task.18.pipeline-commit-staging-allowlist'
+task_title: 'Scope Mastra-pipeline commit staging to an allowlist'
+gate: PASS
+status_reason: 'All 4 phases implemented and wired; 9/9 success criteria covered by tests; full suite 913/913 pass, tsc + lint clean. Opt-in allowlist with byte-identical default behaviour — no regressions, no breaking changes.'
+reviewer: 'QA Engineer'
+updated: '2026-06-19T13:10:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 24
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+  notes: >-
+    Independent re-run of commit.spec.ts: 24/24 pass (7 new task.18 cases).
+    Full suite (this session): 913/913 pass. Traceability matrix: 9/9 success
+    criteria COVERED, 0 GAP. scope-mode argv verified (`git add -u` then
+    `git add -- <scope> :(exclude)<report>`); `git add -A` confined to the
+    default (no-scope) branch.
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No new attack surface. commit.ts stays @mastra/core-free with the scrub() token guard intact; observability logs only path names (no secrets). Guarded by the no-agents-runtime-dependency spec.'
+  performance:
+    status: PASS
+    notes: 'Adds one `git add -u` + one `git status --porcelain` (observability) per scoped stage — negligible vs the existing git operations.'
+  reliability:
+    status: PASS
+    notes: 'Empty/unset scope falls back to the prior `git add -A` denylist (no regression). Report-exclusion precedence preserved; commit-step stageReport (FR11) unchanged. Documented rollback (stop passing scope).'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors existing GitRunner-injection + fakeRunner/initRepoWithOrigin patterns; thoroughly commented; 7 new co-located tests. Type-stripping-safe.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional follow-up (already out of scope per §10): accumulate lastFilesModified across iterations so files created outside storyDir in an earlier iteration are named in scope. git add -u + the observability line mitigate today.'
+      refs: ['src/mastra/pipeline/state/pipeline-state.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

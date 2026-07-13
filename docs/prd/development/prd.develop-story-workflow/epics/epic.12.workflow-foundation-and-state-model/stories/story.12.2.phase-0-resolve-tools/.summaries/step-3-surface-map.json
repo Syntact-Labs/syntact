@@ -1,0 +1,26 @@
+{
+  "step": 3,
+  "kind": "pre-develop-surface-map",
+  "story": "12.2",
+  "produced": "2026-06-11",
+  "node_version": ">=22.13.0",
+  "mastra_core": "^1.38.0",
+  "test_script": "node --experimental-strip-types --test \"src/**/*.spec.ts\"",
+  "files": [
+    {"path": "src/mastra/workflows/develop-story/steps/resolve-story.ts", "note": "Pure resolver helper — current STUB (bare-path only); exports resolveStoryRef, deriveStoryBranch, ResolveStoryResult union, deriveEpicName. MODIFY."},
+    {"path": "src/mastra/workflows/develop-story/steps/resolve-story-step.ts", "note": "createStep wrapper; uses repoRoot seam; does NOT yet destructure bail or HALT. MODIFY (add bail + storyDir + ResolveFsOps wiring)."},
+    {"path": "src/mastra/workflows/develop-story/steps/resolve-story.spec.ts", "note": "Does NOT exist yet — ADD (node:test, .ts imports, in-memory fsOps)."},
+    {"path": "src/mastra/tools/develop-story/story-status.ts", "note": "REUSE — readStoryStatus({storyFileAbs, readFile}), normalizeStatus, FileReader, StatusResult, deprecated-synonym map."},
+    {"path": "src/mastra/tools/develop-story/repo-root.ts", "note": "REUSE — repoRoot(requestContext) FR21 seam, throws if workingDir unset."},
+    {"path": "src/mastra/workflows/develop-story/state.ts", "note": "storyDir field CONFIRMED present (12.1, ~line 216). No schema change needed here."},
+    {"path": "src/mastra/workflows/develop-story/develop-story-workflow.ts", "note": "resolveStoryStep wired at ~line 103 (.then). No graph re-shape."},
+    {"path": "src/mastra/workflows/develop-story/steps/resume-gate-decision.spec.ts", "note": "Sibling spec to mirror — node:test + node:assert/strict, .ts import extensions."},
+    {"path": "src/mastra/workflows/develop-story/steps/resume-detector-gate-step.ts", "note": "HALT pattern model — setState(terminalReason='halt') THEN bail({ok:false, blockingIssues}), lines ~178-191."}
+  ],
+  "key_findings": [
+    "storyDir state field already exists (Story 12.1 merged).",
+    "No resolve-story.spec.ts yet — must be created (AC6/IV1).",
+    "resolve-story-step.ts must add `bail` destructure + setState(terminalReason='halt') on {ok:false}; add storyDir to success setState + output schema.",
+    "All decision logic stays in pure resolve-story.ts (strip-types-safe, @mastra/core-free)."
+  ]
+}

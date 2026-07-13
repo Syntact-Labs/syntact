@@ -1,0 +1,50 @@
+schema: 1
+task: 'task.73.pipeline-stage-telemetry'
+task_title: 'Pipeline stage telemetry: stageEvents → RunReport v4 → per-stage analytics'
+gate: PASS
+status_reason: 'All 5 success criteria met; full test/typecheck/lint/e2e suites green; adversarial diff code review found no correctness bugs. Additive, observability-only change (ADR 0001 preserved).'
+reviewer: 'QA Engineer'
+updated: '2026-07-03T09:20:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+  reason: null
+  approved_by: null
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1605 # 1444 unit + 103 eval + 58 harness
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets, no auth/crypto surface touched; stageEvents carries only stage labels/timestamps/token counts. creds-security surface untouched.'
+  performance:
+    status: PASS
+    notes: 'stageEvents bounded ≤ ~30 entries by loop caps (MAX_ITER=5 / MAX_QA_CYCLES=5); pure O(n) derivations. No hot-path regression; token read reuses the existing usage counter.'
+  reliability:
+    status: PASS
+    notes: 'Additive-only durable state (pre-change suspended runs resume with []); RunReport v4 fields .optional().nullable() so pre-v4 archives still parse; defensive safeParse readers cannot throw. Clean single-PR rollback.'
+  maintainability:
+    status: PASS
+    notes: 'New pure helper module with 25-case spec; mechanical helper adoption at write sites; full-spine harnesses assert stage order/monotonicity; strip-types conventions honoured.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional: normalise null-vs-[] semantics when state.stageEvents is an empty array (yields [] rather than null in stageSequence/volatile.stageEvents). Harmless (diff-equal; analytics treats length-0 as no-data).'
+      refs: ['src/mastra/evals/run-report.ts']
+    - action: 'Optional: the first stage duration folds run-startup time (startedAt → first event) into resolve-*; defensible, but can skew slowestStage on very short runs. Consider anchoring the first stage to itself if this matters for analytics.'
+      refs: ['src/mastra/pipeline/state/stage-events.ts', 'src/mastra/evals/live-report.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

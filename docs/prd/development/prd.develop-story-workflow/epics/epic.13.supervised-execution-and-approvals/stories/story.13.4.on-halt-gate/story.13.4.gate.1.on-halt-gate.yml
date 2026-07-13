@@ -1,0 +1,44 @@
+schema: 1
+story: '13.4'
+story_title: 'on-halt gate (HALT/escalation → suspend-for-decision)'
+gate: PASS
+status_reason: 'All 4 ACs and IV1-IV4 verified — suspend/resume round-trip (continue/abort/gate-unset) passes against a real Mastra+LibSQLStore harness, the autonomous gate-unset baseline is preserved (D2 + NFR1), npm test 599/599, tsc --noEmit clean, no new registration. NFR8 no-secret payload guard explicitly tested.'
+reviewer: 'QA Engineer'
+updated: '2026-06-12T13:05:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 95
+expires: '2026-06-26T13:05:00Z'
+
+evidence:
+  tests_reviewed: 603   # 599 npm test + 4 harness/spec scenarios
+  risks_identified: 1   # informational (deeper-site resume re-run; opt-in path only)
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+    iv_covered: [1, 2, 3, 4]
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'NFR8 — suspend payload carries escalation context only; buildHaltPayload no-secret-shaped-key guard is unit-tested (on-halt-decision.spec.ts). No secret literals in new modules. SensitiveDataFilter unchanged.'
+  performance:
+    status: PASS
+    notes: 'Gate-inactive path is a single gatesForStage check over ≤4 registry entries, then the unchanged halt path — no added latency (FR24). No new registration / spine step.'
+  reliability:
+    status: PASS
+    notes: 'suspend → resume(continue/abort) and gate-unset paths exercised end-to-end against real Mastra + LibSQLStore via resumeDevelopStoryRun. abort sets terminalReason=abort → classifyCleanup=cleanup; continue advances without re-preserving as halt. A resume-state composition bug (proceed branch re-spreading stale state) was caught by the harness and fixed.'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors the Story 13.2/13.3 patterns (named exports, zod-only pure module + @mastra/core wrapper, harness over spec for engine-importing files — the documented project convention). tsc strict clean. The two loop bodies + wrapper have no .spec.ts by design (strip-types cannot load @mastra/core), covered by tsc + harness.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Consider documenting (or guarding) the step-resume semantics at the deeper active-gate HALT sites (develop three-strikes persist; qa truncated/empty-diff/qa-fix-blocker/PR-diverged): a suspend there re-runs the full loop-body execute on resume (Mastra re-invokes execute from the top), re-running agents and — at the post-commit PR-diverged site — potentially re-committing. The primary cap path short-circuits before agents and is unaffected, the autonomous default path is unaffected, and the story explicitly scopes the harness to the cap fixture — so this is informational, not blocking.'
+      refs:
+        - 'src/mastra/workflows/develop-story/steps/qa-loop-body-step.ts'
+        - 'src/mastra/workflows/develop-story/steps/develop-loop-body-step.ts'

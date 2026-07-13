@@ -1,0 +1,50 @@
+schema: 1
+task: 'task.36.changed-file-lint-scoping'
+task_title: "Changed-file lint scoping — make the Lint Gate's blocking mode safe on repos with pre-existing lint debt"
+gate: PASS
+status_reason: 'All 3 phases implemented and verified; every success criterion traces to a passing test (20 unit + harness E1–E6). Additive, no breaking changes, genericity guard preserved. No issues found.'
+reviewer: 'QA Engineer'
+updated: '2026-06-25T06:05:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+  reason: null
+  approved_by: null
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 31
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets, no new attack surface. The diff runs through the injected sandbox runner (NFR9) — no host child_process. Changed-file list is passed as command args to the repo-owned linter; no shell interpolation in pipeline/.'
+  performance:
+    status: PASS
+    notes: 'hasChangedToken guards the diff so tokenless repos pay nothing (byte-identical to task.34). DEFAULT_CHANGED_FILE_CAP=200 prevents command-line-length overflow when {{changed}} expands. Scoped lint is strictly faster than whole-repo.'
+  reliability:
+    status: PASS
+    notes: 'Safe-degrade on every failure mode (diff non-zero exit, diff throw, unresolvable base, over-cap) → whole-repo + forced advisory, never false-block. Empty changeset → SKIP. Rollback documented (remove token / failOnLint:false). Covered by harness E3/E4/E5.'
+  maintainability:
+    status: PASS
+    notes: 'Pure, strip-types-safe helpers (zero imports) with a discriminated-union API; thorough JSDoc; DoD seam documented with an example. Genericity guard preserved (no product/tool strings in runtime). 20 unit + 6 harness scenarios.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Validate the scoped-blocking opt-in against a real target repo with lint debt before flipping any global default to failOnLint:true (explicitly out-of-scope here).'
+      refs: ['src/mastra/pipeline/state/work-item-dod.ts']
+    - action: 'Consider the optional lintFileGlobs? DoD field (noted Risk #3) if mixed file types in the changed set prove problematic for a JS linter in practice.'
+      refs: ['src/mastra/pipeline/gates/lint-scope.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

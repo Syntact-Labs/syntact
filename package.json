@@ -1,0 +1,87 @@
+{
+  "name": "syntact",
+  "version": "1.0.0",
+  "description": "AI Development Framework",
+  "homepage": "https://github.com/Syntact-Labs/syntact#readme",
+  "bugs": {
+    "url": "https://github.com/Syntact-Labs/syntact/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Syntact-Labs/syntact.git"
+  },
+  "license": "MIT",
+  "author": "Lorien Gamaroff",
+  "keywords": [
+    "mastra",
+    "ai-agents",
+    "agentic",
+    "sdlc",
+    "llm",
+    "pipeline",
+    "typescript"
+  ],
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test \"src/**/*.spec.ts\" \"scripts/**/*.spec.ts\"",
+    "typecheck": "tsc --noEmit",
+    "sync-registry": "node --experimental-strip-types scripts/sync-registry.ts",
+    "models:show": "node --env-file-if-exists=.env --experimental-strip-types scripts/show-models.ts",
+    "models:list": "node --env-file-if-exists=.env --experimental-strip-types scripts/list-openmodel.ts",
+    "models:list-openai-compatible": "node --env-file-if-exists=.env --experimental-strip-types scripts/list-openai-compatible.ts",
+    "models:smoke-openai-compatible": "node --env-file-if-exists=.env --experimental-strip-types scripts/smoke-openai-compatible.ts",
+    "setup": "bash scripts/setup-dev.sh",
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
+    "lite-mode": "node --experimental-strip-types scripts/lite-mode.ts",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint --write .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "harness": "RESUME_WARM_BUDGET_MS=15000 node --import tsx --experimental-test-module-mocks --test \"src/**/*.harness.ts\"",
+    "e2e:file": "node --import tsx --experimental-test-module-mocks scripts/e2e/run-e2e-file.ts",
+    "e2e:live": "node --env-file-if-exists=.env --import tsx scripts/e2e/run-e2e-live.ts",
+    "e2e:live:story": "node --env-file-if-exists=.env --import tsx scripts/e2e/run-e2e-live.ts --kind story",
+    "e2e-report": "node --import tsx src/mastra/evals/e2e-report.ts",
+    "live-report": "node --experimental-strip-types src/mastra/evals/live-report.ts",
+    "e2e:findings": "node --import tsx scripts/e2e/findings-to-task-stub.ts",
+    "dogfood:cycle": "node --env-file-if-exists=.env --import tsx scripts/e2e/dogfood-cycle.ts",
+    "dogfood:cycle:story": "node --env-file-if-exists=.env --import tsx scripts/e2e/dogfood-cycle.ts --kind story",
+    "dogfood:reset": "node --env-file-if-exists=.env --import tsx scripts/e2e/dogfood-reset.ts",
+    "judge:replay": "node --env-file-if-exists=.env --import tsx scripts/e2e/judge-replay.ts",
+    "pipeline": "node --env-file-if-exists=.env --import tsx scripts/pipeline.ts",
+    "smoke:agents": "node --env-file-if-exists=.env --import tsx scripts/agent-contract-smoke.ts",
+    "eval": "node --env-file-if-exists=.env --import tsx src/mastra/evals/run-evals.ts",
+    "eval-report": "node --env-file-if-exists=.env --import tsx src/mastra/evals/report.ts",
+    "eval:matrix": "node --env-file-if-exists=.env --import tsx scripts/e2e/eval-matrix.ts",
+    "eval:grade-pr": "node --env-file-if-exists=.env --import tsx scripts/e2e/eval-grade-pr.ts",
+    "dev": "mastra dev",
+    "build": "mastra build",
+    "postbuild": "node --experimental-strip-types scripts/copy-baseline-skills.ts",
+    "copy-baseline-skills": "node --experimental-strip-types scripts/copy-baseline-skills.ts",
+    "start": "mastra start",
+    "publish:public": "bash scripts/publish-public.sh"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@mastra/core": "^1.50.1",
+    "@mastra/duckdb": "^1.5.1",
+    "@mastra/editor": "^0.13.6",
+    "@mastra/evals": "^1.5.1",
+    "@mastra/libsql": "^1.15.1",
+    "@mastra/loggers": "^1.2.0",
+    "@mastra/memory": "^1.22.2",
+    "@mastra/observability": "^1.16.0",
+    "jira.js": "^4.0.6",
+    "octokit": "^5.0.5",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.0",
+    "@types/node": "^25.9.1",
+    "mastra": "^1.18.2",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3"
+  }
+}

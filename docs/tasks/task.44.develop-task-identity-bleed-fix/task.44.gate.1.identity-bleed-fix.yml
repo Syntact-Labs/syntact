@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.44.develop-task-identity-bleed-fix'
+task_title: 'Eliminate story/task identity bleed in the develop-task pipeline'
+gate: PASS
+status_reason: 'All three implementation phases verified; review-param + gate/bug naming + commit-scope fixes land with task and develop-story regression guards. tsc clean, full strip-types suite 1147/1147, adversarial diff review found no correctness bugs.'
+reviewer: 'QA Engineer'
+updated: '2026-06-26T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1147
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/crypto/secret surface. Change is string-stem + zod-param naming only. The review-param rename (storyFile → documentFile) removes a malformed-input failure mode (Error converting tool call input to JSON), improving input robustness.'
+  performance:
+    status: PASS
+    notes: 'Pure string/regex helpers off a shared stem; no hot-path or allocation regression. No I/O added.'
+  reliability:
+    status: PASS
+    notes: 'Fixes two real failure modes (task review JSON-convert error; mis-numbered story..{id}.bug.* files via a story-anchored regex). Gate read path (loadFinaliseGate) matches any *.gate.N.*.yml so the rename does not break finalise discovery.'
+  maintainability:
+    status: PASS
+    notes: 'Centralises work-item identity in one dependency-free helper (buildWorkItemStem), retiring a duplicate copy in finalise-deterministic. Adds task + story regression guards and a review-param harness.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Live re-run of a controlled task item (the task.39 dogfood) to confirm clean task.{id} identifiers end-to-end in a real pipeline run.'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.ts']
+    - action: 'Optional: the in-YAML gate.story field is ".{id}" for a task (cosmetic, inside the gate body — not a filename/commit identifier). Left unchanged as out of scope.'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

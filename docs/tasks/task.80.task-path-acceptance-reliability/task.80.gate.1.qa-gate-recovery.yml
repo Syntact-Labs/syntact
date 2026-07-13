@@ -1,0 +1,70 @@
+schema: 1
+task: 'task.80.task-path-acceptance-reliability'
+task_title: 'Investigate + harden develop-task acceptance reliability — QA-gate recovery'
+gate: CONCERNS
+status_reason: >-
+  Diagnosis complete and code change sound (typecheck/specs/lint green), but Option B is INCOMPLETE:
+  the committed source default (review tier -> deepseek-v4-pro) is masked at runtime by MODEL_TIER_REVIEW
+  overrides pinning flash in .env, .env.example, README, and the live-e2e runbook — so the fix has no
+  effect in the operative benchmark environment (a validation run confirmed review=flash was used). The
+  env/doc surface must be aligned for Option B to take effect.
+reviewer: 'QA Engineer (develop-task pipeline Step 5)'
+updated: '2026-07-06T15:40:00Z'
+
+top_issues:
+  - id: TASK-80-QA-1
+    severity: medium
+    finding: >-
+      Option B (review tier default -> deepseek-v4-pro) is overridden back to flash by
+      MODEL_TIER_REVIEW=deepseek/deepseek-v4-flash in .env (local) and documented as flash in .env.example:73,
+      README.md:35, and docs/runbooks/live-e2e-dogfood-run.md:188. A live tier-resolution check confirms:
+      empty env -> review=pro; with .env loaded -> review=flash. The deepseek validation run recorded
+      review=deepseek-v4-flash and reproduced concerns-unfixable, i.e. the change did not exercise.
+    suggested_action: >-
+      Align the operative surface with the new default — update .env (local) MODEL_TIER_REVIEW to the
+      family pro model, update the committed comment/table in .env.example + README, and the runbook's
+      per-family MODEL_TIER_REVIEW to the -pro model; then re-validate that review=pro actually resolves.
+    suggested_owner: dev
+
+waiver:
+  active: false
+
+quality_score: 80
+
+evidence:
+  tests_reviewed: 85
+  phases_verified: 'n/a (diagnosis-first task; deliverables verified)'
+  trace:
+    deliverables_covered: ['root-cause writeup', 'qa-fix recovery analysis', 'decision+rationale', 'Option B code change']
+    deliverables_with_issues: ['Option B env-surface completeness', 'SC1/SC2 live re-benchmark (deferred)']
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No credential/secret surface touched; model-tier ids are non-secret. No auth changes.'
+  performance:
+    status: CONCERNS
+    notes: 'Raising the review tier to a pro model increases per-run cost/latency on the acceptance-gating tier — intended trade for reliability; env seam allows rollback.'
+  reliability:
+    status: CONCERNS
+    notes: 'The reliability improvement (Option B) is unproven until the env surface is aligned and a committed-SHA benchmark runs; current live behavior is unchanged (review=flash).'
+  maintainability:
+    status: PASS
+    notes: 'Change is a 1-value config default + comment + spec update in lockstep; well-documented rationale.'
+
+recommendations:
+  immediate:
+    - action: 'Align env/doc surface so MODEL_TIER_REVIEW resolves to the -pro model (.env local + .env.example + README + live-e2e runbook).'
+      refs: ['.env', '.env.example', 'README.md', 'docs/runbooks/live-e2e-dogfood-run.md']
+    - action: 'Re-run a validation e2e:live with review=pro actually active to confirm resolution + observe outcome.'
+      refs: ['scripts/e2e/run-e2e-live.ts']
+  future:
+    - action: 'Close SC1/SC2 via a committed-SHA multi-LLM benchmark (dogfood:cycle, >=6 runs) and re-freeze live-trend.jsonl.'
+      refs: ['docs/testing/live-trend.jsonl']
+
+deployment_readiness:
+  staging: CONDITIONAL
+  production: CONDITIONAL
+  conditions:
+    - 'Env/doc surface aligned so the review-tier pro policy actually resolves.'
+    - 'SC1/SC2 confirmed by a committed-SHA live benchmark (follow-up).'

@@ -1,0 +1,8 @@
+{
+  "step": "5-traceability-mapper",
+  "subagent": "Explore",
+  "generated": "2026-07-07",
+  "matrix_file": "docs/tasks/task.83.format-artifacts-before-qa-judge/.summaries/qa-traceability-matrix.md",
+  "criteria_mapped": 9,
+  "note": "SC → spec/src matrix for qa-task; core impl in qa-loop-body-step.ts + qa-loop-check.ts + format-artifacts.ts; tests in qa-loop-check.spec.ts + qa-loop-body-step.harness.ts."
+}

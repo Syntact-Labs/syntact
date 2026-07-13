@@ -1,0 +1,156 @@
+schema: 1
+task: 'task.91.commit-staging-tracked-mods-completeness'
+task_title: 'Stop dropping tracked source modifications outside lastFilesModified from the pipeline commit'
+gate: PASS
+status_reason: >-
+  Core fix is correct and thoroughly tested (commit.spec 56/56; full suite 1572/1572; typecheck + lint
+  clean). Adversarial diff review found no high-confidence bugs — 4 advisory findings (2 medium, 2 low),
+  all intentional-per-spec, deferrable edge cases, or cosmetic. SC1/SC2/SC4/SC5 verified; SC3 (live
+  dogfood warning-suppression) proven mechanically at the unit level and deferred to post-merge live run.
+reviewer: 'QA Engineer (develop-task pipeline, cycle 1)'
+updated: '2026-07-09T10:41:56Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 90
+
+evidence:
+  tests_reviewed: 56
+  phases_verified: '2/2 code phases (Phase 3 = tests: unit complete, live deferred)'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+  test_runs:
+    commit_spec: '56/56 pass'
+    full_suite: '1572/1572 pass'
+    typecheck: '0 errors'
+    lint: '0 errors'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: >-
+      No auth/crypto/secret surface touched — this is git-staging logic. The widened guardScope preserves
+      the task.39 leak backstop: an untracked/vendored out-of-scope path is never in trackedModList, so
+      the over-scope leak check still throws on it (verified by the rewritten stageChanges-throws spec).
+      Net traceability improvement: committed diff now equals the QA-tested tree.
+  performance:
+    status: PASS
+    notes: >-
+      Negligible. One `git add` over the full non-vendored tracked-mod list instead of the in-scope
+      subset; no new loops, no per-file subprocess. O(n) filter over tracked mods.
+  reliability:
+    status: PASS
+    notes: >-
+      Enumerate-then-add is fatal-safe — avoids the empty-clone `git add -u -- .` pathspec fatal that the
+      literal plan snippet would hit (task.84 fatal-safety spec passes). Rollback is a single-commit revert
+      (task §11). Deletions stage via `git add -- <path>`.
+  maintainability:
+    status: PASS
+    notes: >-
+      Well-commented, reuses existing helpers (VENDORED_PREFIXES, isVendored, isWithinScope, normaliseScope,
+      lockfileCompanions), specs cover both directions, plan-deviation documented in the Dev Agent Record.
+
+code_review:
+  high_confidence_bugs: 0
+  findings_advisory: 4
+  gate_impact: 'none — code_review_blocking=true but no category:bug + confidence:high finding'
+  findings:
+    - id: CR-1
+      category: bug
+      confidence: medium
+      ref: 'src/mastra/pipeline/tools/commit.ts:~306'
+      finding: >-
+        An explicitly-scoped TRACKED vendored modification is not staged (tracked pass filters isVendored
+        unconditionally), while an UNTRACKED file in the same scope IS staged by the ls-files pass — an
+        asymmetry vs task.42 §4.
+      disposition: >-
+        INTENTIONAL per task §Scope ("stage all tracked modifications minus vendored trees") and §10
+        mitigation ("add an explicit spec that a tracked-but-vendored change is excluded"). The incidental
+        vendored-sweep backstop (task.39 prettier leak) is the design driver. Kept faithful to the approved
+        spec; the reviewer's symmetric alternative [(!isVendored || isWithinScope(normScope))] is noted as a
+        possible future refinement if a pipeline task ever needs to edit a tracked vendored source file.
+    - id: CR-2
+      category: bug
+      confidence: medium
+      ref: 'src/mastra/pipeline/tools/commit.ts:~306'
+      finding: >-
+        An out-of-scope RENAME can half-apply: the old-side deletion is staged repo-wide while the new
+        untracked side stays scope-bounded, so a lone deletion could be committed without its replacement.
+      disposition: >-
+        Deferred to a follow-up task (analogous to the task.84/85 NUL-safety edge scoped out of task.91).
+        Low probability — requires the agent to rename a file and report NEITHER path in lastFilesModified
+        (the new path is normally reported → in scope → staged). Recommended follow-up below.
+    - id: CR-3
+      category: bug
+      confidence: low
+      ref: 'src/mastra/pipeline/tools/commit.ts:~302'
+      finding: >-
+        isReportPath default branch matches basename via /\.implementation\..+\.md$/, narrower than the git
+        `:(exclude)*.implementation.*.md` full-path glob used elsewhere.
+      disposition: >-
+        Non-issue for realistic report names (task.NN.implementation.N.md match both). Intentional narrower
+        basename rule; no real report slips through and no real non-report is wrongly excluded.
+    - id: CR-4
+      category: reuse
+      confidence: low
+      ref: 'src/mastra/pipeline/tools/commit.ts:~362'
+      finding: 'guardScope recomputes trackedModList.filter(!isVendored) already partly computed for the staged set.'
+      disposition: 'Cosmetic. Future cleanup: derive guardScope from the staged tracked-mod set (single source).'
+
+sc3_live_verification:
+  status: VERIFIED
+  verified_date: '2026-07-09'
+  method: 'Live dogfood cycles on develop @ 907bdebd (task.91 merged). Models: deepseek-v4-pro (code/review), deepseek-v4-flash (analysis).'
+  result: >-
+    PASS on both pipelines — the `staging drop` warning is gone and the committed diff is complete
+    (committed state == QA-tested working tree). Zero `staging drop` / "left unstaged" log lines in either run.
+  evidence:
+    story_pipeline:
+      pr: 'Gamaroff/syntact-dogfood#53 (story.1.1 → epic.1.task-management)'
+      staging_drop_warnings: 0
+      stage_changes_executions: '7 (create-pr commit + 6 qa-fix cycle commits)'
+      committed_source_deliverables: ['src/App.tsx', 'src/App.test.tsx']
+      note: >-
+        src/App.test.tsx is OUTSIDE the story dir (the pre-fix scope's fixed half) yet committed on every
+        qa-fix cycle that touched it — committed diff == QA-tested tree. Run ended non-acceptance at finalise
+        due to the UNRELATED open story-path defects task.92 (no QA gate file → CONCERNS) + task.93 (Dev Agent
+        Record absent → ac:FAIL); the prUrl regression is gone (task.90 fix held → PR opened). Not a staging issue.
+    task_pipeline:
+      pr: 'Gamaroff/syntact-dogfood#54 (task.1.eslint-prettier-config → develop)'
+      staging_drop_warnings: 0
+      outcome: 'accepted=true, terminalReason=completed, no structural regressions; stage-8 commit executed'
+      stage_changes_call_sites_exercised: ['create-pr-step', 'qa-loop-body-step', 'commit-step (stage-8)']
+      committed_deliverables: ['package-lock.json', 'package.json', 'eslint.config.js', '.prettierrc.json', '.prettierignore', '.github/workflows/ci.yml']
+      note: >-
+        package-lock.json (the canonically under-reported companion — the develop agent records package.json
+        in lastFilesModified but not the lockfile) is present in the commit.
+  caveat: >-
+    Neither run adversarially REPRODUCED the under-report drop condition (the 2026-07-08 incidental
+    src/setupTests.ts did not recur; the agents reported their primary edits this run). So the live runs
+    confirm NO REGRESSION + committed-diff completeness on both pipelines, rather than a positive "caught a
+    would-be-dropped file" demonstration. The deterministic positive proof remains the real-git unit specs
+    (out-of-scope tracked mod staged + committed; vendored untracked NOT staged).
+
+recommendations:
+  immediate: []
+  future:
+    - action: >-
+        Follow-up task: harden the scoped-staging path against an out-of-scope RENAME half-applying (CR-2) —
+        either keep out-of-scope tracked DELETIONS scope-bounded, or stage the untracked rename counterpart.
+      refs: ['src/mastra/pipeline/tools/commit.ts']
+    - action: 'Cosmetic (CR-4): derive guardScope from the staged tracked-mod set to avoid the recomputed filter.'
+      refs: ['src/mastra/pipeline/tools/commit.ts']
+    - action: 'Optional (CR-1): consider symmetric targeted-vendored handling if a pipeline task ever needs to edit tracked vendored source.'
+      refs: ['src/mastra/pipeline/tools/commit.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions_resolved:
+    - '✅ SC3 live dogfood verification (story #53 + task #54 pipelines) run 2026-07-09 — warning gone + diff complete on both. See sc3_live_verification.'
+  conditions:
+    - 'Track CR-2 (out-of-scope rename half-apply) as a follow-up task; low probability but critical-path.'

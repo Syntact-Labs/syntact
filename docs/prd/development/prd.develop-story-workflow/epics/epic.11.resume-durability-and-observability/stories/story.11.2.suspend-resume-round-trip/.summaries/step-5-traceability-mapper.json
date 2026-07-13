@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "step": 5,
+  "subagent": "Explore",
+  "purpose": "QA traceability matrix for story 11.2 (3 ACs + 4 IVs → implementing/verifying code)",
+  "matrix_file": "docs/prd/development/prd.develop-story-workflow/epics/epic.11.resume-durability-and-observability/stories/story.11.2.suspend-resume-round-trip/.summaries/qa-traceability-matrix.md",
+  "criteria_mapped": 7,
+  "result": "7 criteria mapped (3 ACs + 4 IVs)"
+}

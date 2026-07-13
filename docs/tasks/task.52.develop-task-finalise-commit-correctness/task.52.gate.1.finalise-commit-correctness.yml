@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.52.develop-task-finalise-commit-correctness'
+task_title: 'develop-task finalise & commit correctness — promote to accepted on PASS; fix story-shaped task commit scope'
+gate: PASS
+status_reason: 'All 3 phases complete and source-verified. 1228/1228 tests pass. Harness covers all advisory-dissent scenarios. No HIGH/MEDIUM issues. No NFR failures.'
+reviewer: 'QA Engineer (Claude Code, qa-task skill)'
+updated: '2026-06-28T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1228
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No security-relevant changes. Pipeline accept/reject is internal state only.'
+  performance:
+    status: PASS
+    notes: 'acceptByGate() is deterministic gate-check with no additional I/O. console.warn on advisory dissent is negligible.'
+  reliability:
+    status: PASS
+    notes: 'Fix E directly improves reliability — PASS gate now deterministically promotes work item. bail() used consistently for terminal states. Task.43 regression guard intact.'
+  maintainability:
+    status: PASS
+    notes: 'workItemCommitScope centralises commit scope. acceptByGate simplifies acceptance seam. Advisory divergence logged explicitly. Comprehensive task document (9/10 in review.2).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Document src/mastra/agents/shared/ in docs/architecture/concepts/source-tree.md (1-liner, low severity)'
+      refs: ['docs/architecture/concepts/source-tree.md']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

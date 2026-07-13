@@ -1,0 +1,49 @@
+schema: 1
+task: 'task.5.skill-step3-q3-staleness'
+task_title: 'Skill bundle fix — remove stale Q3 high-risk-gate text from develop-pipeline step-3'
+gate: PASS
+status_reason: 'Documentation/skill-text task — rewritten high-risk-gate paragraph in shared/resources/develop-pipeline-step-3-develop-loop.md (skills repo), re-bundled as v0.15.2, and re-vendored into both .agents/skills/develop-story/references/ and .agents/skills/develop-task/references/. All verification criteria met: (A) zero Q3 / "Pause at that gate" references in either vendored copy, (B) step-3 now states unconditional auto-skip consistent with step-0 :533/:573, (C) both copies updated identically from the single shared source, (D) no src/mastra change (scope held). npm test green in this repo (no executable regression). AUTO-GENERATED banners intact.'
+reviewer: 'QA Engineer'
+updated: '2026-06-15T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 98
+
+evidence:
+  tests_reviewed: 0
+  phases_verified: '3/3'
+  trace:
+    criteria_covered:
+      - 'functional (4/4): no Q3 ref, no pause-at-gate ref, step-3 agrees with step-0, both copies updated'
+      - 'process (2/2): edit made in shared/resources (skills repo), AUTO-GENERATED banners intact'
+      - 'code-quality (2/2): git status src/mastra clean, npm test green'
+    criteria_deferred: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Documentation-only change. No code, no secrets, no runtime surface changed.'
+  performance:
+    status: PASS
+    notes: 'N/A — no src/mastra change. npm test confirms no executable regression.'
+  reliability:
+    status: PASS
+    notes: 'Single-source edit propagated via the existing bundle pipeline; no hand-edits to auto-generated copies. Rollback is reverting the vendored copies and the shared source.'
+  maintainability:
+    status: PASS
+    notes: 'Net improvement: step-3 and step-0 now tell a consistent story about the high-risk gate. Future maintainers cannot be misled into re-implementing an interactive Q3 that was deliberately removed.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'On any future skill release that touches develop-pipeline-step-3, confirm the high-risk-gate paragraph remains consistent with step-0 (grep for "Q3" / "Pause at that gate" as a quick check).'
+      refs: ['.agents/skills/develop-story/references/develop-pipeline-step-3-develop-loop.md', '.agents/skills/develop-task/references/develop-pipeline-step-3-develop-loop.md']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

@@ -1,0 +1,11 @@
+{
+  "step": "5-6",
+  "subagent": "qa-traceability-mapper",
+  "dispatched_at": "2026-06-08",
+  "status": "success",
+  "matrix_path": "docs/prd/development/prd.develop-story-workflow/epics/epic.8.tracker-integration-adapter/stories/story.8.4.bitbucket-tracker-adapter/.summaries/qa-traceability-matrix.md",
+  "summary": "11 criteria mapped (7 AC + 4 IV); 100% full coverage; 0 uncertainty flags.",
+  "criteria_total": 11,
+  "coverage": "100% full",
+  "uncertainty_flags": 0
+}

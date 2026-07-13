@@ -1,0 +1,50 @@
+schema: 1
+task: 'task.47.cognee-knowledge-graph-memory'
+task_title: 'Cognee Knowledge-Graph Memory for the Pipeline'
+gate: PASS
+status_reason: 'All in-scope success criteria met; Phases 1–4 verified; full suite 1185/1185 + cognee harness IV1–IV6 green; NFRs PASS. Code-review findings advisory only (no code_review_blocking); the two substantive ones (timebox budget coordination, empty-globs warning) were applied during review.'
+reviewer: 'QA Engineer'
+updated: '2026-06-27T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 1185
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets logged — adapter routes through nonBlocking (scrub-backed); subprocess isolation (fresh execFile + per-run env map) is the HIGH-risk mitigation; no host code execution (reads doc text only, NFR9).'
+  performance:
+    status: PASS
+    notes: 'Content-hash cross-run cache (cognify once per distinct docs-state); cache hit = copy path (harness IV5); timeboxed with remaining-budget coordination; disabled path returns before any work (no Phase -1 regression, IV3).'
+  reliability:
+    status: PASS
+    notes: 'Non-blocking throughout — any failure/timeout → enabled:false, never throws (harness IV4); cross-run lock with stale-recovery; .git/info/exclude keeps git clean (IV2).'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors proven seams (tracker adapter/factory, always-load config parser, provision GitRunner); pure logic unit-tested (35 specs), @mastra/core-coupled modules tsc/harness-gated; no new architectural patterns; no YAML dep added.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Phase 5 — enable cognee: in syntact-dogfood (skills-config.yaml + .gitignore) and document a real cold-vs-cached ingest run.'
+      refs: ['syntact-dogfood/skills-config.yaml']
+    - action: 'Advisory (code review): consider conditional dispatch instead of triple-chaining the model transformers — kept as-is for parity with resolveTierModel/structuredOutputModel.'
+      refs: ['src/mastra/pipeline/tools/cognee-ingest-core.ts']
+    - action: 'Follow-up (known v1 limitation): add LRU/TTL eviction for the cross-run cache root.'
+      refs: ['src/mastra/pipeline/workspace/steps/cognee-ingest-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

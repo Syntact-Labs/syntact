@@ -1,0 +1,8 @@
+{
+  "step": "5-6",
+  "subagent": "qa-traceability-mapper",
+  "produced_at": "2026-06-17",
+  "artifact": ".summaries/qa-traceability-matrix.md",
+  "summary": "5 ACs mapped: AC1/AC3/AC5 full coverage; AC2/AC4 DEFERRED (model-backed task.8 dogfood run out of scope for PR #196 per maintainer decision).",
+  "status": "ok"
+}

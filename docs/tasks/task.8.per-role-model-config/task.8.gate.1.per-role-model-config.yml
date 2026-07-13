@@ -1,0 +1,52 @@
+schema: 1
+task: 'task.8.per-role-model-config'
+task_title: 'Per-role, env-overridable model configuration'
+gate: PASS
+status_reason: 'All 5 phases complete and all 11 success criteria met. Single shared chain split into 3 env-overridable tiers; 20 consumers re-pointed (zero agentModelConfig hits); typecheck + lint clean; 752/752 specs green incl. 12 new resolver tests; tier wiring verified end-to-end.'
+reviewer: 'QA Engineer'
+updated: '2026-06-17T19:30:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 752
+  phases_verified: '5/5'
+  trace:
+    phases_covered: [1, 2, 3, 4, 5]
+    phases_with_issues: []
+  success_criteria_verified: '11/11 mapped (see .summaries/qa-traceability-matrix.md)'
+  commands:
+    - 'npm run typecheck → 0 errors'
+    - 'npm run lint → 0 errors'
+    - 'npm test → 752/752 pass (28 suites)'
+    - 'grep -rn agentModelConfig src/ → zero hits'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No new secret/credential surface. Resolver reads MODEL_TIER_* from process.env (no hard-coded keys); model ids are non-sensitive provider strings. No auth/authorization touched.'
+  performance:
+    status: PASS
+    notes: 'Resolver is a pure O(1) function evaluated once per tier at module load — negligible overhead. The code-tier default moving to gemini-2.5-pro is an intentional latency/cost tradeoff (better code-edit reasoning), fully reversible at runtime via MODEL_TIER_CODE and auto-failing-over to flash on retry-exhaustion — an accepted operational consideration, not a regression.'
+  reliability:
+    status: PASS
+    notes: 'Every tier retains a fallback entry (length>=2 invariant unit-tested); maxRetries:4 preserved per entry — FR7 availability story unchanged. Documented rollback (MODEL_TIER_CODE=flash) requires no redeploy.'
+  maintainability:
+    status: PASS
+    notes: 'Centralised tier→model mapping; all 20 agents reference a named tier (blast radius explicit); stale header comment corrected; pure resolver unit-tested (12 cases). Removal of agentModelConfig makes any missed consumer a loud tsc failure.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Monitor code-tier (gemini-2.5-pro) latency/cost on the hot path post-merge; revert via MODEL_TIER_CODE=google/gemini-2.5-flash if needed. Pairs with task.9 evals to measure the swap.'
+      refs: ['src/mastra/agents/model-config.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

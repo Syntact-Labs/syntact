@@ -1,0 +1,10 @@
+# Project tracker configuration — consumed by the agent-skills GitHub sync sub-skills
+# (ensure-*-github-issue, sync-github-*, develop/qa pipelines).
+#
+# Board: https://github.com/users/Gamaroff/projects/2
+
+github:
+  owner: Gamaroff
+  repo: syntact
+  project_board_name: "Syntact Project"
+  project_board_number: 2

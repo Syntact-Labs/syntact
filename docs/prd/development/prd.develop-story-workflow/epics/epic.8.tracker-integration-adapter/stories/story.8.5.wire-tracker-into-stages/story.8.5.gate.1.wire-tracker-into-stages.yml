@@ -1,0 +1,43 @@
+schema: 1
+story: '8.5'
+story_title: 'Wire adapter calls into stages (non-blocking)'
+gate: PASS
+status_reason: 'Purely-additive tracker-wiring seam (resolution step + 5 non-blocking hooks). All 7 ACs and 4 IVs covered; 176/176 specs green, tsc clean, index.ts/package.json untouched. No blocking or concern-level issues.'
+reviewer: 'QA Engineer'
+updated: '2026-06-08T15:30:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-22T00:00:00Z'
+
+evidence:
+  tests_reviewed: 11
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6, 7]
+    ac_gaps: []
+  notes: 'Traceability matrix: 10 full + 1 partial (AC6 — architectural invariant verified by source-structure determinism: no index.ts edit, no new deps). IV1–IV4 each mapped to a dedicated test.'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'No hardcoded secrets; resolved adapter (live token) published to requestContext only, never setState/snapshot (NFR8); nonBlocking logs only the error message, never the token.'
+  performance:
+    status: PASS
+    notes: 'IO-free selectors/hooks; each hook is a single adapter call. No loops, no polling.'
+  reliability:
+    status: PASS
+    notes: 'Every hook routes through nonBlocking (FR16) — a tracker error logs-and-returns, never propagates; publish core has a defensive try/catch → noTrackerAdapter. safeLog guard prevents an undefined logger from crashing the catch path.'
+  maintainability:
+    status: PASS
+    notes: 'Co-located node:test specs (11 tests), 176/176 suite green, tsc --noEmit exit 0. Named ESM exports, no any/@ts-ignore/console, correct .ts import discipline. 215 reviewable LOC across 3 source files. Thorough JSDoc.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'When Epic 10/12 assembles the develop-story workflow graph, wire each hook at its documented call-site (Task 3 contract table) and add the true in-workflow e2e that 8.5 currently verifies via scripted hook sequences.'
+      refs:
+        ['src/mastra/tools/develop-story/tracker/tracker-hooks.ts']

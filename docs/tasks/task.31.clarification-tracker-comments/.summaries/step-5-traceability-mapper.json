@@ -1,0 +1,8 @@
+{
+  "step": "5-6",
+  "subagent": "qa-traceability-mapper",
+  "status": "ok",
+  "produced": "docs/tasks/task.31.clarification-tracker-comments/.summaries/qa-traceability-matrix.md",
+  "summary": "Mapped 5 task.31 Success Criteria to covering tests: clarification-transport.spec.ts (PR/issue/null-ref), review-clarifications-gate.harness.ts (issue fallback + gate-off parity), qa-clarifications-gate.harness.ts (PR branch at qa-gate+qa-fix, shared upsert marker, gate-off parity).",
+  "cycle": 1
+}

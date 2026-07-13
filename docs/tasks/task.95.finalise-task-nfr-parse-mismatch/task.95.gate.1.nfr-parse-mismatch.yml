@@ -1,0 +1,40 @@
+schema: 1
+task: 'task.95.finalise-task-nfr-parse-mismatch'
+task_title: 'Fix develop-TASK finalise NFR branch-3 parse mismatch'
+gate: PASS
+status_reason: 'All 4 success criteria met and independently verified; branch-3 fixed at unit level against the real captured gate bytes and confirmed live (nfr:PASS, parse-mismatch 0). No correctness bugs in code review.'
+reviewer: 'QA Engineer'
+updated: '2026-07-10T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 117
+  phases_verified: '2/2'
+  trace:
+    phases_covered: [1, 2]
+    phases_with_issues: []
+
+nfr_validation:
+  security: { status: PASS, notes: "Parser/serializer change over a local YAML string; no auth, secrets, network, or new deps. Status still matched strictly to the enum; genuinely-alien tokens degrade safely to NEEDS_MANUAL_REVIEW." }
+  performance: { status: PASS, notes: "Tolerant fallback is now short-circuited when the strict pass captures all four domains (the common story path), and rewritten to a single-pass precomputed marker scan — no per-parse regex churn. All regexes linear (no ReDoS)." }
+  reliability: { status: PASS, notes: "Advisory-only: acceptance stays gate-authoritative via acceptByGate. Strict single-line path takes precedence per domain, so serializer-written gates are byte-unchanged (story path untouched). 117 gate-spec tests green incl. 8 task.95 cases; verified against the real captured gate." }
+  maintainability: { status: PASS, notes: "Named type alias + single-pass marker scan (cleanups from code review applied); extensive doc comments tying the change to the observed root cause. Skill-doc templates reconciled to the single-line flow." }
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Land the qa-*/SKILL.md single-line nfr_validation reconciliation in the canonical agent-skills repo so a re-vendor does not regress it.'
+      refs: ['.agents/skills/qa-gate/SKILL.md', '.agents/skills/qa-task/SKILL.md', '.agents/skills/qa-story/SKILL.md']
+    - action: 'Optional defence-in-depth: a source-level qaGateSchema.safeParse of out.gate at the unvalidated agent-output boundary (require-agent-object.ts) — deferred per task.95 non-goals (kept narrow to the NFR parse/serialize path).'
+      refs: ['src/mastra/pipeline/agents/require-agent-object.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

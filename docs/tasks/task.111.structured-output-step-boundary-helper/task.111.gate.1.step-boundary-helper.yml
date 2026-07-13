@@ -1,0 +1,38 @@
+schema: 1
+task: 'task.111.structured-output-step-boundary-helper'
+task_title: 'Shared step-boundary helper for graceful infra-error terminals at every model-calling step'
+gate: PASS
+status_reason: 'All success criteria met (SC1–SC3, SC5, SC6 implemented; SC4 descoped with a sound, documented rationale). Full gates green, adversarial diff code review found zero findings, and the change strictly improves pipeline reliability.'
+reviewer: 'QA Engineer'
+updated: '2026-07-12T21:30:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1732
+  phases_verified: '6/6'
+  trace:
+    phases_covered: [1, 2, 3, 4, 5, 6]
+    phases_with_issues: []
+
+nfr_validation:
+  security: { status: PASS, notes: 'No secrets, no auth/credential surface touched; error messages carry no sensitive data. Helper is @mastra/core-free logic only.' }
+  performance: { status: PASS, notes: 'Boundary is a thin try/catch — zero added cost on the happy path. computeBackoff dedups two existing formulae (no behaviour change). No new model calls on the happy path.' }
+  reliability: { status: PASS, notes: 'Primary purpose: closes the terminalReason=null crash class at 7 seams; every provider blip now degrades to a re-runnable infra-error inconclusive terminal. rethrow-everything-else invariant preserved (proven by unit + widening tests).' }
+  maintainability: { status: PASS, notes: 'De-duplicates two inline boundaries + two backoff formulae into single shared implementations; 8 new unit tests + 3 widening/SC3 harness tests; JSDoc corrected.' }
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Revisit SC4 tier fallback-failover only if future eval data shows the Google fallback materially succeeds where DeepSeek returns empty on the same input.'
+      refs: ['src/mastra/agents/model-config.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

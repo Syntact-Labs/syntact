@@ -1,0 +1,2 @@
+{"scenarios":9,"passed":9,"regressed":0,"passRate":1,"totalRegressions":0,"totalDurationMs":170284,"avgDurationMs":18920,"tokenUsage":null,"timestamp":"2026-07-01T20:34:29.916Z","frameworkSha":"9266b93d44f13b64b4bf13552b6c84568c6d9208"}
+{"scenarios":17,"passed":17,"regressed":0,"passRate":1,"totalRegressions":0,"totalDurationMs":20249,"avgDurationMs":1191,"tokenUsage":null,"timestamp":"2026-07-03T06:54:47.416Z","frameworkSha":"52f50b498434b3a341670e27c52c56834d67fa5f"}

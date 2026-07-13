@@ -1,0 +1,26 @@
+# Dependency update automation. Primarily active on the private development repo
+# (Gamaroff/syntact), where dependency PRs are reviewed and merged into `develop`.
+# See AGENTS.md → "Publishing to the public mirror" for how changes reach the public repo.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    groups:
+      # Batch the @mastra/* set — they are lockfile-pinned and released together.
+      mastra:
+        patterns:
+          - "@mastra/*"
+          - "mastra"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "github-actions"

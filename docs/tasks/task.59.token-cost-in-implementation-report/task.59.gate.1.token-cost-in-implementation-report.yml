@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.59.token-cost-in-implementation-report'
+task_title: 'Document per-run token cost in the implementation report'
+gate: PASS
+status_reason: 'All 4 implementation phases verified; full unit suite (1313/1313), typecheck, and lint clean; diff code review found no defects; change is API-stable and contained to report presentation.'
+reviewer: 'QA Engineer'
+updated: '2026-06-30T17:41:50Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 53
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No new attack surface. Cell renders pipe-free numeric/fixed-word output (markdown-table-safe); no secrets, no external input.'
+  performance:
+    status: PASS
+    notes: 'Single string render at finalisation — no hot-path change.'
+  reliability:
+    status: PASS
+    notes: 'Stamp always fires (defaults to "unavailable") so the seeded row is never left as the placeholder; idempotent (anchored on the ⏳ Pending placeholder); covers all five FinalStatus terminals.'
+  maintainability:
+    status: PASS
+    notes: 'Reuses the existing formatter/counter (no new accounting); one tested place for the prefix strip; specs extended across all three affected modules.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional follow-up (already scoped out of task.59): surface cost in the finalise DoD artifact / PR comment (buildDodBody).'
+      refs: ['src/mastra/pipeline/steps/finalise-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

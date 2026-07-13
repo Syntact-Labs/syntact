@@ -1,0 +1,24 @@
+// Two scorer flavors exist in this repo — pick one:
+//
+//  A) Prebuilt, LLM-judged — from @mastra/evals/scorers/prebuilt
+//     (see scorers/answer-relevancy-scorer.ts). Example:
+//
+//        import { createAnswerRelevancyScorer } from '@mastra/evals/scorers/prebuilt';
+//        export const {{name}}Scorer = createAnswerRelevancyScorer({
+//          model: 'google/gemini-2.5-flash',
+//          // options: { scale: 100, uncertaintyWeight: 0.3 },
+//        });
+//
+//  B) Heuristic, custom — built with createScorer from @mastra/core/evals
+//     (see scorers/weather-scorer.ts for the exact primitive shape).
+//     Extract any non-trivial scoring math into a sibling `{{name}}.ts` helper and test THAT
+//     in `{{name}}.spec.ts` (createScorer/@mastra/core won't load under strip-types —
+//     see references/strip-types-testing.md).
+
+import { createScorer } from '@mastra/core/evals';
+
+export const {{name}}Scorer = createScorer({
+  // TODO: id/name/description + scoring steps. Model on weather-scorer.ts.
+});
+
+// Register additively in src/mastra/index.ts:  scorers: { ..., {{name}}Scorer }

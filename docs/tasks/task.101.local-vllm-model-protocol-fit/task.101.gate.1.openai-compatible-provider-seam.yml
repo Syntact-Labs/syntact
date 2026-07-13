@@ -1,0 +1,51 @@
+schema: 1
+task: 'task.101.local-vllm-model-protocol-fit'
+task_title: 'Self-hosted / OpenAI-compatible model-provider fit'
+gate: PASS
+status_reason: 'Autonomously-finalisable scope (Phases 1/2/4) complete and verified; full suite 1754/1754 green; connectivity live-proven; code review found zero bugs. Phase 3 (live capability run) is a documented PENDING follow-up by design, not a gate concern.'
+reviewer: 'QA Engineer'
+updated: '2026-07-13T11:05:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1754
+  phases_verified: '3/3 in-scope (Phases 1, 2, 4); Phase 3 PENDING by design'
+  trace:
+    phases_covered: [1, 2, 4]
+    phases_with_issues: []
+  success_criteria:
+    in_scope_met: '5/5 (SC1–SC5)'
+    pending_by_design: '3 (SC6–SC8, Phase 3 capability validation — gated on a deployer endpoint)'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets committed; apiKey masked in models:show (renderModel); scripts send a bearer header only when a key is present; keyless-safe module load. creds-security lens: no token leakage.'
+  performance:
+    status: PASS
+    notes: 'Pure mapper functions, no added runtime cost on non-openai-compatible paths (each mapper no-ops on prefixes it does not own). Provider-neutrality byte-identical assertion confirms zero overhead for existing tiers.'
+  reliability:
+    status: PASS
+    notes: 'Additive, opt-in seam; committed fallbacks retained (availability invariant). Base-URL-required fail-fast with a clear error; keyless module load never throws. Rollback is instant (unset env). Trailing-slash normalisation added to diagnostic scripts.'
+  maintainability:
+    status: PASS
+    notes: 'Faithful clone of the proven viaOpenRouter/viaDeepSeek mappers; 11 new co-located unit tests; docs (contract + arch enumerations + .env.example) kept as single source of truth. Full model-config suite 57/57.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional: factor the shared base-URL/header env-read boilerplate into a tiny strip-types-safe helper reused by the lister + smoke scripts (low priority; the no-@mastra/core-import constraint is deliberate).'
+      refs: ['scripts/list-openai-compatible.ts', 'scripts/smoke-openai-compatible.ts']
+    - action: 'Phase 3 (PENDING by design): run a full --kind all dogfood on a deployer-supplied OpenAI-compatible endpoint; validate structured-output + tool-calling; capture latency/cost. Gated on an endpoint (D1/D2).'
+      refs: ['docs/deployment/model-provider-contract.md']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

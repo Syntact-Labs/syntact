@@ -1,0 +1,45 @@
+schema: 1
+story: '7.5'
+story_title: 'Always-load context resolver (FR20)'
+gate: PASS
+status_reason: 'All 6 ACs and IV1–IV3 verified; 6 co-located node:test cases pass, tsc --noEmit clean, index.ts unchanged, no new dependency. Read-only, side-effect-free tool with full edge-case coverage.'
+reviewer: 'QA Engineer (lite mode — develop-story pipeline)'
+updated: '2026-06-08T00:00:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-22T00:00:00Z'
+
+evidence:
+  tests_reviewed: 6
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6]
+    ac_gaps: []
+  integration_verifications:
+    IV1: 'PASS — config list with one missing file → source=config, 2 files in order, 1 skipped, no throw'
+    IV2: 'PASS — no config → defaults; all-three-missing → files:[], skipped.length 3, no throw'
+    IV3: 'PASS — tsc --noEmit exit 0; src/mastra/index.ts unchanged'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Read-only tool — pure filesystem reads, no git, no network, no credentials, no mutation. Nothing to scrub. Reads rooted at repoRoot(requestContext) (FR21), never process.cwd().'
+  performance:
+    status: PASS
+    notes: 'Synchronous bounded reads (one config + N listed files). No loops of concern, no I/O amplification. Idempotent and safe to call once per run.'
+  reliability:
+    status: PASS
+    notes: 'Never throws — missing config drives defaults, missing listed file → skipped (logged, non-blocking per FR20). Both failure modes covered by tests (IV1/IV2 incl. all-defaults-missing).'
+  maintainability:
+    status: PASS
+    notes: '6 co-located node:test cases (injected reader, hermetic). Mirrors Epic 7 7.1–7.4 module/wrapper/spec split exactly. tsc strict clean, no any/@ts-ignore, relative-import-free core, fully documented.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Wire alwaysLoadContextTool into the develop stage and prepend files to the develop agent (FR6) — deferred to global Epic 10 by design.'
+      refs: ['src/mastra/tools/develop-story/always-load-context-tool.ts']

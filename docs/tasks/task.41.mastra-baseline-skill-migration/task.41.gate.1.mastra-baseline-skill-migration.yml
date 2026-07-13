@@ -1,0 +1,52 @@
+schema: 1
+task: 'task.41.mastra-baseline-skill-migration'
+task_title: 'Baseline-skill triage & disposition — keep the Mastra baseline minimal'
+gate: PASS
+status_reason: 'Docs-only decision task; all 5 In-Scope success criteria met and verified against the live tree. Baseline unchanged, skill-loading code and .agents/skills/ untouched, registry sync clean. No runtime code changed → no code review or tests applicable.'
+reviewer: 'QA Engineer'
+updated: '2026-07-01T14:40:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 0
+  phases_verified: '5/5'
+  trace:
+    phases_covered: [1, 2, 3, 4, 5]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No code, no auth/crypto/data surface touched. Docs-only diff.'
+  performance:
+    status: PASS
+    notes: 'N/A — no runtime code changed.'
+  reliability:
+    status: PASS
+    notes: 'Decision removes the skill-drift failure mode (baseline copy diverging from .agents/skills/). No rollback surface (docs-only).'
+  maintainability:
+    status: PASS
+    notes: 'Keeps each standard in exactly one place; adds a README note documenting what does not belong in the baseline. Net improvement.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Build the QA-judge-rubric dimensions for the judgment-bucket skills (nestjs-patterns, error-handling-enforcer, performance-optimizer, offline-first-enforcer, code-smell-validator concern) at buildQaInstructions — deferred follow-up, phrased repo-agnostically per ADR 0001.'
+      refs: ['src/mastra/pipeline/agents/instruction-templates.ts']
+    - action: 'Optional/cosmetic: enumerate the "3 comparison skills" in the Success Criteria line for full traceability.'
+      refs: ['docs/tasks/task.41.mastra-baseline-skill-migration/task.41.mastra-baseline-skill-migration.md']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []
+
+notes:
+  code_review: 'Skipped — Step 3b: diff touches no reviewable code (7 markdown files only). code_review_blocking=true had no effect (no bug findings possible on docs).'
+  format_check: 'Repo biome format:check reports 41 pre-existing errors in unrelated .ts/.spec.ts files; NONE of task 41''s changed markdown files are flagged. This task introduces zero new format errors.'

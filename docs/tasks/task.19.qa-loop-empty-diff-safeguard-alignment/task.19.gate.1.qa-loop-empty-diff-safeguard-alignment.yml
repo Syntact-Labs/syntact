@@ -1,0 +1,47 @@
+schema: 1
+task: 'task.19.qa-loop-empty-diff-safeguard-alignment'
+task_title: 'Align develop-pipeline QA-loop empty-diff safeguard with the /develop-task skill'
+gate: PASS
+status_reason: 'Empty-diff "unfixable" HALT correctly relocated to after qa-fix (Step 8b) with a doc+report-excluded diff (review C1); resume path guarded inside !skipToCommit (I2); docstring updated (I3). 923/923 tests pass (incl. 10 new), tsc + biome clean, develop-story byte-equivalent.'
+reviewer: 'QA Engineer'
+updated: '2026-06-20T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 933
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+  success_criteria_traceability: 'docs/tasks/task.19.qa-loop-empty-diff-safeguard-alignment/.summaries/qa-traceability-matrix.md (7/7 SCs mapped to code/tests)'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Read-only git (NFR9). Switch to execFileSync removes shell parsing of the :(exclude) magic pathspecs — eliminates any quoting/injection surface vs the prior execSync shell string. No secrets, no new external surface.'
+  performance:
+    status: PASS
+    notes: 'One additional scoped git diff per QA cycle (was one whole-tree diff pre-fix). Net neutral — negligible.'
+  reliability:
+    status: PASS
+    notes: 'hasWorkingDiff retains its conservative try/catch (git error → treat as having work, never falsely "unfixable"). Resume path (skipToCommit) bypasses Step 8b by construction, so it cannot false-halt. onHaltAt escalation + on-halt gate delegation unchanged.'
+  maintainability:
+    status: PASS
+    notes: 'No-op detection logic extracted to a pure, @mastra/core-free helper (buildDiffPathspecs) mirroring the existing qa-loop-check.ts pattern; loads under strip-types. Thoroughly documented; 10 co-located tests incl. real-git integration.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'RESOLVED in follow-up: the LOW bug-report masking edge (a tracked bug report rewritten before qa-fix on cycle ≥2) is closed by widening Step 8b to exclude the entire work-item directory (storyDirAbs), which subsumes doc+report (C1) and covers bug reports. Covered by 3 added tests. No further action.'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

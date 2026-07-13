@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.31.clarification-tracker-comments'
+task_title: 'Surface review/QA clarifications as PR/issue comments via the gate onSuspend transport'
+gate: PASS
+status_reason: 'All 4 phases implemented; the three suspend sites each gain one onSuspend arg backed by a shared strip-safe factory. Full suite green (typecheck, lint, 1034/1034 unit incl. new spec 3/3, both clarification harnesses). Additive + opt-in — autonomous parity asserted.'
+reviewer: 'QA Engineer'
+updated: '2026-06-24T06:30:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1034
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Payload carries gate context only (no token/secret). issueRef coerced to "" when unlinked (?? "") — never fabricates a bogus issue number, matching the finalise-step/qa-loop guard. Spec asserts the null-ref coercion.'
+  performance:
+    status: PASS
+    notes: 'Exactly one tracker call per gated suspend; zero calls on the autonomous path (empty approvalGates). Harnesses assert both. qa-gate/qa-fix share one marker → one rolling upserted comment, no per-cycle spam.'
+  reliability:
+    status: PASS
+    notes: 'Posting hooks (postPRCommentHook/postIssueCommentHook) are nonBlocking (FR16) — a tracker throw is swallowed and cannot abort the suspend. onSuspend fires only on the first/suspend pass, so resume passes never re-post.'
+  maintainability:
+    status: PASS
+    notes: 'Single shared makeClarificationOnSuspend factory carries the logic; the three call sites change by one arg each. Strip-types-safe (co-located spec runs under node --experimental-strip-types). Mirrors the proven finalise-step closure.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Record in the Execution-Surfaces doc note that clarification gates now post comments (intentionally deferred to task.33 per the task spec — single owner).'
+      refs: ['src/mastra/pipeline/factory/create-develop-pipeline.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

@@ -1,0 +1,46 @@
+schema: 1
+story: '13.7'
+story_title: 'review-clarifications gate (FR27)'
+gate: PASS
+status_reason: 'All 5 ACs and 4 IVs fully traced to spec + harness coverage; 621/621 unit tests pass, harness round-trip PASS, tsc clean, no new registration. Additive/opt-in change preserves the autonomous baseline byte-for-byte.'
+reviewer: 'QA Engineer'
+updated: '2026-06-12T00:00:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-26T00:00:00Z'
+
+evidence:
+  tests_reviewed: 9          # review-clarifications-payload.spec.ts (unit) + 3 harness scenarios
+  full_suite: '621/621 pass (npm test)'
+  harness: 'review-clarifications-gate.harness.ts — PASS (ambiguous / clean-doc / gate-unset)'
+  typecheck: 'npx tsc --noEmit — exit 0 (IV4)'
+  no_registration: 'git diff src/mastra/index.ts empty (IV3)'
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5]
+    ac_gaps: []
+    iv_covered: ['IV1', 'IV2', 'IV3', 'IV4']
+    iv_gaps: []
+    matrix: '.summaries/qa-traceability-matrix.md (9/9 full)'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'NFR8 enforced structurally — buildReviewClarificationsPayload assembles gate-context-only payload (no secret-shaped key); spec asserts the guard. No auth/crypto/IO touched. Gate is opt-in (empty approvalGates is inert).'
+  performance:
+    status: PASS
+    notes: 'Pure in-memory zod helpers, no IO. The resume idempotency guard (if resumeData === undefined) prevents a redundant reviewAgent.generate model call + double report-transition on resume.'
+  reliability:
+    status: PASS
+    notes: 'extractAnswers uses defensive safeParse (returns [] on partial/garbage). Answers persisted via the primitive onResolve hook (single-write, avoids reverting the resume mutations) — harness IV1 proves approvalLog.length===1 + markers cleared. Branch-arm suspend round-trip proven end-to-end via resumeDevelopStoryRun.'
+  maintainability:
+    status: PASS
+    notes: 'Additive only — one optional State field, no migration, no reshape; follows the sibling pre-finalise-payload (13.3) + approval-decision (13.2) patterns. Thorough JSDoc. tsc --noEmit clean. The .ts-extension value-import is documented inline.'
+
+recommendations:
+  immediate: []
+  future: []

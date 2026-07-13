@@ -1,0 +1,62 @@
+schema: 1
+story: '6.1'
+story_title: 'Run-Input Contract + repo-URL parsing'
+gate: CONCERNS
+status_reason: >
+  One MEDIUM issue: outputSchema success variant returns { ok: true, repoHost, repoOwner, repoName }
+  (flat) instead of { ok: true, repo: RepoInfo } as specified in AC4 and confirmed by Review #1.
+  No HIGH issues, no security concerns, no TypeScript violations. All 9 tests pass; tsc clean.
+reviewer: 'QA Agent (claude-sonnet-4-6)'
+updated: '2026-06-06T00:00:00Z'
+
+top_issues:
+  - issue: 'outputSchema success variant is flat ({ ok: true, repoHost, repoOwner, repoName }) instead of nested ({ ok: true, repo: RepoInfo }) as specified in AC4 and Review #1'
+    severity: medium
+    refs:
+      - 'src/mastra/workflows/develop-story/steps/parse-repo-url-step.ts:7-18'
+      - 'src/mastra/workflows/develop-story/steps/parse-repo-url-step.ts:45'
+    suggested_owner: dev
+    fix: 'Change return to { ok: true as const, repo: info } and update parseRepoUrlOutputSchema success member to use nested repo: z.object({ repoHost, repoOwner, repoName })'
+
+waiver:
+  active: false
+
+quality_score: 90
+
+expires: '2026-06-20T00:00:00Z'
+
+evidence:
+  tests_reviewed:
+    count: 9
+    runner: 'node --experimental-strip-types --test'
+    pass: 9
+    fail: 0
+  tsc_clean: true
+  index_ts_unmodified: true
+  risks_identified: 1
+  trace:
+    ac_covered: [1, 2, 3]
+    ac_partial: [4]
+    iv_covered: [1, 2, 3]
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'No secrets resolved; credentialsRef is opaque; error messages are secret-free; no IO/network'
+  performance:
+    status: PASS
+    notes: 'O(1) pure string parser; 175ms for 9 fixtures; no async in critical path'
+  reliability:
+    status: PASS
+    notes: 'RepoUrlParseError returns { ok: false, blockingIssues }; non-parse errors rethrow correctly'
+  maintainability:
+    status: CONCERNS
+    notes: 'Flat outputSchema deviates from documented API contract — latent integration risk for Story 6.2'
+
+recommendations:
+  immediate:
+    - action: 'Align outputSchema success variant to { ok: true, repo: RepoInfo } — change parse-repo-url-step.ts return and outputSchema'
+      refs: ['src/mastra/workflows/develop-story/steps/parse-repo-url-step.ts']
+      effort_estimate: '~30 minutes'
+  future: []

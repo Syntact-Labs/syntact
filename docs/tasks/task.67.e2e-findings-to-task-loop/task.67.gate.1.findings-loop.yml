@@ -1,0 +1,61 @@
+schema: 1
+task: 'task.67.e2e-findings-to-task-loop'
+task_title: 'Closed-loop e2e: findings → advisory draft task-doc stubs'
+gate: PASS
+status_reason: 'All success criteria met; suite green (1352/1352). CR-1 (over-broad failure() guard) fixed and all advisory robustness cleanups applied in qa-fix cycle 1. No open issues.'
+reviewer: 'QA Engineer'
+updated: '2026-07-02T12:35:00Z'
+
+top_issues:
+  - id: CR-1
+    severity: low
+    finding: "e2e.yml / e2e-live.yml: `if: ${{ failure() }}` on the findings-hint step fired on ANY prior step failure, not only the --check gate → misleading regression warning on infra failures."
+    suggested_action: "Gate the hint on `steps.<id>.conclusion == 'failure'` so it only fires on a real regression."
+    suggested_owner: dev
+    source: code-review-blocking
+    status: closed
+    fixed_date: '2026-07-02'
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 31
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets/tokens; generator + runners write only to gitignored .e2e/. No auth/crypto surface.'
+  performance:
+    status: PASS
+    notes: 'Pure/local file I/O + zod validation on small findings arrays. No hot-path impact.'
+  reliability:
+    status: PASS
+    notes: 'Generator now isolates per-file parse failures (try/catch + continue); runners clear stale findings at startup. Persist path validated by serializeFindings.'
+  maintainability:
+    status: PASS
+    notes: 'Finding is a single-source zod module (re-exported for back-compat); renderTaskStub is pure + unit-tested.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional: grouped-vs-per-finding stub mode (noted in review Optional #2) if stub sprawl appears in practice.'
+      refs: ['scripts/e2e/findings-to-task-stub.ts']
+
+bug_resolution:
+  bugs_fixed: 1
+  bugs_remaining: 0
+  fix_date: '2026-07-02'
+  total_iterations: 1
+  verification_method: 'Targeted specs 31/31 + full suite 1352/1352; typecheck + lint clean; manual malformed-file skip verified'
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

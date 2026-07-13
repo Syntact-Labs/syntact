@@ -1,0 +1,60 @@
+schema: 1
+task: 'task.76.commit-live-dogfood-archives'
+task_title: 'Commit live-dogfood archived RunReports to repo history + bring CI onto the cycle path'
+gate: FAIL
+status_reason: 'Diff code review found a high-confidence gate inversion: making the run step continue-on-error and only re-raising exit 2/3 lets a structural regression (exit 1) pass the job green, defeating the invariant+budget gate the workflow exists to enforce.'
+reviewer: 'QA Engineer (qa-task, develop-task pipeline)'
+updated: '2026-07-04T00:00:00Z'
+
+top_issues:
+  - id: CR-1
+    issue: 'Structural regression (dogfood:cycle exit 1) no longer fails the CI job — continue-on-error + a fail-step gated on exit_code != 0 && != 1 means exit 1 only prints a ::warning:: and the build goes green, inverting the gate that previously failed red on a regression (both e2e-live and e2e-live-story jobs).'
+    severity: high
+    finding: 'code-review CR-1 (bug/high-confidence)'
+    file: '.github/workflows/e2e-live.yml'
+    suggested_action: 'Fail the job on exit 1 as well (broaden the fail step to any exit_code != 0, keeping the regression-hint step informational) so a structural/budget regression still turns CI red. Ensure the always() commit step still runs first so the regression run is archived.'
+    suggested_owner: dev
+    status: open
+
+waiver:
+  active: false
+
+quality_score: 70
+
+evidence:
+  tests_reviewed: 0
+  phases_verified: 3/3
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: [2]
+  notes: 'Workflow-only change — no unit tests. Verified: e2e-live.yml parses (yaml.safe_load, 10 steps/job), no application TypeScript touched, sync-registry --check green. Exit-code contract confirmed against scripts/e2e/dogfood-cycle-core.ts (0 ok / 1 regression / 2 usage / 3 precondition).'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'New commit step uses the job GITHUB_TOKEN via permissions: contents: write (narrow); no secret is echoed. Teardown token handling unchanged (set +x, URL never traced).'
+  performance:
+    status: PASS
+    notes: 'Durability/observability change; no runtime perf claims.'
+  reliability:
+    status: CONCERNS
+    notes: 'CR-1 (gate inversion) is the primary reliability defect (gated FAIL). CR-2 (low-confidence): both parallel jobs append to live-trend.jsonl; a rebase append-conflict aborts and drops that job''s archive commit — the task''s own Medium Risk #1, accepted with needs: serialization deferred; advisory here.'
+  maintainability:
+    status: CONCERNS
+    notes: 'CR-3 (cleanup, low): the guarded force-add/commit/push block is duplicated verbatim across both jobs (and mirrors e2e.yml). Advisory — extract to a composite action/reusable workflow as a future follow-up.'
+
+recommendations:
+  immediate:
+    - action: 'Fix CR-1 — fail the job on a structural regression (exit 1), not just on 2/3, while preserving the informational regression-hint and the always() archive commit.'
+      refs: ['.github/workflows/e2e-live.yml']
+  future:
+    - action: 'Serialize the two jobs (needs:) or replay the trend-row append after rebase so a concurrent push does not drop an archive commit (CR-2 / task Medium Risk #1).'
+      refs: ['.github/workflows/e2e-live.yml']
+    - action: 'Extract the duplicated commit-and-push block into a composite action / reusable workflow parameterised by scenario (CR-3).'
+      refs: ['.github/workflows/e2e-live.yml']
+
+deployment_readiness:
+  staging: BLOCKED
+  production: BLOCKED
+  conditions:
+    - 'CR-1 must be fixed so a structural regression fails CI red before the workflow is trusted as a gate.'

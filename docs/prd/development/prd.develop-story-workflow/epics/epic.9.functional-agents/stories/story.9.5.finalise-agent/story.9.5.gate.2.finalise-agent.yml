@@ -1,0 +1,48 @@
+schema: 1
+story: '9.5'
+story_title: 'finaliseAgent — five-dimension DoD verification + acceptance'
+gate: PASS
+status_reason: 'Re-review after fixing the single MEDIUM concern from gate.1 (Task 5 unchecked). Fix confirmed in commit f0029f3 — Task 5 is [x], Dev Agent Record documents IV1-IV4 verification. 394/394 tests pass, TypeScript clean, all ACs covered.'
+reviewer: 'QA Engineer'
+updated: '2026-06-09T00:00:00Z'
+
+prior_gate:
+  file: 'story.9.5.gate.1.finalise-agent.yml'
+  gate: CONCERNS
+  quality_score: 90
+  issues_resolved: 1
+  issues_remaining: 0
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 97
+expires: '2026-06-23T00:00:00Z'
+
+evidence:
+  tests_reviewed: 394
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    iv_covered: [1, 2, 3, 4, 5]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Backend/agent story with no auth or API surface. No secrets in code. ADR 0001 compliance verified. TypeScript strict — zero any types.'
+  performance:
+    status: PASS
+    notes: 'Pure helper functions, O(n) string/regex operations on small story docs. No DB, no network, no external I/O in finalise-output.ts.'
+  reliability:
+    status: PASS
+    notes: '394/394 tests pass (0 fail). All 9 evaluateAcceptance matrix branches tested. All 4 checkNfrValidation branches tested.'
+  maintainability:
+    status: PASS
+    notes: '33 unit tests for finalise-output.ts; 15 for story-edit.ts. Pure/impure separation applied. Dev Agent Record updated with IV1-IV4 documentation.'
+
+recommendations:
+  immediate: []
+  future: []

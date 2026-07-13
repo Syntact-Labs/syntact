@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "step": 5,
+  "agent": "qa-traceability-mapper",
+  "dispatched_at": "2026-06-09T00:00:00Z",
+  "completed_at": "2026-06-09T00:00:00Z",
+  "summary": {
+    "ac_count": 8,
+    "full": 5,
+    "partial": 0,
+    "none": 0,
+    "uncertainty_flags": 3
+  },
+  "artifact": "docs/prd/development/prd.develop-story-workflow/epics/epic.9.functional-agents/stories/story.9.4.qa-fix-agent/.summaries/qa-traceability-matrix.md",
+  "notes": "4 ACs (full coverage via qa-fix-output.spec.ts + agent) + 4 IVs (integration — verified live via throwaway harness, tsc, 346-test suite). No partial/none coverage."
+}

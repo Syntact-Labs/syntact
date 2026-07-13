@@ -1,0 +1,43 @@
+schema: 1
+story: '7.3'
+story_title: 'Status & artifact-verification tools'
+gate: PASS
+status_reason: 'All 5 ACs and 3 IVs verified with direct evidence; 85/85 tests pass (8 new), tsc clean, index.ts untouched; no issues at any severity. Read-only, no new dependency.'
+reviewer: 'QA Engineer'
+updated: '2026-06-07T20:25:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-21T20:25:00Z'
+
+evidence:
+  tests_reviewed: 85
+  tests_added: 8
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5]
+    ac_gaps: []
+    iv_covered: [1, 2, 3]
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Read-only; no secrets/network/git/mutation; clone-confined path resolution via repoRoot (FR21), never process.cwd().'
+  performance:
+    status: PASS
+    notes: 'Single readdirSync/readFileSync per call; O(files) regex match; no bottlenecks.'
+  reliability:
+    status: PASS
+    notes: 'Documented error asymmetry (missing dir ⇒ all-false; missing file ⇒ ArtifactToolError); gappy {num} handled via latestNum=max.'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors 7.1/7.2 module/wrapper split; relative-import-free cores; co-located node:test specs; all zod fields described; tsc-strict clean.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Wire artifactVerificationTool + storyStatusTool into the skip/resume gates'
+      refs: ['Epic 10 / Epic 11']

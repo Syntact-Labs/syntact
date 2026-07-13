@@ -1,0 +1,41 @@
+schema: 1
+story: "6.3"
+story_title: "Pluggable per-run sandbox"
+gate: PASS
+status_reason: "All 3 ACs and IV1–IV5 fully implemented and verified; 22/22 tests pass, tsc --noEmit clean, index.ts unchanged. No blocking or non-blocking issues."
+reviewer: "QA Engineer"
+updated: "2026-06-06T00:00:00Z"
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: "2026-06-20T00:00:00Z"
+
+evidence:
+  tests_reviewed: 22
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3]
+    ac_gaps: []
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: "NFR9 core: all target-repo command execution routed through the runRepoCommand → sandbox.executeCommand seam, never host child_process (IV3 spy-verified). Offline fixtures, no secrets, no hardcoded credentials. LocalSandbox isolation='none' is documented as trusted-local default only; untrusted repos require a remote provider (deferred, by design)."
+  performance:
+    status: PASS
+    notes: "Deterministic per-run construction; no bottlenecks. Full suite runs ~5s."
+  reliability:
+    status: PASS
+    notes: "Clean-halt contract via discriminated outputSchema; runRepoCommand throws a clear Error on missing executeCommand; createRunSandbox throws on unknown provider. Both error paths unit-tested."
+  maintainability:
+    status: PASS
+    notes: "Small, well-documented modules matching the 6.1/6.2 step patterns. sandbox.ts fully covered (6 tests); bind-sandbox-step.ts is tsc-checked only by the documented relative-import caveat, with its wrapped behaviour covered by sandbox.spec.ts."
+
+recommendations:
+  immediate: []
+  future:
+    - action: "When a real remote provider (E2B/Modal/Daytona/Blaxel) is added, extend the SandboxProvider union and add provider-specific integration coverage."
+      refs: ["src/mastra/workspace/develop-story/sandbox.ts"]

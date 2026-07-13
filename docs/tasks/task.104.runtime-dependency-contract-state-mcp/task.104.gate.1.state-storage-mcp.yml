@@ -1,0 +1,60 @@
+schema: 1
+task: 'task.104.runtime-dependency-contract-state-mcp'
+task_title: 'Storage/state backend contract + selection seam & MCP surface audit'
+gate: PASS
+status_reason: 'Cycle 2 re-review: TASK-104-QA-1 fixed — the local-branch test now pins the composite-store id + per-domain backend engine (LibSQL default, DuckDB observability). Implementation correct (local construction byte-for-byte identical), all gates green (typecheck, lint, full suite incl. 5 storage-backend tests). No remaining blocking issues.'
+reviewer: 'QA Engineer'
+updated: '2026-07-13T01:00:00Z'
+
+top_issues:
+  - id: TASK-104-QA-1
+    severity: medium
+    finding: 'The local-branch test asserted only `instanceof MastraCompositeStore`, not the load-bearing construction fields.'
+    suggested_action: 'Strengthen the local-branch test to assert composite-store id + per-domain backend engine.'
+    suggested_owner: dev
+    status: closed
+    fixed_date: '2026-07-13'
+
+waiver:
+  active: false
+
+quality_score: 100
+
+bug_resolution:
+  bugs_fixed: 1
+  bugs_remaining: 0
+  fix_date: '2026-07-13'
+  total_iterations: 1
+  verification_method: 'storage-backend.spec.ts 5/5 + typecheck + lint + full suite'
+
+evidence:
+  tests_reviewed: 5
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: [1]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets in source (seam reads only SYNTACT_STORAGE_BACKEND env); contract pushes connection-detail injection to the deployer via the existing CRED_* surface. No new egress. MCP surface audited = none.'
+  performance:
+    status: PASS
+    notes: 'No runtime hot-path change — construction-time seam only. The multi-GB observability.duckdb growth is named as a generic retention/rotation requirement in the contract, not deferred.'
+  reliability:
+    status: PASS
+    notes: 'Additive, local-defaulting seam; rollback is a config unset (byte-for-byte prior construction). Non-local backend fails fast with an actionable error rather than a silent wrong-store fallback.'
+  maintainability:
+    status: PASS
+    notes: 'Seam mirrors the established sandbox resolveProvider precedent, is well-documented, and the local-branch test now pins the composite id + per-domain backend engine (TASK-104-QA-1 closed).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Empty-string SYNTACT_STORAGE_BACKEND ("") resolves via `?? ''local''` to "" and throws at boot (not a silent local fallback). This faithfully mirrors the pre-existing sandbox.ts resolveProvider pattern — advisory only. If ever hardened, normalize a falsy env to unset in BOTH seams to preserve parity; do not diverge in one place.'
+      refs: ['src/mastra/storage-backend.ts', 'src/mastra/pipeline/workspace/sandbox.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

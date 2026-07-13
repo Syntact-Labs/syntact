@@ -1,0 +1,50 @@
+schema: 1
+task: 'task.97.dogfood-task1-ac-checkbox-mismatch'
+task_title: 'Stop the recurring dogfood task.1 ac:FAIL advisory (Option A)'
+gate: PASS
+status_reason: 'Option A fixture reword lands in the dogfood repo; syntact diff is docs-only with zero acceptance-logic change. task.97 own finalise-ac computes PASS. SC2/SC3 verified; SC1 live-run deferred by decision.'
+reviewer: 'QA Engineer'
+updated: '2026-07-10T10:22:49Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 0
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+  notes:
+    - 'No syntact source changed (git diff origin/develop...HEAD = docs-only: task doc + review report).'
+    - 'computeAcDimension(task.97, "task") → PASS, gaps=[] (Progress Tracking present; all checkboxes reconciled).'
+    - 'Reworded dogfood fixture committed 6f1ee45 (pushed to Gamaroff/syntact-dogfood develop); simulated finalise-ac count confirms both problem boxes resolved, no new un-tickable box.'
+
+nfr_validation:
+  security: { status: PASS, notes: 'Docs-only change; no code, secrets, or auth surface touched.' }
+  performance: { status: PASS, notes: 'N/A — documentation change; no runtime impact.' }
+  reliability: { status: PASS, notes: 'Fixture reword is trivially reversible; no runtime behaviour affected.' }
+  maintainability: { status: PASS, notes: 'Fixture now matches actual pipeline behaviour; removes recurring advisory noise at source.' }
+
+code_review:
+  ran: true
+  method: 'lite direct pass (dispatched Explore subagent returned no usable findings — 0 tool uses; re-reviewed inline on the 238-line docs-only diff)'
+  bugs: 0
+  cleanups: 0
+  blocking: false
+  notes: 'Diff is markdown docs only. Verified: no unchecked Progress-Tracking/Implementation-Plan boxes (computeAcDimension PASS), fixture-reword description internally consistent, wikilink valid.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Run a fresh dogfood:cycle (task path) to prove SC1 (ac:PASS on an accepted run) and record it in the next dogfood run report + trend row.'
+      refs: ['docs/testing/']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

@@ -1,0 +1,38 @@
+schema: 1
+task: 'task.99.qa-loop-ledger-multicycle-verification'
+task_title: 'QA-loop cross-cycle ledger — multi-cycle verification'
+gate: PASS
+status_reason: 'All success criteria met (SC1–SC4 fully; SC5 gates green, registry flip owned by finalise). Adversarial diff code review found zero correctness bugs; production behaviour byte-unchanged (defaulted param + two env-gated no-op seams). Full test + harness suites green.'
+reviewer: 'QA Engineer'
+updated: '2026-07-10T19:14:36Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1734
+  phases_verified: '4/4 (Tier 1 SC1–3 + Tier 2 SC4; SC5 registry flip deferred to finalise)'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security: { status: PASS, notes: 'No secrets; the two new seams read env vars only (QA_LEDGER_DEBUG_DIR, E2E_LIVE_QA_EARLY_ACCEPT); no new external calls in the production path.' }
+  performance: { status: PASS, notes: 'SC1 injection is a defaulted constructor param (zero runtime cost); the debug-capture block is an env-gated no-op when QA_LEDGER_DEBUG_DIR is unset.' }
+  reliability: { status: PASS, notes: 'Debug write is try/catch best-effort; the early-accept override omits the field when unset so the schema default (true) applies — production byte-unchanged. Live run accepted at qaCycleCount=2.' }
+  maintainability: { status: PASS, notes: 'testTriageAgent injection mirrors the existing judge/fix pattern (no new abstraction); new harness scenario is well-commented and CI-durable; code review flagged only low-value optional cleanups (one applied).' }
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional: refactor pre-existing inline gate fixtures in qa-loop-body-step.harness.ts onto the new makeGate() builder for consistency (out of scope; pre-dates this diff).'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.harness.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

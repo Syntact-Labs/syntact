@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.62.dogfood-poll-failed-run-robustness'
+task_title: 'dogfood proof-script: fix F6 poll (execution-result 404s for all runs)'
+gate: PASS
+status_reason: 'Single-file script fix repoints poll/stream verdict off the 404 execution-result onto /runs/{runId}; verified live against real success/failed/non-acceptance runs (exit 0/1/1, no hang). bash -n clean. No blocking issues.'
+reviewer: 'QA Engineer'
+updated: '2026-07-01T09:55:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 3
+  phases_verified: '2/2'
+  trace:
+    phases_covered: [1, 2]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/crypto/secrets touched. Only a localhost curl URL path changed (drop /execution-result).'
+  performance:
+    status: PASS
+    notes: 'Eliminates a guaranteed-hang failure mode (404 → non-terminal → MAX_ATTEMPTS timeout). Poll now detects terminal on attempt 1.'
+  reliability:
+    status: PASS
+    notes: 'Transient-curl tolerance (|| VERDICT=$unknown\t\t0) and explicit exit-code paths preserved; source endpoint now returns 200. reconcile()/run-outcome.ts unchanged.'
+  maintainability:
+    status: PASS
+    notes: '404 rationale recorded in comments (ref review.6/review.1) to prevent reintroduction. Minimal, well-scoped change; added initialState.terminalReason authoritative path matches the real single-run shape.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional: run a fresh end-to-end `scripts/dogfood-task1-run.sh poll` against a new dogfood task.1 to confirm the full ~100-min pipeline path (the fix is already verified against real terminal run objects).'
+      refs: ['scripts/dogfood-task1-run.sh']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

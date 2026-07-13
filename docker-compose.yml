@@ -1,0 +1,32 @@
+# syntact — local / self-host compose example
+#
+# Substrate-neutral reference for standing syntact up locally or on a self-hosted Docker host.
+# No registry, host paths, or secret-manager wiring — the deployer supplies env via .env
+# (see docs/deployment/deployment-contract.md for the required/optional surface).
+#
+#   cp .env.example .env      # then fill in the provider key(s) your routed models need
+#   docker compose up --build # builds the image and starts a healthchecked container on :4111
+#   curl -s http://localhost:4111/api/agents
+#
+# To run a pre-published image instead of building, replace `build: .` with `image: <ref>`.
+
+services:
+  syntact:
+    build: .
+    # image: your-registry/syntact:<tag>   # alternative to `build: .` once published
+    ports:
+      - "4111:4111"
+    # Model-provider keys + optional CRED_<REF>_* credential triples are read from .env.
+    # Optional: a keyless `docker compose up` still boots if .env is absent (every provider
+    # key is optional per the deployment contract). Requires Compose v2.24+.
+    env_file:
+      - path: .env
+        required: false
+    # Named volume backs the runtime storage path (/app/data — the server's working directory,
+    # where LibSQL/DuckDB write mastra.db + sidecars) so local state survives restarts.
+    volumes:
+      - syntact-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  syntact-data:

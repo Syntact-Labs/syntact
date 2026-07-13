@@ -1,0 +1,37 @@
+name: CI
+
+# Per-PR / per-push gate: typecheck + lint + registry drift + test. Fast — no network, no credentials.
+# The credential-dependent integration harnesses run on a separate nightly schedule
+# (.github/workflows/harness.yml), never here.
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+# Cancel superseded runs on the same ref to save CI minutes.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x' # matches package.json engines (>=22.13.0)
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Type-check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Registry drift check
+        # Fails if epic-registry.md / task-registry.md Status columns (or the
+        # remediation plan's keyed rows) have drifted from work-item frontmatter.
+        # Fix with `npm run sync-registry` (registries) + a hand-edit (plan).
+        run: npm run sync-registry -- --check
+      - name: Test
+        run: npm test

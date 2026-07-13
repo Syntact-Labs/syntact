@@ -1,0 +1,20 @@
+import { Agent } from '@mastra/core/agent';
+// Adjust the relative path to model-config by directory depth:
+//   src/mastra/agents/<name>-agent.ts            -> './model-config'
+//   src/mastra/agents/<subdir>/<name>-agent.ts   -> '../model-config'
+import { agentModelConfig } from './model-config';
+// import { Memory } from '@mastra/memory';
+// import { {{tool}}Tool } from '../tools/...';
+
+export const {{name}}Agent = new Agent({
+  id: '{{kebab-id}}',
+  name: '{{Name}} Agent',
+  instructions: 'TODO: system instructions for this agent.',
+  // Shared fallback chain (model-config.ts). Do not hardcode a model unless this agent
+  // intentionally diverges from the shared chain.
+  model: agentModelConfig,
+  // tools: { {{tool}}Tool },
+  // memory: new Memory(),
+});
+
+// Register additively in src/mastra/index.ts:  agents: { ..., {{name}}Agent }

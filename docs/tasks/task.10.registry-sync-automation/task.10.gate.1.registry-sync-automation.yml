@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.10.registry-sync-automation'
+task_title: 'Registry status automation — sync epic & task registries from frontmatter (durable F4 fix)'
+gate: PASS
+status_reason: 'All 4 phases complete; 28 new co-located tests pass within the full 814-test suite; typecheck + lint clean; sync-registry --check exits 0 with registries + remediation plan in sync. Only a single LOW observation (an exported helper not wired into CLI output).'
+reviewer: 'QA Engineer'
+updated: '2026-06-18T04:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 28
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Read-only over docs/ frontmatter; no network, no secrets, no credential surface. --write touches only the two registry Status columns; plan is never written. Fail-loud on unmapped tokens prevents silent mislabeling.'
+  performance:
+    status: PASS
+    notes: 'Bounded file reads + string compares, no network. --check observed sub-second locally; negligible added CI time.'
+  reliability:
+    status: PASS
+    notes: 'Pure helpers throw on unmapped status (self-locating errors name the source file); reconcileStatusColumn is idempotent and Status-cell-only (byte-identity of other columns asserted in spec + verified by git diff). Rollback = revert the additive PR or drop the single CI step.'
+  maintainability:
+    status: PASS
+    notes: 'Pure helper / thin CLI split mirrors the repo idiom; type-strip-safe (no fs / no @mastra import); 28 co-located node:test cases; tsconfig + biome extended so scripts/ are typechecked + linted.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Wire diffStatusColumn into the --check/--write report path, or drop it — it is exported + unit-tested but the CLI currently reports via reconcileStatusColumn''s returned diffs. Non-blocking; the helper is correct and tested.'
+      refs: ['scripts/registry-sync.ts', 'scripts/sync-registry.ts']
+    - action: 'Consider mapping a future ⛔ Blocked task lifecycle token in normaliseTaskStatus if the team adopts it (currently throws — the intended fail-loud behaviour).'
+      refs: ['scripts/registry-sync.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

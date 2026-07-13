@@ -1,0 +1,13 @@
+{
+  "step": "5-6",
+  "subagent": "qa-traceability-mapper",
+  "task": "task.45.dogfood-prettierignore-vendored",
+  "generated": "2026-06-26",
+  "matrix_file": "docs/tasks/task.45.dogfood-prettierignore-vendored/.summaries/qa-traceability-matrix.md",
+  "summary": "3 success criteria mapped: SC1 PR-verifiable (full coverage — doc edit in PR #264), SC2/SC3 external manual-verification in dogfood repo (out of PR scope).",
+  "criteria_total": 3,
+  "criteria_pr_verifiable": 1,
+  "criteria_external": 2,
+  "coverage": { "full": 1, "partial": 0, "none": 2 },
+  "note": "Matrix written by orchestrator (Explore subagent is read-only). Doc-only task; no src/test files."
+}
