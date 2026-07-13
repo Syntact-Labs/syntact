@@ -73,7 +73,7 @@
     "@mastra/loggers": "^1.2.0",
     "@mastra/memory": "^1.22.2",
     "@mastra/observability": "^1.16.0",
-    "jira.js": "^4.0.6",
+    "jira.js": "^5.4.0",
     "octokit": "^5.0.5",
     "zod": "^4.4.3"
   },
