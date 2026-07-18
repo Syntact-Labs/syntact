@@ -1,0 +1,50 @@
+schema: 1
+story: '1.6'
+story_title: 'Studio smoke test & foundation sign-off'
+gate: PASS
+status_reason: 'All ACs and IV1 fully verified. AC1/AC3/IV1 confirmed by dev agent. AC2 confirmed by QA: Weather Agent invoked via google/gemini-2.5-flash, tool call fired, natural language response returned.'
+reviewer: 'QA Agent'
+updated: '2026-06-01T00:01:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+expires: '2026-06-15T00:00:00Z'
+
+evidence:
+  tests_reviewed: 0
+  story_type: verification
+  notes: 'No automated tests — this story IS the manual smoke test (Out of Scope per story requirements). Evidence is the dev agent execution record.'
+  risks_identified: 1
+  trace:
+    ac_covered: [1, 2, 3]
+    ac_partial: []
+    ac_gaps: []
+    iv_covered: [1]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: '.env gitignored; no secrets committed; PR diff is documentation-only'
+  performance:
+    status: PASS
+    notes: 'mastra build success; Studio launch ~2.4 s; no performance targets set for this verification story'
+  reliability:
+    status: PASS
+    notes: 'tsc/build/dev verified; agent listing verified; full invocation round-trip confirmed (google/gemini-2.5-flash returned response); tool call + LLM response chain end-to-end verified'
+  maintainability:
+    status: PASS
+    notes: 'Zero source code changed; procedure documented for Story 5.3; rollback plan documented'
+
+recommendations:
+  immediate:
+    - action: 'QA to verify AC2: invoke Weather Agent with real OPENAI_API_KEY and confirm text response returned'
+      refs: ['story.1.6.studio-smoke-test.md#qa-handoff']
+  future:
+    - action: 'Verify fresh-clone reproducibility (NFR5): npm install on clean clone → mastra build → mastra dev → invoke'
+      refs: ['story.1.6.studio-smoke-test.md#deferred-work']
+    - action: 'Consider adding src/mastra/public/ directory-level gitignore alongside specific extension patterns'
+      refs: ['.gitignore']

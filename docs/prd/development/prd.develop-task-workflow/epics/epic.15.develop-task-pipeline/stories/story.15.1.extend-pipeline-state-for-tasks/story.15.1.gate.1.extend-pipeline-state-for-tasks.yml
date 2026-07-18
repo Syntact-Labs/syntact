@@ -1,0 +1,43 @@
+schema: 1
+story: '15.1'
+story_title: 'Extend pipeline state for tasks — developTaskStateSchema + minimal factory schema seam'
+gate: PASS
+status_reason: 'All 4 ACs fully implemented and verified; full suite 678/678 green, tsc --noEmit clean, diff confined to 2 new files + 2 additive edits with the protected files untouched. Additive-only, backward-compatible contract change.'
+reviewer: 'QA Engineer (qa-story, direct-tools — develop-story pipeline)'
+updated: '2026-06-16T13:10:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-30T13:10:00Z'
+
+evidence:
+  tests_reviewed: 3
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+
+review_methodology: 'Adaptive strategy: direct tools (small change — 4 source files, non-security, full suite + typecheck green). Caller-supplied traceability matrix consumed.'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'No security surface — zod-only schema module + type-only factory seam. No auth/secrets/external IO. No `any`/`@ts-ignore` introduced.'
+  performance:
+    status: PASS
+    notes: 'Trivial — schema parse only; type-only casts are zero-runtime. No hot path affected.'
+  reliability:
+    status: PASS
+    notes: 'Additive-only superset; no durable-state reshape; in-flight develop-story runs remain resumable (CR1/CR2). developStoryWorkflow byte-equivalent (storyDescriptor supplies neither seam field).'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors existing work-item-extension field style + develop-story re-export pattern. Thorough JSDoc citing E1/(b-refined)/setState-strip constraint. Co-located spec 1:1. Type-only cast documented and consistent with the file existing asLinkedStep casts.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Story 15.4: when taskDescriptor supplies developTaskStateSchema/developTaskInputSchema, confirm the factory cast still preserves spine typing (task-specific typing belongs to the resolve step).'
+      refs: ['src/mastra/pipeline/factory/create-develop-pipeline.ts']

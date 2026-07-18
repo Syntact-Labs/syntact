@@ -1,0 +1,16 @@
+{
+  "step": 3,
+  "role": "pre-develop-surface-map",
+  "files": [
+    {"path": "src/mastra/pipeline/loops/qa-loop-check.ts", "note": "add isNonActionableConcerns + isDevOwned/mapsToCodeEdit (pure, @mastra/core-free; mirror isQaGateExit@37)"},
+    {"path": "src/mastra/pipeline/loops/qa-loop-check.spec.ts", "note": "node:test strip-types, import './qa-loop-check.ts' WITH ext, top-level test() no describe — add predicate truth table here"},
+    {"path": "src/mastra/pipeline/loops/qa-loop-body-step.ts", "note": "onHaltAt closure@449-490 (hardcodes terminalReason:'halt'@487 in r.kind==='halt' branch); 6 positional 3-arg call sites (@586,660,1231,1302,1359,1439); add optional 4th param terminalReason='halt'; new non-actionable-CONCERNS branch post-judge before qa-fix; Step 8b qa-empty-diff HALT@1359"},
+    {"path": "src/mastra/agents/shared/qa-fix-output.ts", "note": "prioritizeIssues@127 filters suggested_owner==='dev' (=isDevOwned semantic); GateIssue@24-30; suggested_action is free-text (no action enum → mapsToCodeEdit must be heuristic/owner-based)"},
+    {"path": "src/mastra/agents/shared/qa-gate-output.ts", "note": "topIssueSchema@19-25 {id,severity:enum SEVERITY,finding,suggested_action:string,suggested_owner:enum OWNER}; SEVERITY=['low','medium','high']; OWNER=['dev','sm','po']; QaGate@62"},
+    {"path": "src/mastra/pipeline/state/pipeline-state.ts", "note": "terminalReason z.enum@69 ['completed','deny','abort','halt','non-acceptance'] — add 'concerns-unfixable'; resume-detector keys on =='halt'@209 (no collision)"},
+    {"path": "src/mastra/pipeline/agents/run-outcome.ts", "note": "NON_ACCEPT_TERMINAL_REASONS@20 — add 'concerns-unfixable'; TerminalReason@22 derives; classifyRunOutcome@44 auto-handles via notAccepted set; detail ternary@61-63 should get dedicated message branch"},
+    {"path": "src/mastra/pipeline/agents/run-outcome.spec.ts", "note": "node:test strip-types; import {classifyRunOutcome,NON_ACCEPT_TERMINAL_REASONS} from './run-outcome.ts' — add concerns-unfixable demotion case + dual-declaration sync assertion"},
+    {"path": "src/mastra/pipeline/state/pipeline-state.spec.ts", "note": "exists — terminalReason enum tests; candidate home for sync assertion vs run-outcome set"},
+    {"path": "src/mastra/pipelines/develop-task/develop-task-fullspine.harness.ts", "note": "QA_PASS@286-308; buildStubDescriptor@413-446 hardcodes qa:cloningStub('qa',QA_PASS)@440 — add qaOut? opt (mirror finaliseOut@416/442), use cloningStub; assert res.state.terminalReason via assert.equal; halt scenarios check qaHalted+lastQaGate"}
+  ]
+}

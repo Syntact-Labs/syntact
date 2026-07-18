@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "schema": 6,
+    "variant": "file",
+    "kind": "lint-e1",
+    "workItemRef": "docs/tasks/task.900.fullspine-fixture/task.900.fullspine-fixture.md",
+    "frameworkSha": "f9736b46824be4478e2f6865ba6a976c71a10273"
+  },
+  "stable": {
+    "status": "success",
+    "terminalReason": "non-acceptance",
+    "accepted": false,
+    "exitCode": 1,
+    "pipelineMode": "lite",
+    "reviewSkip": false,
+    "developHalted": false,
+    "qaHalted": true,
+    "lastQaGate": "FAIL",
+    "developIterCount": 1,
+    "qaCycleCount": 1,
+    "lastCompleted": "finalise",
+    "bugReportsEmitted": null,
+    "prBaseBranch": "develop",
+    "stageSequence": [
+      "resolve-task",
+      "detect-lite-mode",
+      "resume-detector-gate",
+      "create-branch",
+      "review-skip-check",
+      "review-task",
+      "develop-loop-body",
+      "create-pr",
+      "qa-loop-body",
+      "finalise"
+    ]
+  },
+  "volatile": {
+    "runId": null,
+    "startedAt": "2026-07-07T18:26:50.465Z",
+    "finishedAt": "2026-07-07T18:27:05.553Z",
+    "durationMs": 15088,
+    "tokenUsage": null,
+    "lastCommitHash": null,
+    "prUrl": "",
+    "tokenUsageDetail": {
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0,
+      "calls": 8,
+      "callsWithoutUsage": 8
+    },
+    "stageEvents": [
+      {
+        "stage": "resolve-task",
+        "at": "2026-07-07T18:26:51.138Z"
+      },
+      {
+        "stage": "detect-lite-mode",
+        "at": "2026-07-07T18:26:51.140Z"
+      },
+      {
+        "stage": "resume-detector-gate",
+        "at": "2026-07-07T18:26:51.142Z"
+      },
+      {
+        "stage": "create-branch",
+        "at": "2026-07-07T18:26:52.212Z"
+      },
+      {
+        "stage": "review-skip-check",
+        "at": "2026-07-07T18:26:52.215Z"
+      },
+      {
+        "stage": "review-task",
+        "at": "2026-07-07T18:26:52.220Z"
+      },
+      {
+        "stage": "develop-loop-body",
+        "at": "2026-07-07T18:26:52.276Z",
+        "tokensTotal": 0,
+        "detail": "iter=1"
+      },
+      {
+        "stage": "create-pr",
+        "at": "2026-07-07T18:27:01.573Z"
+      },
+      {
+        "stage": "qa-loop-body",
+        "at": "2026-07-07T18:27:05.322Z",
+        "tokensTotal": 0,
+        "detail": "gate=FAIL cycle=1"
+      },
+      {
+        "stage": "finalise",
+        "at": "2026-07-07T18:27:05.539Z",
+        "tokensTotal": 0
+      }
+    ],
+    "modelTiers": null,
+    "gateReason": {
+      "verdict": "FAIL",
+      "issueCount": 1,
+      "topFindings": [
+        "Lint failed (deterministic gate — zero LLM tokens spent on this check). Pass the following literal output to the fix step:\n```\n(node:19347) [MODULE_TYPELESS_PAC"
+      ],
+      "severities": {
+        "high": 1
+      },
+      "cosmetic": false
+    }
+  }
+}

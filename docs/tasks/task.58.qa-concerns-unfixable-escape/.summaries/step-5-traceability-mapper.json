@@ -1,0 +1,6 @@
+{
+  "step": 5,
+  "role": "qa-traceability-mapper",
+  "result": "matrix written — 8 success criteria mapped",
+  "matrix": "docs/tasks/task.58.qa-concerns-unfixable-escape/.summaries/qa-traceability-matrix.md"
+}

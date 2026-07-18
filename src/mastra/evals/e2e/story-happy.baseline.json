@@ -1,0 +1,114 @@
+{
+  "meta": {
+    "schema": 6,
+    "variant": "file",
+    "kind": "story-happy",
+    "workItemRef": "docs/epic.910.fullspine-epic/stories/story.910.1.fullspine-fixture/story.910.1.fullspine-fixture.md",
+    "frameworkSha": "f9736b46824be4478e2f6865ba6a976c71a10273"
+  },
+  "stable": {
+    "status": "success",
+    "terminalReason": "completed",
+    "accepted": true,
+    "exitCode": 0,
+    "pipelineMode": "lite",
+    "reviewSkip": false,
+    "developHalted": false,
+    "qaHalted": true,
+    "lastQaGate": "PASS",
+    "developIterCount": 1,
+    "qaCycleCount": 1,
+    "lastCompleted": "commit",
+    "bugReportsEmitted": 0,
+    "prBaseBranch": "feature/epic.910.fullspine-epic",
+    "stageSequence": [
+      "resolve-story",
+      "detect-lite-mode",
+      "resume-detector-gate",
+      "create-branch",
+      "review-skip-check",
+      "review-story",
+      "develop-loop-body",
+      "create-pr",
+      "qa-loop-body",
+      "finalise",
+      "commit"
+    ]
+  },
+  "volatile": {
+    "runId": null,
+    "startedAt": "2026-07-07T18:29:24.400Z",
+    "finishedAt": "2026-07-07T18:29:45.919Z",
+    "durationMs": 21519,
+    "tokenUsage": null,
+    "lastCommitHash": null,
+    "prUrl": "",
+    "tokenUsageDetail": {
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0,
+      "calls": 9,
+      "callsWithoutUsage": 9
+    },
+    "stageEvents": [
+      {
+        "stage": "resolve-story",
+        "at": "2026-07-07T18:29:24.985Z"
+      },
+      {
+        "stage": "detect-lite-mode",
+        "at": "2026-07-07T18:29:24.987Z"
+      },
+      {
+        "stage": "resume-detector-gate",
+        "at": "2026-07-07T18:29:24.989Z"
+      },
+      {
+        "stage": "create-branch",
+        "at": "2026-07-07T18:29:27.259Z"
+      },
+      {
+        "stage": "review-skip-check",
+        "at": "2026-07-07T18:29:27.261Z"
+      },
+      {
+        "stage": "review-story",
+        "at": "2026-07-07T18:29:27.264Z"
+      },
+      {
+        "stage": "develop-loop-body",
+        "at": "2026-07-07T18:29:27.289Z",
+        "tokensTotal": 0,
+        "detail": "iter=1"
+      },
+      {
+        "stage": "create-pr",
+        "at": "2026-07-07T18:29:33.888Z"
+      },
+      {
+        "stage": "qa-loop-body",
+        "at": "2026-07-07T18:29:37.617Z",
+        "tokensTotal": 0,
+        "detail": "gate=PASS cycle=1"
+      },
+      {
+        "stage": "finalise",
+        "at": "2026-07-07T18:29:37.760Z",
+        "tokensTotal": 0
+      },
+      {
+        "stage": "commit",
+        "at": "2026-07-07T18:29:45.055Z",
+        "tokensTotal": 0
+      }
+    ],
+    "modelTiers": null,
+    "gateReason": {
+      "verdict": "PASS",
+      "issueCount": 0,
+      "topFindings": [],
+      "severities": {},
+      "cosmetic": false
+    }
+  }
+}

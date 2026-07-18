@@ -1,0 +1,48 @@
+schema: 1
+story: '13.2'
+story_title: 'Step-suspend gate primitive (resumeSchema + resume + deny→bail)'
+gate: PASS
+status_reason: 'Clean additive primitive — all 4 ACs and 4 IVs fully covered (npm test 587/0, harness approve/deny/invalid PASS, tsc 0), spine byte-identical to HEAD (IV3), no secrets in payload (NFR8). No blocking issues.'
+reviewer: 'QA Engineer'
+updated: '2026-06-11T00:00:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-25T00:00:00Z'
+
+review_methodology: 'Adaptive strategy → direct tools (small story, 4 files, documented test coverage, caller-supplied traceability matrix). Standard mode (not lite).'
+
+evidence:
+  tests_reviewed: 593
+  tests_passing: 587
+  harness: 'approval-gate-step.harness.ts — approve/deny/invalid all PASS'
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+    iv_covered: [1, 2, 3, 4]
+    iv_gaps: []
+    matrix_ref: '.summaries/qa-traceability-matrix.md (100% — 4/4 ACs, 4/4 IVs)'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'NFR8 honoured — suspend payload / pendingApproval / approvalLog carry gate context only, never a secret; JSDoc documents the contract. No hardcoded credentials.'
+  performance:
+    status: PASS
+    notes: 'No perf-critical path added. Harness confirms warm re-attach (sentinel survives) on resume; the primitive reuses the verified Epic-11 suspend/resume machinery.'
+  reliability:
+    status: PASS
+    notes: 'Deny → terminalReason + classifyCleanup=cleanup (teardown); invalid resumeData rejected by resolveApprovalOutcome zod guard (cannot pass the gate); immutable reducers.'
+  maintainability:
+    status: PASS
+    notes: 'Pure module unit-tested (approval-decision.spec.ts); wrapper+harness covered by tsc + round-trip harness. Named exports, no default, no any, no @ts-ignore, no console.log in production code. Two well-commented @mastra-boundary casts (gate-enum narrowing) — idiomatic, consistent with resume-run.harness.ts.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'When Story 13.1 lands approval-gates.ts, optionally re-export a shared GateName type so the wrapper boundary casts can be tightened.'
+      refs: ['src/mastra/workflows/develop-story/approval-gate-step.ts']

@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.45.dogfood-prettierignore-vendored'
+task_title: 'Dogfood scaffold: exclude vendored tooling from prettier/vitest so format:check + test are green'
+gate: PASS
+status_reason: 'Sole syntact deliverable (Phase 2 doc update) is complete and accurate — dogfood-test-repo.md documents the scoped vitest config, the .prettierignore row, and the task.1 inert-note. SC1 fully met; SC2/SC3 are external manual-verification in the dogfood repo, out of this PR scope.'
+reviewer: 'QA Engineer'
+updated: '2026-06-26T20:05:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 0
+  phases_verified: '1/1 (Phase 2 — syntact deliverable; Phase 1 is external/manual, out of PR scope)'
+  trace:
+    phases_covered: [2]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Documentation-only change; no code, no secrets, no auth surface touched.'
+  performance:
+    status: PASS
+    notes: 'N/A — doc change. The documented config narrows tooling scope (excludes vendored tree), which is strictly less work for prettier/vitest.'
+  reliability:
+    status: PASS
+    notes: 'No runtime behaviour in this repo. Guidance makes freshly-scaffolded dogfood repos deterministically green.'
+  maintainability:
+    status: PASS
+    notes: 'Edits are minimal, well-placed (Step 1 file table + a scoped blockquote note), and internally consistent with the existing coverage-gate note. Clear rationale for each exclusion.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Complete Phase 1 in the external Gamaroff/syntact-dogfood repo (add .prettierignore entries) and verify npm test + format:check are green from a fresh clone (SC2/SC3). Tracked in task §6 Phase 1 / §12.'
+      refs: ['Gamaroff/syntact-dogfood:.prettierignore']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

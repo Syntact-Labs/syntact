@@ -1,0 +1,67 @@
+schema: 1
+task: 'task.61.qa-loop-finalise-acceptance-fixes'
+task_title: 'Autonomous acceptance fixes (QA-loop escape + finalise gate discovery + agent doc-completion)'
+gate: CONCERNS
+status_reason: 'The three runtime fixes (F1/F2/F3) are correct and fully tested (38 units + 16/16 fullspine). The F6 dogfood proof script has three real reconciliation bugs — most notably it keys only off terminalReason and ignores workflow status, so a non-success run with no terminalReason misreports as ACCEPTED, defeating F6''s own success criterion.'
+reviewer: 'QA Engineer'
+updated: '2026-07-01T09:40:00Z'
+
+top_issues:
+  - id: F6-1
+    issue: 'reconcile() ignores workflow status — a non-success run (failed/cancelled) with empty terminalReason prints ACCEPTED + exit 0, contradicting run-outcome.ts classifyRunOutcome (which requires status===success). STATUS is even captured in poll mode but never passed to reconcile; stream mode never extracts it.'
+    severity: medium
+    finding: 'scripts/dogfood-task1-run.sh reconcile() + poll/stream verdict'
+    suggested_action: 'Make reconcile status-aware: accepted = (status == "success" AND reason NOT in NON_ACCEPT). Thread STATUS into reconcile in both poll and stream modes.'
+    suggested_owner: dev
+  - id: F6-2
+    issue: 'terminalReason is taken as acc[-1] from a whole-tree DFS walk; DFS order is not a final-state-wins guarantee if the snapshot nests terminalReason at multiple levels.'
+    severity: medium
+    finding: 'scripts/dogfood-task1-run.sh extract_verdict python walk'
+    suggested_action: 'Prefer the authoritative snapshot path (final workflow state) or the outermost occurrence rather than the last DFS hit.'
+    suggested_owner: dev
+  - id: F6-3
+    issue: 'Under set -euo pipefail, a transient curl failure inside the poll loop (VERDICT=$(curl ... | extract_verdict)) aborts the whole ~100-min unattended run instead of re-polling.'
+    severity: medium
+    finding: 'scripts/dogfood-task1-run.sh poll loop'
+    suggested_action: 'Tolerate a failed poll: VERDICT=$(curl ... | extract_verdict) || VERDICT=$''unknown\t\t0'' so a blip re-polls.'
+    suggested_owner: dev
+
+waiver:
+  active: false
+
+quality_score: 80
+
+evidence:
+  tests_reviewed: 54
+  phases_verified: 4/4
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: [4]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/crypto surface. F6 script handles no secrets; credential ref is passed by the caller env, not logged. Regex/prose changes have no security impact.'
+  performance:
+    status: PASS
+    notes: 'F2/F3 regex additions are O(n) with no nested quantifiers (reviewer confirmed no catastrophic backtracking). Negligible cost.'
+  reliability:
+    status: CONCERNS
+    notes: 'F6-1 misreports a non-success run as accepted; F6-3 aborts the unattended poll on a transient curl blip. Both reduce the proof script''s reliability as an autonomous gate. Runtime F1 IMPROVES reliability (legible terminals).'
+  maintainability:
+    status: PASS
+    notes: 'Runtime fixes are well-documented and covered by new unit + harness tests (kind-aware, numbered-heading, both F1 branches). NON_ACCEPT set referenced in a comment to stay in sync with run-outcome.ts.'
+
+recommendations:
+  immediate:
+    - action: 'Make reconcile() status-aware (F6-1) so a non-success run cannot read as ACCEPTED.'
+      refs: ['scripts/dogfood-task1-run.sh']
+  future:
+    - action: 'Harden terminalReason extraction to the authoritative path (F6-2) and tolerate transient curl failures in the poll loop (F6-3).'
+      refs: ['scripts/dogfood-task1-run.sh']
+
+deployment_readiness:
+  staging: CONDITIONAL
+  production: CONDITIONAL
+  conditions:
+    - 'F6 proof-script reconciliation fixed (F6-1 status-awareness at minimum) before the post-merge live dogfood re-validation is trusted.'

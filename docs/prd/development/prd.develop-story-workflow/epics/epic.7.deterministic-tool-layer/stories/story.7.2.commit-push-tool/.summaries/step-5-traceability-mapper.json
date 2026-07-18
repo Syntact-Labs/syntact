@@ -1,0 +1,7 @@
+{
+  "step": 5,
+  "agent": "Explore (qa-traceability-mapper)",
+  "summary": "Mapped 9 ACs/IVs → tests. 8 full coverage, 1 partial (IV3 — tsc-clean + index.ts-unchanged verified by tooling, not a unit test).",
+  "matrix_path": ".summaries/qa-traceability-matrix.md",
+  "mapped": 9, "full": 8, "partial": 1
+}

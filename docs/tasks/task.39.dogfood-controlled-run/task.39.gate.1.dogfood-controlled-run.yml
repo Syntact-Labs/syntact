@@ -1,0 +1,66 @@
+schema: 1
+task: 'task.39.dogfood-controlled-run'
+task_title: 'Controlled single-item live run of develop-task against syntact-dogfood'
+gate: PASS
+status_reason: 'Observation deliverables (report, go/no-go, baseline, cleanup) complete and high quality. The sole MEDIUM (TASK-39-BUG-1, dogfood-test-repo.md pre-sweep pointer) was fixed in qa-fix cycle 1. Unmet functional criteria (PR coherent, doc accepted) are correctly RECORDED subject findings (NO-GO), not task defects.'
+reviewer: 'QA Engineer'
+updated: '2026-06-26T09:35:00Z'
+
+top_issues:
+  - id: TASK-39-BUG-1
+    issue: '§9 Migration/docs deliverable not completed — docs/development/dogfood-test-repo.md has no pointer to this controlled-run runbook as the pre-sweep step.'
+    severity: medium
+    status: closed
+    fixed_date: '2026-06-26'
+    suggested_action: 'Add a short "pre-sweep controlled run" pointer in dogfood-test-repo.md linking task.39 runbook + observation report.'
+    suggested_owner: dev
+
+waiver:
+  active: false
+
+quality_score: 100
+
+bug_resolution:
+  bugs_fixed: 1
+  bugs_remaining: 0
+  fix_date: '2026-06-26'
+  total_iterations: 1
+  verification_method: 'Doc grep confirms pre-sweep pointer section + runbook/report links present in dogfood-test-repo.md'
+
+evidence:
+  tests_reviewed: 0
+  phases_verified: '3/3 (Phase 1 pre-flight, Phase 2 execution, Phase 3 verify+record+cleanup)'
+  notes: 'Docs-only task (no syntact source changed); Step 3b skipped (no reviewable code). Verification was against the live remote + observation report, per the task design.'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: [3]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'NFR8 spot-check clean — no secret/token in deliverables, PR body, or commit metadata. Live-run deliverables on the dogfood repo also clean.'
+  performance:
+    status: CONCERNS
+    notes: 'Wall-clock baseline recorded (~14 min); develop/QA loops bounded (1/5, 3/5). Token cost NOT surfaced by the runner — recorded as a gap (FIX-5) for sweep budgeting.'
+  reliability:
+    status: PASS
+    notes: 'Run reached a terminal status without crashing; cleanup is reversible and was verified (item re-runnable). on-halt/pre-finalise supervised path remains untested live (noted limitation).'
+  maintainability:
+    status: PASS
+    notes: 'Observation report is thorough and actionable; findings mapped to concrete FIX-1..FIX-5 follow-ups; go/no-go checklist is explicit.'
+
+recommendations:
+  immediate:
+    - action: 'Add the dogfood-test-repo.md pre-sweep pointer (TASK-39-BUG-1).'
+      refs: ['docs/development/dogfood-test-repo.md']
+  future:
+    - action: 'Exercise the supervised-gate path (qa-clarifications,pre-finalise,on-halt) live in a follow-up.'
+      refs: ['scripts/pipeline.ts']
+    - action: 'Land FIX-1..FIX-5 (separate tasks) and re-run this item to GREEN before the unattended sweep.'
+      refs: ['docs/tasks/task.39.dogfood-controlled-run/task.39.implementation.1.dogfood-controlled-run-initial-run.md']
+
+deployment_readiness:
+  staging: CONDITIONAL
+  production: CONDITIONAL
+  conditions:
+    - 'Add the dogfood-test-repo.md pointer (TASK-39-BUG-1) before accept.'

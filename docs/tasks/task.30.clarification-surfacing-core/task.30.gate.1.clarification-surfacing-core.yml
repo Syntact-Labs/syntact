@@ -1,0 +1,49 @@
+schema: 1
+task: 'task.30.clarification-surfacing-core'
+task_title: 'Clarification surfacing core — shared renderer + answer-mapping helpers for review/QA gates'
+gate: PASS
+status_reason: 'All 6 success criteria met and spec-covered; module is pure/@mastra/core-free/strip-types-safe; typecheck + lint + 1031/1031 tests pass. Purely additive foundation — no consumers wired, no behaviour change.'
+reviewer: 'QA Engineer'
+updated: '2026-06-24T05:05:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 12
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+  test_suite: '1031/1031 pass, 0 fail (node --experimental-strip-types --test)'
+  typecheck: 'tsc --noEmit — 0 errors'
+  lint: 'biome lint . — 0 errors (clarification-surface: 0 diagnostics)'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Pure rendering/mapping; no token channel (renders only question/option text + gate context). Marker is a static literal. No secret can leak into the rendered comment.'
+  performance:
+    status: PASS
+    notes: 'Both helpers synchronous, allocation-light (O(questions×options)); no network/sandbox/IO. Meets the task Performance criterion.'
+  reliability:
+    status: PASS
+    notes: 'Defensive zod-parse of the unknown payload before rendering; explicit throws on length mismatch and on a label that is neither a known option nor free-text (fail-fast, not silent coercion). Rollback inert (no importers).'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors approval-transport.ts; named exports, no default; thorough header/inline comments cross-referencing the duplicated marker. 12 co-located specs. Type-strip-safe.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'When task.33 (skill bridge) lands, exercise the free-text (AskUserQuestion "Other") path end-to-end against a real gate resume to confirm the schema-validated answer round-trips.'
+      refs: ['src/mastra/pipeline/gates/clarification-surface.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

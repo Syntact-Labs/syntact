@@ -1,0 +1,59 @@
+schema: 1
+task: 'task.116.model-tier-fallback-local-only-guard'
+task_title: 'Configurable per-tier model fallback + MODEL_LOCAL_ONLY enforcement guard'
+gate: PASS
+status_reason: 'CR-1 fixed and independently re-verified (cycle 2): scripts/smoke-local-only.ts now uses a dynamic import after explicitly clearing MODEL_LOCAL_ONLY, so it is robust to invocation order. Re-review found zero new findings. All 3 implementation phases complete, all 13 success criteria verified, 1815/1815 tests pass.'
+reviewer: 'QA Engineer'
+updated: '2026-07-15T20:02:00Z'
+
+top_issues:
+  - id: CR-1
+    severity: medium
+    finding: 'scripts/smoke-local-only.ts crashes with an unhandled exception at model-config.ts:314 instead of printing its per-tier PASS/FAIL report if MODEL_LOCAL_ONLY=1 is already set in the ambient shell/.env before the script runs, because the eager module-level exports in model-config.ts evaluate during the hoisted static import — before the script''s own process.env.MODEL_LOCAL_ONLY assignment ever runs.'
+    suggested_action: 'Convert the static import to a dynamic await import() executed after explicitly deleting process.env.MODEL_LOCAL_ONLY, then set it to ''1'' immediately after the import resolves — makes the script robust to invocation order instead of relying solely on documented ordering.'
+    suggested_owner: dev
+    bug_ref: 'task.116.bug.1.smoke-script-eager-import-crash.md'
+    status: closed
+    fixed_date: '2026-07-15'
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1815
+  phases_verified: 3/3
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No new attack surface — the guard only throws on a locally-classified config mismatch; no secrets or external input handled. apiKey masking in models:show output unchanged.'
+  performance:
+    status: PASS
+    notes: 'Pure config resolution; guard is a handful of string-prefix checks at module load / resolve time. No hot-path or per-request cost. Not applicable per the task''s own Success Criteria scoping.'
+  reliability:
+    status: PASS
+    notes: 'CR-1 fixed: scripts/smoke-local-only.ts is now robust to MODEL_LOCAL_ONLY already being ambient at invocation (dynamic import after explicit env clear). Verified live against the exact repro command — clean per-tier report instead of a crash. resolveTierModel/resolveScorerModel guard behavior remains correct and intentional (fail-fast on non-local resolution).'
+  maintainability:
+    status: PASS
+    notes: '71 tests (14 new) cover every new branch; module docstring accurately describes the new seams; plan file and task doc document the eager-export tradeoff. Bug report captures full investigation + fix documentation for future reference.'
+
+recommendations:
+  immediate: []
+  future: []
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []
+
+bug_resolution:
+  bugs_fixed: 1
+  bugs_remaining: 0
+  fix_date: '2026-07-15'
+  total_iterations: 1
+  verification_method: 'Live repro-command re-test + independent Explore-agent re-review (zero new findings) + full 1815-test regression suite'

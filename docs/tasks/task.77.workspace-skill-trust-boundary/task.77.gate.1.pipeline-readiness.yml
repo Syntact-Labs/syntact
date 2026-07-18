@@ -1,0 +1,52 @@
+schema: 1
+task: 'task.77.workspace-skill-trust-boundary'
+task_title: 'Trust boundary for target-repo workspace skills pulled into privileged pipeline agents'
+gate: PASS
+status_reason: 'Controls C+B implemented fail-closed and verified end-to-end; all deterministic gates green (typecheck, lint, 1476 specs, 60 harness incl. IV9/IV10, byte-lock 15/15); adversarial diff code review found 0 correctness bugs. Phase 4 (A′ lockfile) intentionally deferred and documented.'
+reviewer: 'QA Engineer'
+updated: '2026-07-06T06:55:09Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1545
+  phases_verified: '3/3 (in-scope; Phase 4 deferred by design)'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'This task IS a security-hardening control. Fail-closed gate verified: isRepoSkillTrusted is strict === "trusted" (no coercion); resolveRunSkills is the only "repo" provider constructor; bind-sandbox-step reads state?.skillTrust ?? "untrusted". Per-run randomUUID nonce delimits trusted bodies (unforgeable — forged-marker test passes). Untrusted run cannot list/get repo skills (harness IV9). Scope note: closes one input channel; runtime isolation is sibling #350.'
+  performance:
+    status: PASS
+    notes: 'Gate is a single === boolean + optional string wrap; no new IO. Untrusted runs load fewer skills (baseline-only), so token usage can only drop.'
+  reliability:
+    status: PASS
+    notes: 'Fail-closed by design — a missed trust flag degrades to safe (baseline-only), never unsafe. State field optional/CR2-safe (pre-task.77 snapshot deserializes cleanly). Rollback is a single-function revert.'
+  maintainability:
+    status: PASS
+    notes: 'Security-critical decision logic extracted to pure @mastra/core-free helpers (isRepoSkillTrusted, wrapUntrustedSkillBody) that unit-test under --experimental-strip-types. Firewall wording appended (not woven into byte-locked templates). Well-documented; adapter options seam left extensible for Phase 4.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Phase 4 (A′ skill lockfile / hash-of-definition gate) — land the deferred hash-gate; seam already present via AdaptWorkspaceSkillsOptions.lock.'
+      refs: ['src/mastra/pipeline/tools/skill-adapter.ts']
+    - action: 'Runtime isolation of the sandbox (real jail + secret/egress containment) — the actual severity driver per the blast-radius audit; sibling task #350. task.77 is necessary but not sufficient.'
+      refs: []
+    - action: 'Optional cleanup (advisory, from Step 3b): extract a shared skillTrustField zod fragment to single-source the enum/default/describe across the three input schemas (mirrors the existing codeReviewBlocking duplication).'
+      refs: ['src/mastra/pipeline/state/input-schema.ts', 'src/mastra/pipelines/develop-task/input-schema.ts', 'src/mastra/pipelines/develop-story/input-schema.ts']
+    - action: 'Optional cleanup (advisory): read skillNonce inside the trusted branch of resolveRunSkills so the lookup co-locates with its single use.'
+      refs: ['src/mastra/pipeline/tools/skill-tools.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

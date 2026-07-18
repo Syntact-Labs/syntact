@@ -1,0 +1,7 @@
+{
+  "step": "5-6",
+  "subagent": "qa-traceability-mapper",
+  "status": "ok",
+  "outputs": { "matrix_file": ".summaries/qa-traceability-matrix.md", "acs_mapped": 4 },
+  "notes": "4 ACs mapped (AC1 schema, AC2 factory seam, AC3 spec, AC4 IV/regression). Standard mode."
+}

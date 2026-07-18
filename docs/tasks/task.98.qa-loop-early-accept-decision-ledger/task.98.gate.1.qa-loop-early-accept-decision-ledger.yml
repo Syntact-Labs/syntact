@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.98.qa-loop-early-accept-decision-ledger'
+task_title: 'QA-loop convergence: early-accept hysteresis + cross-cycle decision ledger'
+gate: PASS
+status_reason: 'All 4 phases implemented; 14 success criteria covered (11 full-spec, 2 doc-integration, 1 CI-gated confirmed green); full suite 1665 pass / 0 fail; typecheck 0 non-pre-existing errors; lint/format clean. Adversarial diff review found no correctness bugs. Additive/optional state is resume-safe; blocking CR + deterministic-gate FAILs are preserved before early-accept.'
+reviewer: 'QA Engineer'
+updated: '2026-07-10T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1665
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets, no auth/crypto surface. Escape hatch is a boolean policy flag; no new external input beyond an additive run-level default (defaults true). No injection surface (ledger prose is truncated + rendered into the judge preamble the pipeline already controls).'
+  performance:
+    status: PASS
+    notes: 'Net token REDUCTION is the objective — early-accept exits a PASS+all-low at cycle 1 instead of running qa-fix/re-judge cycles. Ledger growth is bounded O(cycles) with per-entry hard caps (≤8 issues, finding/action/disposition truncated) — ≤~2KB at the cap, asserted in qa-decision-ledger.spec.ts.'
+  reliability:
+    status: PASS
+    notes: 'qaDecisionLedger is optional/additive → older persisted snapshots parse unchanged (resume-compatible, asserted). Step 5a mirrors Step 5 resume semantics exactly. Blocking CR findings drive gate=FAIL before the early-accept check (verified by ordering: L1257 FAIL < L1421 Step 5a) and deterministic gate FAILs never yield PASS — a genuine regression is still caught. Per-doc escape hatch + git-revert rollback are additive with no data migration.'
+  maintainability:
+    status: PASS
+    notes: 'Ledger helpers extracted to a pure, zero-import module (qa-decision-ledger.ts) mirroring the qa-loop-check.ts pattern → strip-types-testable. Predicate stays zero-import/side-effect-free. Comprehensive unit + harness coverage; QA-loop exit taxonomy documented in agent-loops.md.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Post-merge advisory (not a gate): run one live `npm run dogfood:cycle -- --kind story --keep-branches` capture and record qaCycles/tokens vs the {1,2,4,5,6} trend band.'
+      refs: ['docs/testing/']
+    - action: 'Forward-fix option (documented, not required): tighten isQaGateEarlyAccept to non-dev-owned lows if evidence shows a dev-actionable low being swallowed.'
+      refs: ['src/mastra/pipeline/loops/qa-loop-check.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

@@ -1,0 +1,52 @@
+schema: 1
+task: 'task.113.universal-token-consumption-ledger'
+task_title: 'Universal per-run + per-stage token consumption ledger for every live run'
+gate: PASS
+status_reason: 'All 6 phases implemented additively; full suite 1801/1801, typecheck + lint clean. Adversarial diff review found 0 high-confidence bugs (only 3 low-confidence documented-risk advisories) + 2 cleanups, both applied. No blocking issues.'
+reviewer: 'QA Engineer'
+updated: '2026-07-14T11:30:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 102
+  phases_verified: '6/6'
+  trace:
+    phases_covered: [1, 2, 3, 4, 5, 6]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No new attack surface. New modules are zod + node:fs only (@mastra/core-free). No secrets, no network, no auth path touched. Model tier ids in rows are id strings only (reuses run-report projection). Env-driven flags (PIPELINE_WRITE_CENTRAL_LEDGER / PIPELINE_WRITE_DEV_RECORD_TOKENS) are opt-in booleans.'
+  performance:
+    status: PASS
+    notes: 'Ledger writes are line-oriented appendFileSync in a finally; O(1) per run. per-stage derivation is O(stageEvents) (~30). One rare full-file rewrite only on partial→final promotion. No hot-path impact — funnel is best-effort at run boundaries.'
+  reliability:
+    status: PASS
+    notes: 'recordLiveRunTokens is genuinely no-throw (verified); wired in a finally so a pre-commit crash records a partial row (closes the 3-null gap). Idempotent-by-runId with partial→final promotion proven by spec. commit-step injections are best-effort try/catch — a ledger hiccup never fails a real run. Additive rollback (revert restores dual-recorder behaviour).'
+  maintainability:
+    status: PASS
+    notes: 'Composes 4 existing assets with no new counter/append/capture path (anti-reinvention honoured). Strip-safe modules mirror live-trend.ts convention. 102 co-located unit tests. Documented in docs/testing/token-ledger.README.md. Two double-computations + one dead branch flagged by review were fixed forward.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Run the deferred integration test (drive the zero-token run-e2e-file spine, assert a token-ledger.jsonl row + an injected pre-commit failure → partial:true) and the opt-in live dogfood:cycle confirmation at the next dogfood run.'
+      refs: ['scripts/e2e/run-e2e-file.ts', 'src/mastra/evals/record-live-run-tokens.ts']
+    - action: 'Consider an atomic temp-file+rename for the partial→final rewrite path (low probability, high impact; consistent with existing non-atomic ledger writes for now).'
+      refs: ['src/mastra/evals/token-run-ledger.ts']
+    - action: 'Consider skip-and-warn per malformed line in loadTokenLedger so one corrupt committed row cannot silently no-op all subsequent appends via the funnel swallow (mirrors live-trend.ts fail-loud tension).'
+      refs: ['src/mastra/evals/token-run-ledger.ts']
+    - action: 'Document that a manual pipeline.ts resume of a baseline/golden work-item should unset PIPELINE_WRITE_DEV_RECORD_TOKENS (the automated dogfood path via run-e2e-live is already safe — it never sets it).'
+      refs: ['scripts/pipeline.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

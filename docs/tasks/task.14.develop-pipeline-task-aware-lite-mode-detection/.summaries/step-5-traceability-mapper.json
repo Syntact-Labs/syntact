@@ -1,0 +1,15 @@
+{
+  "step": "5-traceability-mapper",
+  "subagent_type": "Explore",
+  "created": "2026-06-19",
+  "inputs": {
+    "story_file": "docs/tasks/task.14.develop-pipeline-task-aware-lite-mode-detection/task.14.develop-pipeline-task-aware-lite-mode-detection.md"
+  },
+  "outputs": {
+    "matrix_file": "docs/tasks/task.14.develop-pipeline-task-aware-lite-mode-detection/.summaries/qa-traceability-matrix.md",
+    "total_criteria": 9,
+    "fully_covered": 9,
+    "gaps": 0
+  },
+  "summary": "All 9 success criteria mapped to covering tests in detect-lite-mode.spec.ts / lite-mode-check.spec.ts; 0 coverage gaps."
+}

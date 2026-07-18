@@ -1,0 +1,16 @@
+# QA Traceability Matrix
+
+**Task**: task.85.commit-staging-nul-safety.md
+**Generated**: 2026-07-13
+
+| Criterion | Spec files | Src files | Coverage | Uncertainty |
+|-----------|-----------|-----------|----------|-------------|
+| SC1 (Functional): `stageChanges()` stages an untracked non-ASCII in-scope file without throwing (neither the new-files `git add` nor `assertStagedWithinScope`) | `src/mastra/pipeline/tools/commit.spec.ts` (L978 real-repo `café.ts` untracked case) | `src/mastra/pipeline/tools/commit.ts` (L334-349 `ls-files -o -z` enum + add; L95-97 `splitGitLinesNul`) | full | — |
+| SC2 (Functional): A tracked-modified non-ASCII in-scope file is staged (not dropped) and not false-flagged | `src/mastra/pipeline/tools/commit.spec.ts` (L997 real-repo tracked-modified `café.ts` case) | `src/mastra/pipeline/tools/commit.ts` (L291-292 `diff --name-only -z` + `splitGitLinesNul`; L315-318 tracked-mods add) | full | — |
+| SC3 (Functional): `assertStagedWithinScope` does not throw a false over-scope leak on an in-scope non-ASCII staged path | `src/mastra/pipeline/tools/commit.spec.ts` (L978, L997 assert guard does not throw on non-ASCII) | `src/mastra/pipeline/tools/commit.ts` (L442-448 guard staged read `diff --cached --name-only -z` + `splitGitLinesNul`) | full | Non-ASCII guard behaviour asserted indirectly (no-throw); no dedicated fakeRunner unit for the quoted-path leak (only real git reproduces C-quoting, per doc §8) |
+| SC4 (Perf/reliability): No added git round-trips — `-z` is a flag on the existing reads; no extra calls | `src/mastra/pipeline/tools/commit.spec.ts` (L537,L558 exact argv; L947-959 enumerate-then-add sequence; L705 guard argv) | `src/mastra/pipeline/tools/commit.ts` (all five reads: L291,L334-345,L356-359,L442,L450) | full | — |
+| SC5 (Perf/reliability): task.42 over-scope-throw / under-scope-warn / vendored-skip semantics unchanged (existing guard specs green) | `src/mastra/pipeline/tools/commit.spec.ts` (L1129 leak/no-leak; L1150 under-scope warn + vendored skip; L1171 guardScope throw/no-throw) | `src/mastra/pipeline/tools/commit.ts` (L434-461 `assertStagedWithinScope`; L115-122 `isWithinScope`/`isVendored`) | full | — |
+| SC6 (Code quality): `tsc --noEmit` clean; biome clean on changed files | — | `src/mastra/pipeline/tools/commit.ts` | none | Build/lint gate — not exercised by `commit.spec.ts`; verified via `tsc`/`biome` per Dev Agent Record |
+| SC7 (Code quality): `npm test` green including the new non-ASCII cases; existing commit specs unchanged in intent | `src/mastra/pipeline/tools/commit.spec.ts` (full suite; new cases L978, L997) | `src/mastra/pipeline/tools/commit.ts` | full | — |
+| SC8 (Migration/docs): Registry row for task.85 reconciles with frontmatter status | — | — | none | Verified against `docs/tasks/task-registry.md`, not `commit.ts`/`commit.spec.ts` (out of the mapped code surface) |
+| SC9 (Migration/docs): Behaviour-preserving on ASCII paths (no migration; no consumer changes) | `src/mastra/pipeline/tools/commit.spec.ts` (L523,L669,L940 fakeRunner specs on ASCII paths with `\0` mocks + `-z` argv; L516 default-mode denylist unchanged) | `src/mastra/pipeline/tools/commit.ts` (L95-97 `splitGitLinesNul` — split `\0`, no trim; ASCII splits identically) | full | — |

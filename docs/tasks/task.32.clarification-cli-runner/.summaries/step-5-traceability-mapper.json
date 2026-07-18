@@ -1,0 +1,12 @@
+{
+  "step": "5-6-qa-loop",
+  "subagent": "qa-traceability-mapper",
+  "dispatched_at": "2026-06-24",
+  "inputs": {
+    "STORY_FILE": "docs/tasks/task.32.clarification-cli-runner/task.32.clarification-cli-runner.md",
+    "STORY_DIR": "docs/tasks/task.32.clarification-cli-runner"
+  },
+  "result": "success",
+  "matrix_path": "docs/tasks/task.32.clarification-cli-runner/.summaries/qa-traceability-matrix.md",
+  "summary": "9 success criteria mapped to implementation/tests for qa-task review (standard mode + success criteria present)."
+}

@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.86.qa-gate-reason-capture-and-determinism'
+task_title: 'QA gate-reason capture'
+gate: PASS
+status_reason: 'All 3 phases implemented and verified; every success criterion met; typecheck/1554 unit tests/61 harness tests/lint green; 17 baselines regenerated to schema 6 with e2e --check green. Additive/observability-only change (never read by gates/routing/finalise). Adversarial diff review found zero correctness bugs.'
+reviewer: 'QA Engineer'
+updated: '2026-07-07T21:20:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+  reason: null
+  approved_by: null
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1615
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Observability-only; no secrets, no new inputs, no auth surface. gateReason stores bounded distilled judge text (≤3 findings, ≤160 chars) — no PII/secret path.'
+  performance:
+    status: PASS
+    notes: 'distilGateReason is O(top_issues) with a ≤3/≤160 cap; concernsBreakdown is a single O(rows) pass. No hot-path or per-request cost; state/report growth is bounded.'
+  reliability:
+    status: PASS
+    notes: 'Purely additive and inert — terminalGateReason is never read by gates/routing/finalise. Pre-v6 back-compat proven (gateReason: null, no throw). Guarded null at pre-gate halt sites.'
+  maintainability:
+    status: PASS
+    notes: 'Follows the volatile.modelTiers (task.74) + projectModelTiers precedents 1:1; pure strip-types-safe helpers; cosmetic classifier single-sourced via isNonActionableConcerns. Unit-covered.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'CR-1 (advisory, low): reuse the exported gateReasonReportSchema (run-report.ts) in finding.ts and live-trend.ts instead of re-declaring the identical inline z.object, so the five gateReason shapes cannot drift. No import cycle exists.'
+      refs: ['src/mastra/evals/live-trend.ts', 'src/mastra/evals/finding.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

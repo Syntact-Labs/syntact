@@ -1,0 +1,46 @@
+schema: 1
+story: '4.1'
+story_title: 'Per-agent Memory'
+gate: CONCERNS
+status_reason: 'All static checks pass (tsc, gitignore, additive registration, API shape verified). One medium concern: AC2 Studio multi-turn recall requires manual verification — project has no automated test runner (same constraint as Stories 3.1 and 3.2).'
+reviewer: 'QA Agent'
+updated: '2026-06-02T00:00:00Z'
+
+top_issues:
+  - issue: 'AC2 Studio smoke test (multi-turn recall) requires manual verification — no automated test runner configured'
+    severity: medium
+    suggested_owner: dev
+
+waiver: { active: false }
+
+quality_score: 90
+expires: '2026-06-16T00:00:00Z'
+
+evidence:
+  tests_reviewed: 0  # No automated test files — project constraint
+  risks_identified: 2
+  trace:
+    ac_covered: [1, 'IV1', 'AC2-tsc']
+    ac_gaps: ['AC2-recall']
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth changes; no hardcoded secrets; additive-only; SensitiveDataFilter unchanged'
+  performance:
+    status: PASS
+    notes: 'Single new Memory() at module load; zero hot-path overhead; uses existing LibSQL store'
+  reliability:
+    status: PASS
+    notes: 'Memory self-registers via __registerMastra; no new failure modes beyond existing composite store'
+  maintainability:
+    status: PASS
+    notes: '2-line change in 1 file; follows coding standards; type-safe; Dev Agent Record complete'
+
+recommendations:
+  immediate:
+    - action: 'Run manual Studio smoke test: npm run dev → Agents → Weather Agent → send two-message recall test (Alex/London pattern)'
+      refs: ['src/mastra/agents/weather-agent.ts']
+  future:
+    - action: 'Update tech-stack.md @mastra/memory entry from ^1.19.0 to ^1.20.0 (FR16 reconciliation, Epic 5)'
+      refs: ['docs/architecture/concepts/tech-stack.md']

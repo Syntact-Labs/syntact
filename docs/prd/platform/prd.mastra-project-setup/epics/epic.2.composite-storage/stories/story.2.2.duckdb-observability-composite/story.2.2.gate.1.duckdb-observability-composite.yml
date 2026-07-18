@@ -1,0 +1,50 @@
+schema: 1
+story: "2.2"
+story_title: "Add DuckDB observability-domain store (composite)"
+gate: PASS
+status_reason: "All ACs met — composite store loads cleanly in Studio, DuckDB@1.4.0 bound to observability domain alongside LibSQL default, both DBs git-ignored. tsc clean. No blocking issues."
+reviewer: "QA (develop-story pipeline, qa-story Step 5)"
+updated: "2026-06-02T05:40:00Z"
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 95
+expires: "2026-06-16T05:40:00Z"
+
+evidence:
+  tests_reviewed: 0
+  risks_identified: 1
+  trace:
+    ac_covered: [1, 2]
+    ac_gaps: []
+  notes: >
+    No automated tests — no test runner is configured (`npm test` is a stub); the
+    story explicitly scopes tests out at this stage. Verification gates are
+    `tsc --noEmit` (clean) + manual Studio load (instance boots cleanly,
+    composite store + weatherAgent load). IV1's live agent invocation requires
+    GOOGLE_API_KEY and is a documented manual QA step (agent load verified;
+    live LLM response not exercised headlessly).
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: "No secrets in code; GOOGLE_API_KEY read from env per runbook. No new attack surface — local file-backed stores only."
+  performance:
+    status: PASS
+    notes: "Local LibSQL (SQLite) + embedded DuckDB; no hosted dependency. Negligible boot impact (Studio ready in ~2s)."
+  reliability:
+    status: PASS
+    notes: "Composite store auto-inits each domain. DB path CWD bug (SQLite error 14) found and fixed during develop — paths now resolve correctly under mastra dev. WAL/SHM sidecars git-ignored."
+  maintainability:
+    status: PASS
+    notes: "Minimal additive diff (2 imports + storage value); agents entry unchanged. No test runner configured — deliberately out of scope per story/tech-stack; not a maintainability defect for this stage."
+
+recommendations:
+  immediate: []
+  future:
+    - action: "Manually exercise IV1 live agent invocation (weatherAgent prompt) with GOOGLE_API_KEY before epic merge to fully close NFR4/NFR5."
+      refs: ["src/mastra/index.ts"]
+    - action: "When a test runner lands (later epic), add a boot/smoke test asserting mastra.getStorage() returns a MastraCompositeStore."
+      refs: ["src/mastra/index.ts"]

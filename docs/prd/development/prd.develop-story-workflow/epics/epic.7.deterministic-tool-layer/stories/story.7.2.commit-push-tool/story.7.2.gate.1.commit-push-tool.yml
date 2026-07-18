@@ -1,0 +1,43 @@
+schema: 1
+story: '7.2'
+story_title: 'Commit & push tool'
+gate: PASS
+status_reason: 'All 6 ACs and IV1/IV2 fully covered by 9 co-located node:test cases; IV3 verified by tooling (tsc clean, index.ts unchanged). No security, type-safety, or coverage issues. Tool mirrors the established Story 7.1 split.'
+reviewer: 'QA Engineer (develop-story Step 5)'
+updated: '2026-06-07T19:32:56Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-21T19:32:56Z'
+
+evidence:
+  tests_reviewed: 9
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6]
+    ac_gaps: []
+    iv_covered: [1, 2]
+    iv_partial: [3]   # IV3 (tsc clean + index.ts unchanged) verified by tooling, not a unit test — inherent build check
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Credential read-only from requestContext (never re-resolved); push errors scrubbed of token via URL-pattern regex (NFR8); secret-free CommitToolError messages; no hardcoded secrets. Spec uses a fixture token only.'
+  performance:
+    status: PASS
+    notes: 'Thin git child-process plumbing; no loops or bottlenecks. dryRun short-circuits the network path for fixture tests.'
+  reliability:
+    status: PASS
+    notes: 'Message validation runs before any git mutation (no partial state, IV2); empty-staging guard raises a clear CommitToolError before commit (AC6); push wrapped in try/catch with scrub.'
+  maintainability:
+    status: PASS
+    notes: '9 co-located node:test cases; relative-import-free core mirrors Story 7.1; tsc --noEmit clean; named exports only; every schema field .describe()d.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'When a real authed remote is available in CI, add an integration test exercising the credential branch of commitAndPush end-to-end (currently covered by authed-URL parity unit test + no-credential local push — a deliberate, documented gap since fixtures have no network).'
+      refs: ['src/mastra/tools/develop-story/commit.ts', 'src/mastra/tools/develop-story/commit.spec.ts']

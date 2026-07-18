@@ -1,0 +1,30 @@
+schema: 1
+task: 'task.94.finalise-task-path-nfr-gate-load-parity'
+task_title: 'Restore develop-task finalise NFR gate-load parity'
+gate: PASS
+status_reason: 'All 5 success criteria met; 1591 unit + 61 harness tests green, typecheck/lint/format clean; only one advisory cleanup found and applied.'
+reviewer: 'QA Engineer'
+updated: '2026-07-09T19:46:49Z'
+quality_score: 100
+top_issues: []
+waiver: { active: false, reason: null, approved_by: null }
+evidence:
+  tests_reviewed: 1652
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+nfr_validation:
+  security: { status: PASS, notes: "No auth/secret/injection surface; new logs emit only internal dir/file paths." }
+  performance: { status: PASS, notes: "No hot path; single-pass regex decode; removed a redundant readDir (cleanup CR-1)." }
+  reliability: { status: PASS, notes: "esc() nullish-safe prevents a serialize crash; observability makes NFR-absent diagnosable; round-trip byte-exact." }
+  maintainability: { status: PASS, notes: "Exact-inverse escape/decode pair documented; 6 new regression tests; empirical finding recorded." }
+recommendations:
+  immediate: []
+  future:
+    - action: 'Run a full --kind all dogfood cycle to confirm both story and task paths assess NFR from their gate end-to-end.'
+      refs: ['scripts/e2e/dogfood-cycle-core.ts']
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

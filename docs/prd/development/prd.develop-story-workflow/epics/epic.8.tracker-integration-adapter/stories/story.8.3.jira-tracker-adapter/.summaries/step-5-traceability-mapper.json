@@ -1,0 +1,7 @@
+{
+  "step": "5-6-qa",
+  "subagent": "qa-traceability-mapper",
+  "status": "ok",
+  "outputs": { "matrix_file": ".summaries/qa-traceability-matrix.md", "criteria_mapped": 13, "acs": 8, "ivs": 5 },
+  "summary": "Mapped 8 ACs + 5 IVs to jira-adapter.ts / jira-adapter.spec.ts / with-retry.ts / tracker-adapter.ts."
+}

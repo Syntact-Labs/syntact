@@ -1,0 +1,50 @@
+schema: 1
+story: '12.1'
+story_title: 'Workflow skeleton + state schema'
+gate: PASS
+status_reason: 'State-Model completion is additive-only, type-checks clean (tsc --noEmit exit 0), and all 8 absent fields + approvalGateEnum + the current_step supersession comment are present per AC2/AC3. AC1/AC4 confirmed against the shipped skeleton.'
+reviewer: 'QA Engineer'
+updated: '2026-06-11T00:00:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-25T00:00:00Z'
+
+evidence:
+  tests_reviewed: 0
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+  notes: >
+    No automated spec by design — @mastra/core does not load under
+    node --experimental-strip-types; tsc --noEmit is the documented correctness gate
+    (project memory: test-runner-strip-types-constraints; story Dev Notes → Testing).
+    IV1/IV3 (Mastra Studio render + Weather Agent) are manual Studio checks the story
+    defers to manual verification; the build-level proof (tsc clean) is green and the
+    additions are additive optional/defaulted so no existing DevelopStoryState reader breaks.
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Only credentialsRef (opaque reference) lives in state; new fields carry no resolved secrets. pendingApproval.payload is z.unknown(), validated per-gate by Epic 13 — no secret material typed here. SensitiveDataFilter convention (NFR8) preserved.'
+  performance:
+    status: PASS
+    notes: 'Pure zod schema definition — no runtime hot path; additive fields are optional/defaulted with zero cost when unset.'
+  reliability:
+    status: PASS
+    notes: 'Additive-only evolution — no existing field renamed/retyped/removed; tsc confirms every existing reader still type-checks. Rollback is a trivial one-file revert (no store/migration).'
+  maintainability:
+    status: PASS
+    notes: 'Single labelled // ── Story 12.1 ── block following the 10.1–11.3 additive convention; .describe() on every new field; approvalGateEnum shared across the three gate-typed fields and kept in sync with input-schema.ts. Approval fields name Epic 13 as the wiring owner so they read as typed-now/wired-later, not dead code.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'During Epic 13 implementation, confirm the approval fields (approvalGates/suspendedFor/pendingApproval/approvalLog) attach without re-shaping state.'
+      refs: ['src/mastra/workflows/develop-story/state.ts']
+    - action: 'Manual Mastra Studio verification (IV1/IV3 — workflow graph + inputSchema form render, Weather Agent answers) at next mastra dev session.'
+      refs: ['src/mastra/workflows/develop-story/develop-story-workflow.ts']

@@ -1,0 +1,7 @@
+{
+  "step": "5-qa-traceability",
+  "status": "ok",
+  "matrix_path": ".summaries/qa-traceability-matrix.md",
+  "acs_mapped": 11,
+  "notes": "Traceability matrix generated for AC1-AC4 + IV1-IV7 (11 criteria) → cleanup.spec.ts test cases."
+}

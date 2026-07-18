@@ -1,0 +1,53 @@
+schema: 1
+task: 'task.64.e2e-run-report-and-file-runner'
+task_title: 'Closed-loop e2e (MVP): RunReport + file:// runner + baseline diff + nightly gate'
+gate: PASS
+status_reason: 'qa-fix cycle 1 resolved all four code-review findings (CR-1 forced-exit, CR-2 per-scenario reset, CR-3 comment, CR-4 redundant re-parse). Re-review: all deterministic checks green, e2e --check passes and the runner now exits promptly, baseline unchanged.'
+reviewer: 'QA Task Agent'
+updated: '2026-07-01T19:22:56Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 23
+  phases_verified: '5/5'
+  trace:
+    phases_covered: [1, 2, 3, 4, 5]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Secret-free — file:// origins + in-process fake credential; e2e.yml has no secrets.'
+  performance:
+    status: PASS
+    notes: 'Zero-token deterministic runner (~23s/scenario); now force-exits promptly.'
+  reliability:
+    status: PASS
+    notes: 'CR-1 fixed — runner forces process.exit after main (mirrors pipeline.ts); CR-2 fixed — fixture state reset per scenario.'
+  maintainability:
+    status: PASS
+    notes: 'Behaviour-identical extraction (fullspine 16/16); accurate FIELD_SEVERITY comment; no redundant re-parse.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Confirm e2e.yml green on workflow_dispatch after merge.'
+      refs: ['.github/workflows/e2e.yml']
+
+bug_resolution:
+  bugs_fixed: 4
+  bugs_remaining: 0
+  fix_date: '2026-07-01'
+  total_iterations: 1
+  verification_method: 'npm test (1330/1330) + strip-types specs (23/23) + typecheck + lint + e2e --check'
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

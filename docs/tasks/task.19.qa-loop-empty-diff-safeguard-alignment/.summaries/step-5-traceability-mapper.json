@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "subagent": "qa-traceability-mapper",
+  "step": "5-6",
+  "summary": "Mapped 7 Success Criteria to code/test coverage for task.19 (qa-loop empty-diff relocation).",
+  "artifact": "docs/tasks/task.19.qa-loop-empty-diff-safeguard-alignment/.summaries/qa-traceability-matrix.md",
+  "sc_count": 7
+}

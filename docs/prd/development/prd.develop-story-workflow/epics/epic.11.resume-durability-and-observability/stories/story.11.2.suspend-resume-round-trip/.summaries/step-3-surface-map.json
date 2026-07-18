@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "step": 3,
+  "subagent": "Explore",
+  "purpose": "pre-develop surface map for story 11.2 suspend/resume round-trip",
+  "key_files": {
+    "workflow_spine": "src/mastra/workflows/develop-story/develop-story-workflow.ts (gate is step 1; options bag from createCleanupHooks() at L47,80 — merge, never replace)",
+    "rematerialize_gate": "src/mastra/workflows/develop-story/steps/rematerialize-gate-step.ts (warm/cold logic L55-89; NFR8 credential on requestContext only L88)",
+    "re_materialize": "src/mastra/workspace/develop-story/re-materialize.ts (isWorkingTreeReady, reMaterialize, RematerializeError, BranchAbsentError)",
+    "provision": "src/mastra/workspace/develop-story/provision.ts (cloneRepo)",
+    "sandbox": "src/mastra/workspace/develop-story/sandbox.ts (createRunSandbox)",
+    "cleanup": "src/mastra/workspace/develop-story/cleanup.ts (classifyCleanup suspended->preserve — do NOT change; createCleanupHooks)",
+    "state": "src/mastra/workflows/develop-story/state.ts (developStoryStateSchema; durability fields workingDir,storyBranch,provisioned,currentStage,developIterCount,qaCycleCount,reportPath)",
+    "composition_root": "src/mastra/index.ts (MastraCompositeStore LibSQL L57-68; developStoryWorkflow registered)",
+    "git_auth": "src/mastra/tools/develop-story/auth/git-auth.ts (resolveGitAuth, GitCredential, toAuthenticatedUrl)",
+    "secret_backend": "src/mastra/tools/develop-story/auth/secret-backend.ts (resolveSecret)",
+    "resolve_credentials_step": "src/mastra/workflows/develop-story/steps/resolve-credentials-step.ts (credentialsRef -> requestContext gitCredential, NFR8)",
+    "mastra_core_workflow_dts": "node_modules/@mastra/core/dist/workflows/workflow.d.ts (createRun L254-260; resume L557-574 accepts requestContext; resumeAsync L590-609)",
+    "mastra_core_step_dts": "node_modules/@mastra/core/dist/workflows/step.d.ts (suspend, suspendSchema, resumeSchema)"
+  },
+  "files_to_create": {
+    "resume_run": "src/mastra/workspace/develop-story/resume-run.ts (NEW — resume entrypoint, mechanism A; composes reMaterialize -> run.resume({requestContext}))",
+    "resume_run_spec": "src/mastra/workspace/develop-story/resume-run.spec.ts (NEW, optional — only if a pure warm-vs-cold predicate is extracted)"
+  },
+  "test_conventions": "co-located *.spec.ts; npm test = node --experimental-strip-types --test 'src/**/*.spec.ts'; @mastra/core-importing files are tsc-verified only, not node:test; precedents cleanup.spec.ts + re-materialize.spec.ts",
+  "constraints": ["additive only", "no schema migration", "NFR3 warm resume <2s", "NFR8 credential on requestContext only", "ADR 0001 no current_step lock / re-run-safe side effects"]
+}

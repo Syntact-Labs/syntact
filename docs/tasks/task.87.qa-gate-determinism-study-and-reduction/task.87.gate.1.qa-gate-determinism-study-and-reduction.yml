@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.87.qa-gate-determinism-study-and-reduction'
+task_title: 'QA gate-decision determinism: study + reduction'
+gate: PASS
+status_reason: 'All 3 phases complete; temperature-0 pin propagates (gemini borderline flipRate 0.20→0.00) and drives the PASS↔CONCERNS flip to zero; non-suppression holds (substantive allNonAccepting=true before & after); 1567 unit tests + typecheck + lint green; no correctness bugs in code review.'
+reviewer: 'QA Engineer'
+updated: '2026-07-08T09:30:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1567
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets, no auth/credential surface touched. The change is a single inert generate-option (temperature). Judge-replay harness reads only committed fixtures.'
+  performance:
+    status: PASS
+    notes: 'No runtime regression — temperature: 0 is a decode-parameter change on the existing single judge call (no extra model calls; Phase 2b re-vote deliberately not added). Study infra runs off the hot path.'
+  reliability:
+    status: PASS
+    notes: 'The change IMPROVES gate reliability (its purpose): reduces run-to-run PASS↔CONCERNS variance while non-suppression holds in every measured cell (allNonAccepting=true before & after). Runner process.exit fix prevents driver hangs.'
+  maintainability:
+    status: PASS
+    notes: 'Pure @mastra/core-free core (judge-replay-core.ts) with 13 unit tests; reuses isNonActionableConcerns single-source (no cosmetic-taxonomy duplication); NOTE 4 + call-site comment + committed study doc document the pin rationale.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Full {deepseek, google} × {task, story} matrix incl. a DeepSeek borderline high-vs-0 arm to independently prove DeepSeek-gateway temperature propagation.'
+      refs: ['docs/testing/gate-determinism-study.md']
+    - action: 'If severity-label determinism (CONCERNS↔FAIL wobble, non-suppressing) is ever required, add the bounded cosmetic re-vote (Phase 2b design retained in study §5).'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

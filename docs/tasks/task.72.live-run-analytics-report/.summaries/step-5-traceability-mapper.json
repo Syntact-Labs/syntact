@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "step": 5,
+  "agent": "qa-traceability-mapper",
+  "dispatched_at": "2026-07-03",
+  "completed_at": "2026-07-03",
+  "summary": {
+    "ac_count": 5,
+    "full": 3,
+    "partial": 1,
+    "none": 0,
+    "integration": 1,
+    "uncertainty_flags": 2,
+    "matrix_path": "docs/tasks/task.72.live-run-analytics-report/.summaries/qa-traceability-matrix.md"
+  },
+  "raw_artifact_paths": [
+    "docs/tasks/task.72.live-run-analytics-report/.summaries/qa-traceability-matrix.md"
+  ]
+}

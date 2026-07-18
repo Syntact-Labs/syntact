@@ -1,0 +1,43 @@
+schema: 1
+story: '7.4'
+story_title: 'QA-cycle counter + plan-freshness tools'
+gate: PASS
+status_reason: 'All 6 ACs and IV1–IV3 implemented and covered by 9 hermetic node:test cases; full suite 94/94 green, tsc --noEmit clean, src/mastra/index.ts unchanged. Read-only, side-effect-free, FR21-rooted tools with no new dependency.'
+reviewer: 'QA Engineer'
+updated: '2026-06-08T02:25:55Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-22T02:25:55Z'
+
+evidence:
+  tests_reviewed: 9
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6]
+    ac_gaps: []
+    iv_covered: ['IV1', 'IV2', 'IV3']
+  notes: 'Traceability matrix supplied by orchestrator: .summaries/qa-traceability-matrix.md. qa-cycle.spec.ts (3 cases) covers AC1/AC2/IV1; plan-freshness.spec.ts (6 cases) covers AC3/AC4/AC5/IV2; IV3 verified via tsc + index.ts diff.'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Pure filesystem reads — no git, network, credential, or mutation. No secrets handled. Paths resolve only via repoRoot(requestContext) (FR21) + node:path join/dirname — never process.cwd(), so no traversal off the per-run clone.'
+  performance:
+    status: PASS
+    notes: 'Single readdirSync + at most two statSync calls per invocation; no loops, retries, or network I/O. O(n) over directory entries.'
+  reliability:
+    status: PASS
+    notes: 'Missing/empty dir ⇒ cycleCount 0 (no throw); missing plan ⇒ isStale false; missing story ⇒ clear local ToolError. No retry/loop/HALT in-tool (R3-22 correctly deferred to Epic 10 consumer).'
+  maintainability:
+    status: PASS
+    notes: 'Relative-import-free cores with injectable DirReader/StatReader keep specs hermetic (no temp dirs/clock). 9 co-located node:test cases; mirrors the established 7.1/7.2/7.3 module+wrapper+spec split; zod schemas fully .describe()d; named exports only; no any/@ts-ignore.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Wire qaCycleTool / planFreshnessTool outputs into the bounded QA loop and develop-stage plan-freshness gate.'
+      refs: ['(Epic 10 — control-flow layer)']

@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.25.test-runner-gate'
+task_title: 'Implement runTestRunnerGate() — deterministic test execution gate before LLM QA judge'
+gate: PASS
+status_reason: 'All 15 success criteria met. 7/7 unit tests pass under strip-types, tsc/biome clean, zero @mastra/core and node:child_process imports, full suite 959/959 with no regression from the additive schema field.'
+reviewer: 'QA Engineer'
+updated: '2026-06-21T00:20:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 7
+  phases_verified: 3/3
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Gate enforces NFR9 by design — execution routes through an injected runner (production = runRepoCommand/sandbox seam), never host node:child_process. No secrets, no new attack surface. rawOutput truncation prevents unbounded data in state.'
+  performance:
+    status: PASS
+    notes: 'No host process spawned by the gate; execution is awaited off-host via the sandbox seam (no event-loop blocking). Output bounded to 4000 chars. SKIP short-circuits before any runner call when unconfigured.'
+  reliability:
+    status: PASS
+    notes: 'Verdict composes the already-tested classifyTestRun() (single source of truth) rather than re-deriving exit codes. SKIP for unconfigured/empty repos = zero behavioural change. Timeout/isolation correctly delegated to the runner contract.'
+  maintainability:
+    status: PASS
+    notes: 'Pure, @mastra/core-free function with 100% branch coverage (7 unit tests via fake runner). Mirrors the existing qa-loop-diff / static-gate pattern. .ts import extensions match the strip-types gates layer.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional real-sandbox integration harness (test-runner-gate.harness.ts) — deferred; will be covered end-to-end by Task 26 wiring.'
+      refs: ['src/mastra/pipeline/gates/test-runner-gate.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

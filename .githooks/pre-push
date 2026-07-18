@@ -1,0 +1,21 @@
+#!/usr/bin/env sh
+# task.100 — local CI governance: block a push if any gate is red.
+#
+# Runs the same four-gate sequence as .github/workflows/ci.yml's `verify` job
+# (and the future Bitbucket Pipelines production CI): typecheck → lint → registry → test.
+# task.126: the test gate runs with coverage and enforces a line-coverage floor. Coverage is a
+# superset of `npm test` (same suite, still fails on test failure), so it replaces rather than
+# supplements it — keep this in lockstep with ci.yml.
+# Installed automatically by the `prepare` npm script (git config core.hooksPath .githooks).
+#
+# Bypass in a genuine emergency with:  git push --no-verify
+set -e
+
+echo "▶ pre-push gate: typecheck → lint → sync-registry --check → test (with coverage)"
+
+npm run typecheck
+npm run lint
+npm run sync-registry -- --check
+npm run test:coverage
+
+echo "✓ pre-push gate passed — push proceeding"

@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.37.develop-task-fullspine-harness'
+task_title: 'Full-spine deterministic harness for the develop-task Mastra workflow'
+gate: PASS
+status_reason: 'Harness green 6/6 (deterministic across runs), typecheck + lint clean, npm test 1088/0, zero production source changed. Only a soft wall-clock target was missed (non-blocking, documented).'
+reviewer: 'QA Engineer'
+updated: '2026-06-25T12:30:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 6
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [0, 1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets committed; harness uses a fake CRED_*_GIT_TOKEN (URL no-op for file://); tracker no-ops via null-token fallback. Call-count spy proves no live agent/API traffic escaped.'
+  performance:
+    status: PASS
+    notes: 'Zero outbound model/tracker calls (the hard cost goal) verified. Wall-clock ~90s for 6 full git-clone + sandbox + npm-spawn pipeline runs exceeds the task''s optimistic "< ~30s" estimate — non-blocking soft target; determinism holds. Future: pool clones to cut runtime.'
+  reliability:
+    status: PASS
+    notes: 'Deterministic — identical 6/6 pass across two consecutive runs. Each scenario is a hermetic test() with its own seeded origin + LibSQL DB, cleaned up in after().'
+  maintainability:
+    status: PASS
+    notes: 'Schema-driven stubs (.parse() through the real output schemas) fail at author time on schema drift. Header documents the run command, the stub/mock approach, the flag + repoHost gotchas, and why it is excluded from npm test. Establishes a reusable mock.module seam for task.38.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Pool/cache the seeded clone to bring the file''s wall-clock under the ~30s estimate (currently ~90s for 6 full-spine runs).'
+      refs: ['src/mastra/pipelines/develop-task/develop-task-fullspine.harness.ts']
+    - action: 'Harden resume-run.harness.ts:222''s warm-resume < 2000ms NFR3 assertion — it flakes under full-suite concurrent load (pre-existing, not introduced by task.37).'
+      refs: ['src/mastra/pipeline/workspace/resume-run.harness.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

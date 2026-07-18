@@ -1,0 +1,32 @@
+{
+  "step": 3,
+  "kind": "pre-develop-surface-map",
+  "created": "2026-06-25",
+  "summary": "Surface map for new file src/mastra/pipelines/develop-task/develop-task-fullspine.harness.ts",
+  "key_files": {
+    "mirror_setup": "src/mastra/pipelines/develop-task/develop-task-resume.harness.ts (seedColdOrigin ~66-84, header convention, Mastra+LibSQLStore, CRED_<UPPER_SNAKE>_GIT_TOKEN env, run.start outputOptions.includeState, before/after cleanup)",
+    "mirror_gates": "src/mastra/pipeline/loops/qa-loop-body-step.harness.ts (Scenarios A static-HALT, B test-runner-FAIL, C judge, D lint-FAIL, E changed-file scoping)",
+    "descriptor": "src/mastra/pipelines/develop-task/task-descriptor.ts agents.{review,develop,qa,qaFix,finalise,commit}: Agent; each .generate() returns {object:<ParsedSchema>}",
+    "input_schema": "input-schema.ts developTaskInputSchema: repoUrl, taskRef, credentialsRef, baseBranch(default develop), optional jiraBaseUrl/trackerOverride/repoHost/approvalGates([] default)",
+    "state": "state.ts developTaskStateSchema extends workItemPipelineStateSchema; taskId, resolvedTaskFile, taskBranch, taskDir, prUrl; terminal {ok,commitHash} / {ok:false,blockingIssues}",
+    "factory": "src/mastra/pipeline/factory/create-develop-pipeline.ts createDevelopPipeline(descriptor)"
+  },
+  "mock_module_targets": {
+    "surfaceMapAgent": "../../agents/shared/surface-map-agent (co-exports surfaceMapOutputSchema)",
+    "testTriageAgent": "../../agents/shared/test-triage-agent (co-exports testTriageOutputSchema)",
+    "loopAuditAgent": "../../agents/shared/loop-audit-agent (co-exports loopAuditOutputSchema)",
+    "traceabilityMapperAgent": "../../agents/shared/traceability-mapper-agent (traceabilityMapOutputSchema from analysis-outputs)",
+    "prBodySummariserAgent": "../../agents/shared/pr-body-summariser-agent (co-exports prBodyOutputSchema)",
+    "note": "qa-loop-body-step.ts imports testTriageAgent + traceabilityMapperAgent; schemas via analysis-outputs.ts"
+  },
+  "role_schemas": {
+    "developOutputSchema": "agents/shared/develop-output.ts",
+    "qaAgentOutputSchema": "agents/shared/qa-gate-output.ts (wraps qaGateSchema — use qaAgentOutputSchema NOT qaGateSchema for the qa stub)",
+    "qaFixOutputSchema": "agents/shared/qa-fix-output.ts",
+    "reviewOutputSchema": "agents/shared/review-output.ts",
+    "finaliseOutputSchema": "agents/shared/finalise-output.ts",
+    "commitOutputSchema": "agents/shared/commit-output.ts",
+    "developOutputSchema_reexport": "agents/develop-story/develop-agent.ts re-exports developOutputSchema"
+  },
+  "fixture_layout_rules": "docs/development/dogfood-test-repo.md lines 38-64; task variant: docs/tasks/task.<id>.<name>/task.<id>.<name>.md, id:task.{id} frontmatter, non-terminal status, no epic field, resolver glob **/task.{id}.*.md, required structural sections so runStaticGate passes"
+}

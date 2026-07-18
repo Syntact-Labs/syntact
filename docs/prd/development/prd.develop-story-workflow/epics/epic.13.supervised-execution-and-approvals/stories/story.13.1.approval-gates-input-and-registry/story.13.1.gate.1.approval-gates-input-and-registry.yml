@@ -1,0 +1,43 @@
+schema: 1
+story: '13.1'
+story_title: 'approvalGates input + gate registry + four State fields'
+gate: PASS
+status_reason: 'Strictly-additive foundation story. All 5 ACs and IV1/IV2/IV3 fully met: schemas verified (no reshape), net-new strip-types-safe registry + pure guards added with three-way enum-parity spec, input echo wired. 592/592 tests pass, tsc clean, index.ts unchanged.'
+reviewer: 'QA Engineer'
+updated: '2026-06-11T16:30:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-25T16:30:00Z'
+
+evidence:
+  tests_reviewed: 592
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5]
+    ac_gaps: []
+    iv_covered: [1, 2, 3]
+    iv_gaps: []
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Registry holds only static gate→stage metadata — no tokens/secrets (NFR8). Verified no secret-like strings in approval-gates.ts.'
+  performance:
+    status: PASS
+    notes: 'Pure functions, no IO. No-op guarantee (FR24/FR19): empty/absent approvalGates adds no branching or latency. isGateActive/gatesForStage early-return on empty.'
+  reliability:
+    status: PASS
+    notes: 'Guards defensively handle empty/undefined inputs (Array.isArray check) — return false rather than throwing. Asserted in spec (IV1).'
+  maintainability:
+    status: PASS
+    notes: 'Strip-types-safe (zod-only, no @mastra/core) so unit-testable under node --experimental-strip-types. Thorough JSDoc. Three-way enum-parity spec reads live schema shapes — guards against future enum drift across registry/state/input. Co-located node:test spec.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional DRY refactor: point state.ts / input-schema.ts enums at APPROVAL_GATE_NAMES (explicitly out of scope here per additive-only constraint; parity spec is the current guard).'
+      refs: ['src/mastra/workflows/develop-story/state.ts', 'src/mastra/workflows/develop-story/input-schema.ts']

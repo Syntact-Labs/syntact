@@ -1,0 +1,148 @@
+schema: 1
+task: 'task.126.code-coverage-measurement-gate'
+task_title: 'Code-coverage measurement + threshold gate'
+gate: PASS
+status_reason: >-
+  Both medium-severity findings resolved in qa-fix cycle 1 by documenting the two trade-offs that were previously
+  implicit. The denominator ratchet is now named in tech-stack.md with its demonstrated numbers and a concrete
+  reviewer instruction; the 1.74x instrumentation cost is recorded as a deliberate, revisitable trade-off with the
+  CI-only alternative explicitly considered and rejected. The LOW glob-coupling advisory is documented in the same
+  place. Implementation was already correct and independently verified — these were gaps in stated reasoning, not
+  in behaviour, and documentation is the appropriate and sufficient fix for both.
+reviewer: 'QA Engineer'
+updated: '2026-07-18T11:55:00Z'
+
+top_issues:
+  - id: TASK-126-BUG-1
+    severity: medium
+    status: closed
+    fixed_date: '2026-07-18'
+    finding: >-
+      Coverage denominator is the loaded-module set, so deleting a spec removes its module entirely and the
+      reported percentage can RISE while real coverage FALLS. Demonstrated: dropping runs-route.spec.ts moved
+      reported line coverage 72.53% -> 82.30%. --test-coverage-include cannot mitigate this (verified: it filters
+      the loaded set, it cannot extend it). The gate does not detect the case it most exists to prevent.
+    suggested_action: >-
+      Minimum — document the ratchet in tech-stack.md beside the existing denominator caveat so a rising number is
+      not read as unambiguously good. Durable — guard the measured-file count (lcov SF: record count) against a
+      checked-in baseline, or additionally gate on absolute covered lines.
+    resolution: >-
+      Documented. Added a dedicated blockquote to tech-stack.md beside the existing denominator caveat recording
+      the mechanism, the demonstrated 72.53% -> 82.30% numbers, that the 95% floor does not catch it, that
+      --test-coverage-include cannot mitigate it (with the verification result), and a concrete reviewer
+      instruction: when coverage rises in a PR, check whether specs were deleted. The mechanical guard is recorded
+      as deliberate follow-up work.
+    suggested_owner: dev
+    bug_ref: 'task.126.bug.1.coverage-denominator-ratchet.md'
+
+  - id: TASK-126-BUG-2
+    severity: medium
+    status: closed
+    fixed_date: '2026-07-18'
+    finding: >-
+      .githooks/pre-push now runs the coverage-instrumented suite on every developer push, but the overhead was
+      never measured. Measured during review at 1.74x (171,543ms -> 298,661ms on the pipeline spec subset, +127s).
+      The Quality criterion that was ticked ("no double suite run") verifies the suite is not run twice; it does
+      not address the instrumentation cost of the single run. Risk: slow hooks train developers toward
+      `git push --no-verify`, which disables all four gates.
+    suggested_action: >-
+      Document the measured overhead in tech-stack.md. Consider keeping plain `npm test` in pre-push and running
+      `npm run test:coverage` in CI only — an explicit trade-off (loses local coverage feedback, breaks the
+      pre-push/ci.yml mirror invariant) rather than an accidental cost.
+    resolution: >-
+      Documented. Added a "Cost of the gate (measured, deliberate)" paragraph to tech-stack.md with the measured
+      figure, the per-push impact, the --no-verify bypass risk (noting it skips all four gates), and a revisit
+      trigger. The CI-only alternative was considered and explicitly REJECTED — it would break the documented
+      "pre-push mirrors ci.yml" invariant and defer coverage failures to CI. The gate stays in pre-push; the cost
+      is now a stated trade-off rather than an accidental one.
+    suggested_owner: dev
+    bug_ref: 'task.126.bug.2.unmeasured-pre-push-coverage-overhead.md'
+
+low_issues_resolved:
+  - id: TASK-126-LOW-1
+    status: closed
+    fixed_date: '2026-07-18'
+    finding: >-
+      Spec globs and --experimental-strip-types duplicated verbatim between `test` and `test:coverage` in
+      package.json with no mechanical link; since CI/pre-push run only test:coverage, editing `test` alone would
+      silently miss the gate and the coverage denominator.
+    resolution: >-
+      Documented in tech-stack.md ("`test` and `test:coverage` must be edited together"), including why the
+      coupling is recorded there rather than in-file: package.json is strict JSON and cannot carry a comment.
+      package.json intentionally left unmodified — validity re-verified after the fix.
+
+waiver:
+  active: false
+
+quality_score: 95
+
+bug_resolution:
+  bugs_fixed: 2
+  bugs_remaining: 0
+  fix_date: '2026-07-18'
+  total_iterations: 1
+  verification_method: >-
+    Documentation-only change — no source or config modified. Verified: npm run typecheck exit 0; package.json
+    re-confirmed as valid JSON via jq; both bug reports closed with Resolution sections. Full suite deliberately
+    not re-run (no executable code changed); the pre-existing run of 1933 tests at 96.84% remains valid.
+
+evidence:
+  tests_reviewed: 1933
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: [1, 2]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: >-
+      No new dependencies (native Node coverage — c8/nyc deliberately avoided). No secrets, no network, no auth
+      surface touched. coverage/ correctly gitignored, verified via git check-ignore, with no path collision
+      against any tracked directory.
+  performance:
+    status: PASS
+    notes: >-
+      Resolved in qa-fix cycle 1. The 1.74x instrumentation cost (171,543ms -> 298,661ms on the pipeline subset)
+      is now measured and documented in tech-stack.md as a deliberate trade-off, with the --no-verify bypass risk
+      named and a revisit trigger stated; the CI-only alternative was considered and explicitly rejected with
+      reasoning. The double-run cost was already correctly avoided by replacing rather than supplementing the Test
+      step. The cost itself is unchanged and real — but it is now a conscious, documented engineering decision
+      rather than an unmeasured side effect, which is what the finding asked for.
+  reliability:
+    status: PASS
+    notes: >-
+      Determinism independently confirmed — two full runs on an unchanged tree returned bit-identical figures
+      (96.84 / 91.69 / 93.58). Threshold enforcement verified bidirectionally (99% floor -> exit 1 with explicit
+      message; 50% floor -> exit 0). Rollback is trivial and documented. The lcov ENOENT found and fixed during
+      implementation (reporter does not mkdir its destination) was a genuine catch.
+  maintainability:
+    status: PASS
+    notes: >-
+      Resolved in qa-fix cycle 1. Documentation quality was already high — the denominator caveat is prominently
+      placed and every figure independently verified accurate (133 specs, 24 harnesses, 135/245 denominator,
+      96.84% baseline). Both drift risks are now documented in tech-stack.md: the test/test:coverage glob coupling
+      (with the reason it lives in docs — package.json is strict JSON and cannot carry a comment) and the
+      denominator ratchet, including a concrete reviewer instruction for reading a rising number.
+
+recommendations:
+  immediate: []
+  future:
+    - action: >-
+        Consider a mechanical denominator guard (assert lcov SF: record count against a checked-in baseline, or
+        gate on absolute covered lines) so the ratchet is caught automatically rather than by reviewer diligence.
+        Deliberate follow-up — documented but not implemented in task.126.
+      refs: ['package.json', '.github/workflows/ci.yml']
+    - action: >-
+        Optionally re-measure instrumentation overhead against the full suite for a more precise documented figure
+        than the pipeline-subset ratio.
+      refs: ['docs/architecture/concepts/tech-stack.md']
+    - action: >-
+        Revisit pre-push-vs-CI-only if suite runtime grows enough that the hook drives developers to
+        `git push --no-verify` (which bypasses all four gates).
+      refs: ['.githooks/pre-push']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

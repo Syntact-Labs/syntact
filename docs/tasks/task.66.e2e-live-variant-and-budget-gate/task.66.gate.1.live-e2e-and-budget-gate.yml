@@ -1,0 +1,79 @@
+schema: 1
+task: 'task.66.e2e-live-variant-and-budget-gate'
+task_title: 'Closed-loop e2e: live-token runner + tolerant/budget diff + opt-in secret-gated workflow'
+gate: PASS
+status_reason: >-
+  All 3 phases implemented and verified; full test suite + typecheck + lint + format green; +7 new
+  structural-mode specs; strict-mode diffs (task.64/65) unaffected. Secrets handled safely (never
+  echoed). No high/medium issues; two advisory cleanups only.
+reviewer: 'QA Engineer'
+updated: '2026-07-02T10:40:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 16
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: >-
+      Live runner embeds CRED_GAMAROFF_GIT_TOKEN in the git remote URL but NEVER logs it
+      (execFileSync stdio:'pipe' + catch that prints a redacted message, no err). Workflow maps only
+      GOOGLE_API_KEY + CRED_GAMAROFF_GIT_TOKEN/_USERNAME from secrets.* and the backstop step uses
+      `set +x` with output redirected to /dev/null — the authed URL is never traced. No hardcoded
+      secrets; reads from process.env per coding standards.
+  performance:
+    status: PASS
+    notes: >-
+      Nightly/manual opt-in only (never per-PR); a budget ceiling (duration + tokens) bounds each run
+      and fails the gate red on overrun. force process.exit avoids hanging CI on open Mastra/DB handles.
+  reliability:
+    status: PASS
+    notes: >-
+      Net-new teardown runs in a `finally` (fires even when the run throws); an always() workflow
+      backstop sweeps leftover feature/task.1.* branches on a hard crash. Teardown never throws
+      (failure cannot mask the run verdict). Exit code correctly gates on accepted AND structural pass.
+  maintainability:
+    status: PASS
+    notes: >-
+      Mirrors the existing run-e2e-file.ts + scripts/pipeline.ts patterns; run-report-diff stays
+      @mastra/core-free (strip-types-safe); the new .spec.ts follows the file's existing conventions;
+      thoroughly commented. Additive diff options arg keeps the 2-arg call byte-identical.
+
+recommendations:
+  immediate: []
+  future:
+    - action: >-
+        WORK_ITEM_REF ('docs/tasks/task.1/task.1.md') is a cosmetic RunReport meta label; align it to
+        the actual dogfood task.1 path if that repo uses a slugged dir. No functional impact.
+      refs: ['scripts/e2e/run-e2e-live.ts']
+    - action: >-
+        Fixture reset runs post-run on the ephemeral clone (state.workingDir); pre-run reset is
+        redundant because the spine clones fresh per run and never mutates the remote base. Documented
+        in the task Implementation Notes; consider a comment in dogfood-task1-run.sh if that manual
+        precondition is retired.
+      refs: ['scripts/e2e/run-e2e-live.ts']
+
+code_review:
+  bugs: 0
+  cleanups: 2
+  blocking_applied: false
+  notes: >-
+    code_review_blocking=true was passed by the pipeline, but the adversarial diff review found no
+    category:bug high-confidence findings — nothing promoted to top_issues. The two findings above are
+    advisory cleanups.
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

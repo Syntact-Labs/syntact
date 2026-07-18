@@ -1,0 +1,43 @@
+schema: 1
+story: '8.3'
+story_title: 'Jira implementation (REST + ADF + transitions)'
+gate: PASS
+status_reason: 'All 8 ACs and IV1–IV5 implemented and covered by 16 co-located node:test cases; npm test 157/157 green, tsc --noEmit clean, src/mastra/index.ts untouched (IV5). Purely additive library — no blocking issues.'
+reviewer: 'QA Engineer'
+updated: '2026-06-08T13:18:20Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-22T13:18:20Z'
+
+evidence:
+  tests_reviewed: 16
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6, 7, 8]
+    ac_gaps: []
+    iv_covered: [1, 2, 3, 4, 5]
+    notes: 'AC7 (factory) is intentionally not unit-tested — tsc --noEmit is its gate, mirroring github-factory.ts; IV5 confirms it is not wired into src/mastra/index.ts. Traceability matrix: .summaries/qa-traceability-matrix.md.'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Token injected via TrackerContext, never logged (nonBlocking logs only the error message). No hardcoded secrets. Adapter never agent-callable (ADR 0001 invariant 2).'
+  performance:
+    status: PASS
+    notes: 'Pure provider library; no IO in the spec''d core (injected client). Bounded retry (withRetry, default 2 attempts, linear backoff) — strictly bounded (NFR2).'
+  reliability:
+    status: PASS
+    notes: 'Every mutating method routes through nonBlocking (FR16) — failures log-and-return, never throw. Ordered-candidate transition with no-fallback skip (FR14) + read-before-write no-op + post-condition verify (ADR 0001 invariant 4). IV1/IV2/IV3 assert these.'
+  maintainability:
+    status: PASS
+    notes: 'No `any`/@ts-ignore in jira-adapter.ts/jira-factory.ts; local interfaces for external API shapes per coding-standards; 16 co-located node:test cases; tsc --noEmit exit 0; mirrors the established github-adapter/github-factory pattern.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Story 8.5: wire jiraTrackerFactory into resolveTracker() and populate pr.issueRef before postPRComment on Jira runs (the documented seam).'
+      refs: ['src/mastra/tools/develop-story/tracker/jira-factory.ts', 'src/mastra/tools/develop-story/tracker/resolve-tracker.ts']

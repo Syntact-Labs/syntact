@@ -1,0 +1,51 @@
+schema: 1
+task: 'task.60.token-cost-ledger-mastra'
+task_title: 'Cross-task token-cost ledger for the Mastra develop pipeline'
+gate: PASS
+status_reason: 'All 5 phases implemented and verified; full unit suite green (1322/1322), tsc clean, lint warnings-only. Hardening seam confirmed regression-free. One LOW advisory (caller-dependent write no-throw) — non-blocking.'
+reviewer: 'QA Engineer'
+updated: '2026-06-30T20:30:00Z'
+
+# Post-merge QA: PR #305 was already MERGED to develop before this review ran (the pipeline
+# order was inverted). Review performed against the merged change-set diff (be433c7^1..be433c7).
+note: 'Post-merge review — PR #305 already merged; QA ran against the merged change-set.'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 10        # 8 ledger spec + the requestContext-hardening cleanup case + existing unavailable case
+  phases_verified: '5/5'
+  trace:
+    phases_covered: [1, 2, 3, 4, 5]
+    phases_with_issues: []
+  suite: '1322/1322 unit tests pass (npm test); tsc --noEmit 0 errors; biome lint warnings-only (noExplicitAny, pre-existing pattern)'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets/tokens touched. Ledger writes only token COUNTS (no prompt content). sanitizeCell strips pipes/newlines so neither the markdown table nor the hidden data block can be corrupted/injected by a hostile work-item title.'
+  performance:
+    status: PASS
+    notes: 'One small file read+write at the commit terminal only. O(records) render. No hot-path impact.'
+  reliability:
+    status: PASS
+    notes: 'upsert is idempotent (keyed by report stem) so a resumed commit stage cannot double-count; parse re-bootstraps on a malformed/absent file; the sole caller (commit-step) wraps the upsert in try/catch so a ledger hiccup never fails the commit. Hardening hook degrades to "unavailable" via the calls===0 guard when no agent ran — no regression.'
+  maintainability:
+    status: PASS
+    notes: 'Strip-safe, injectable-I/O module mirrors the established appendGitLedgerRow pattern. Well-commented; 8 focused unit tests incl. round-trip. readRunTokenUsage narrowed additively to Pick<UsageStore,"get">.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Make upsertTokenCostLedger self-contained no-throw by wrapping the write() in try/catch too (today the write-path no-throw guarantee depends on the caller wrapping it; commit-step does, but a future caller might not).'
+      refs: ['src/mastra/tools/develop-story/token-cost-ledger.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

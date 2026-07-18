@@ -1,0 +1,8 @@
+{
+  "subagent": "qa-traceability-mapper",
+  "step": "5-6-qa",
+  "status": "ok",
+  "artifact": "docs/tasks/task.24.static-gate-structural-validator/.summaries/qa-traceability-matrix.md",
+  "summary": "12 criteria mapped (6 functional + 6 code quality) for task.24 static-gate validator",
+  "criteria_count": 12
+}

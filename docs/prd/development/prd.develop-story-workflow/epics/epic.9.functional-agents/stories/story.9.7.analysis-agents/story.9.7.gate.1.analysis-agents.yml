@@ -1,0 +1,46 @@
+schema: 1
+story: '9.7'
+story_title: 'Analysis agents (structured output) ×7'
+gate: PASS
+status_reason: 'All 5 ACs and IV1–IV8 verified with full traceability; 24 schema tests + 431/431 suite green, tsc clean, IV1–IV7 confirmed via live harness. Additive-only, ADR 0001 compliant, zero blocking issues.'
+reviewer: 'QA Engineer'
+updated: '2026-06-09T00:00:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-23T00:00:00Z'
+
+evidence:
+  tests_reviewed: 24
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5]
+    ac_gaps: []
+    iv_covered: [1, 2, 3, 4, 5, 6, 7, 8]
+    iv_gaps: []
+  notes: 'Caller-supplied traceability matrix (.summaries/qa-traceability-matrix.md): 13 criteria (5 ACs + 8 IVs), all full coverage.'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Pure reasoning nodes (ADR 0001 §Invariant 2) — tools: {} on all 7 agents; no filesystem/git/tracker access, no network IO, no hardcoded secrets. Agents cannot perform side-effects; context is injected by deterministic callers.'
+  performance:
+    status: PASS
+    notes: 'Output size bounded by schema caps (surfaceMap files .max(20), testTriage failures .max(10) + truncated_count). No bottlenecks in this layer; LLM call cost owned by Epic 10 callers.'
+  reliability:
+    status: PASS
+    notes: 'R3-12 caller-failure contract (loopAudit) and bias-to-real (testTriage R3-18) documented in agent instructions; FR13 blockingIssues halt (resumeDetector) encoded. Intermittent Gemini structuring noise (STRUCTURED_OUTPUT_SCHEMA_VALIDATION_FAILED) is transient and absorbed by the caller contract — two consecutive 23/23 green harness runs confirm schema-valid output.'
+  maintainability:
+    status: PASS
+    notes: 'Follows sibling commit-agent.ts pattern exactly (named exports, ESM, agentModelConfig, schema re-export, NOTE 1/NOTE 2 docs). 24 schema tests; tsc --noEmit clean. The 7 Agent files have no .spec.ts by documented constraint (@mastra/core will not load under node --experimental-strip-types) — verified instead via throwaway live-Gemini harness (IV1–IV7).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Add prd R3-15 source ref inline in AC4 text (currently only in Dev Notes) — cosmetic'
+      refs: ['story.9.7.analysis-agents.md']
+    - action: 'Once global Epic 10 is defined, add a sequenceDiagram of context injection + result.object reads for the wiring story'
+      refs: ['story.9.7.analysis-agents.md']

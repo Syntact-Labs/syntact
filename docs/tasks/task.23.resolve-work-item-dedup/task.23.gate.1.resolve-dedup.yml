@@ -1,0 +1,53 @@
+schema: 1
+task: 'task.23.resolve-work-item-dedup'
+task_title: 'Deduplicate the develop-task / develop-story resolve step + helper into a shared neutral module'
+gate: PASS
+status_reason: 'Behaviour-preserving refactor: neutral resolve-work-item-common module extracted, both resolvers slimmed, develop-task→develop-story cross-import severed. All 4 phases complete, all 7 success criteria met, full suite + resume harnesses green, resolution behaviour byte-equivalent.'
+reviewer: 'QA Engineer'
+updated: '2026-06-20T12:05:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 946
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+  commands:
+    - 'npm run typecheck → 0 errors'
+    - 'npm run lint → exit 0 (8 changed files clean)'
+    - 'npm test → 946 pass / 0 fail (incl. resolve-work-item-common.spec + both resolver specs)'
+    - 'node --import tsx --test resolve specs → 50 pass / 0 fail'
+    - 'npm run harness (develop-task + develop-story resume) → 3 pass / 0 fail'
+    - 'grep -rn "develop-story/resolve-story" src/mastra/pipelines/develop-task → empty (cross-import severed)'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No credential/auth/secret surface touched; resolvers are pure path/frontmatter logic over injected fs. No new attack surface.'
+  performance:
+    status: PASS
+    notes: 'Pure structural refactor — identical algorithms (same glob/walk/regex); no added passes or allocations on the hot path.'
+  reliability:
+    status: PASS
+    notes: 'Resolution behaviour byte-equivalent — existing resolver specs assert exact resolved files + halt-message regexes and stay green; both pipeline resume harnesses pass.'
+  maintainability:
+    status: PASS
+    notes: 'Net reduction in duplicated lines (two ~60-line walk/escapeRegExp/realFsOps blocks → one-line createRealFsOps calls; glob/fs-ops/status-gate single-sourced). Cross-pipeline coupling removed; common module is @mastra/core-free / strip-types-safe with its own spec.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'If a future task tackles the six agent pairs, the createPipelineAgent boilerplate helper noted in §4 could be revisited (explicitly deferred here).'
+      refs: ['src/mastra/pipelines/develop-task/agents/']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

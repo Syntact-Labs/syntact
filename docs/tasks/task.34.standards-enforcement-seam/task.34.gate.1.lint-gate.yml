@@ -1,0 +1,50 @@
+schema: 1
+task: 'task.34.standards-enforcement-seam'
+task_title: "Lint gate — run the target repo's own lint/typecheck as a deterministic QA-loop gate"
+gate: PASS
+status_reason: 'All 8 success criteria met; full suite green (1068/1068), typecheck + biome lint clean; NFR9-safe (injected sandbox runner only), generic (no product strings), faithful sibling of runTestRunnerGate. No blocking issues.'
+reviewer: 'QA Engineer'
+updated: '2026-06-24T18:52:54Z'
+
+top_issues: []
+
+waiver:
+  active: false
+  reason: null
+  approved_by: null
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 40
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Runs only through the injected sandbox runner (runRepoCommand, NFR9) — the pure core never touches node:child_process or the host filesystem. No secrets/PII handled.'
+  performance:
+    status: PASS
+    notes: 'One lint invocation per QA cycle — same cost profile as the existing test-runner gate; SKIP (no work) when the repo has no lint script.'
+  reliability:
+    status: PASS
+    notes: 'Graceful SKIP + advisory-first default; mirrors the proven runTestRunnerGate branch; QA loop byte-equivalent when no lint script is present.'
+  maintainability:
+    status: PASS
+    notes: 'Faithful sibling of test-runner-gate; type-strip-safe pure core; comprehensive unit + harness tests; deviations recorded in the task Implementation Record.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Changed-file lint scoping (output-filter approach) so failOnLint:true is safe on repos with pre-existing lint debt'
+      refs: ['src/mastra/pipeline/gates/lint-gate.ts']
+    - action: 'Optional develop-loop lint self-check tool (sibling of runTestsTool); typecheck as a separate gate'
+      refs: ['src/mastra/pipeline/gates/run-lint.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

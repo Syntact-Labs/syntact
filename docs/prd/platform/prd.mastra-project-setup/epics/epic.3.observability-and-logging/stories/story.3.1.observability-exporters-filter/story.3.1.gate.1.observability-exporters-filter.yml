@@ -1,0 +1,52 @@
+schema: 1
+story: '3.1'
+story_title: 'Observability exporters + SensitiveDataFilter'
+gate: PASS
+status_reason: 'All four ACs verified. AC1/AC4 static (2026-06-02); AC2 (trace emission), AC3 (SensitiveDataFilter runtime), and IV1 (regression) confirmed at runtime 2026-06-03 via headless boot + agent invocation + span inspection + active filter redaction test. No code defects found.'
+reviewer: 'QA Engineer'
+updated: '2026-06-03T00:00:00Z'
+
+history:
+  - gate: CONCERNS
+    updated: '2026-06-02T00:00:00Z'
+    reason: 'AC2/AC3/IV1 manual Studio verification not yet confirmed (static review only).'
+  - gate: PASS
+    updated: '2026-06-03T00:00:00Z'
+    reason: 'Runtime verification completed headlessly — AC2/AC3/IV1 confirmed; CONCERNS closed.'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+expires: '2026-06-17T00:00:00Z'
+
+evidence:
+  tests_reviewed: 0
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+    iv_verified: ['IV1']
+  notes: 'No automated test runner configured — manual/headless verification is the documented quality gate. tsc --noEmit passes (exit 0). Runtime: server ready in 8s; weather-agent invocation returned expected synthetic response; 12-span trace tree persisted to DuckDB observability store and surfaced via /api/observability/traces; 22 spans scanned across 2 traces with zero secret-value occurrences; installed SensitiveDataFilter redacted apiKey/authorization/password/token to [REDACTED] while preserving safe fields.'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No hardcoded secrets. MASTRA_PLATFORM_ACCESS_TOKEN optional/commented. SensitiveDataFilter auto-applied by default and confirmed redacting at runtime. Token-gated exporter construction prevents absent-token failures (verified booting with token unset).'
+  performance:
+    status: PASS
+    notes: 'Observability registration is cheap (no I/O at startup). MastraStorageExporter uses batched async writes. MastraPlatformExporter absent in local dev.'
+  reliability:
+    status: PASS
+    notes: 'Platform exporter conditional spread prevents construction without token (verified). Storage exporter writes to validated Epic 2 DuckDB store (12-span tree persisted and read back). Rollback plan documented.'
+  maintainability:
+    status: CONCERNS
+    notes: 'No automated tests — expected and documented (npm test is a stub); project-level limitation, not a story defect. Code quality is high: no any types, no @ts-ignore, consistent import style. tsconfig.json types:node fix improves type correctness.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Epic 5 (FR16): reconcile tech-stack.md @mastra/observability version ^1.13.0 → ^1.14.0'
+      refs: ['docs/architecture/tech-stack.md']

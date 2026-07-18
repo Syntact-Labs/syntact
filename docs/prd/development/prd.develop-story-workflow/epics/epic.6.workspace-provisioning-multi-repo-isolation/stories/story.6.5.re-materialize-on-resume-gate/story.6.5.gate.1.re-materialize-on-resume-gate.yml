@@ -1,0 +1,45 @@
+schema: 1
+story: '6.5'
+story_title: 'Re-materialize-on-resume gate'
+gate: PASS
+status_reason: 'All 4 ACs implemented and covered; 50/50 tests pass; tsc clean (IV5); index.ts unchanged (IV4); NFR8 secret discipline verified. No blocking issues.'
+reviewer: 'QA Engineer'
+updated: '2026-06-06T00:00:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-20T00:00:00Z'
+
+review_methodology: 'Adaptive strategy: direct tools (story small — 4 code files, first review). Caller-supplied traceability matrix consumed.'
+
+evidence:
+  tests_reviewed: 6
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+    iv_covered: [1, 2, 3, 4]
+    iv_notes: 'IV5 (tsc --noEmit clean) verified by type-check, not a unit test — by design.'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'NFR8 honoured — resolved credential goes to requestContext only, never setState; error messages secret/URL-free (IV3 asserts no file:// in message); no hardcoded secrets; no console logging of secrets.'
+  performance:
+    status: PASS
+    notes: 'Warm path is a fast no-op (no re-clone) — meets the <2s NFR3 budget; cold path is network-bound and explicitly outside the warm-resume budget.'
+  reliability:
+    status: PASS
+    notes: 'Discriminated-union clean-halt contract; broad catch returns { ok: false, blockingIssues } rather than rethrowing; BranchAbsentError (R3-14) is a deliberate non-retryable HALT; stale-dir cleared before re-clone.'
+  maintainability:
+    status: PASS
+    notes: '6 co-located node:test cases (50/50 suite); tsc --noEmit clean; no any/@ts-ignore/non-null in production code; matches sibling exemplars (provision.ts/bind-sandbox-step.ts) incl. injected-deps + type-only imports.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'When the assembled workflow lands (Workflow Foundation / Epic 11.2), add an integration test exercising rematerialize-gate-step end-to-end (it is tsc-only here by the 6.1-6.4 caveat).'
+      refs: ['src/mastra/workflows/develop-story/steps/rematerialize-gate-step.ts']

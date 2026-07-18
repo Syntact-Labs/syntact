@@ -1,0 +1,41 @@
+schema: 1
+story: '12.2'
+story_title: 'Phase-0 resolve tools (story-ref → absolute file + epic/story IDs + epic branch)'
+gate: PASS
+status_reason: 'All 6 ACs and IV1–IV3 fully covered by 19 co-located tests; full strip-types suite (542) and tsc --noEmit both green. No blocking issues.'
+reviewer: 'QA (develop-story pipeline, Step 5)'
+updated: '2026-06-11T00:00:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 19
+  risks_identified: 1
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6]
+    ac_gaps: []
+    iv_covered: ['IV1', 'IV2', 'IV3']
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Read-only resolver; no secrets, no auth, no network. Filesystem access injected via ResolveFsOps. FR21 re-rooting rejects out-of-clone paths.'
+  performance:
+    status: PASS
+    notes: 'Deterministic, offline resolution. Recursive node:fs walk is bounded to the per-run clone docs tree — adequate at repo scale.'
+  reliability:
+    status: PASS
+    notes: 'Ordered HALT guards (unresolved → epic-missing → epic-not-found → terminal → unexpected); try/catch around all fs reads; settled bail mechanism preserves the resume snapshot (D2).'
+  maintainability:
+    status: PASS
+    notes: '19 hermetic tests via injected fakes; shared globToRegExp/matchGlob between step and spec; follows the established develop-loop-check.ts / resume-detector-gate-step.ts patterns; tsc --noEmit clean.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Escape regex metacharacters when interpolating the lookup value into grepFrontmatter''s RegExp — safe for current numeric-issue / [A-Z]+-\\d+ jira-key callers, but hardens against future ref forms.'
+      refs: ['src/mastra/workflows/develop-story/steps/resolve-story-step.ts']

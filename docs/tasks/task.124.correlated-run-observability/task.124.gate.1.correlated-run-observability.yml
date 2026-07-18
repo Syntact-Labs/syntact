@@ -1,0 +1,85 @@
+schema: 1
+task: 'task.124.correlated-run-observability'
+task_title: 'Correlated run observability — runId log stamping, JSON logs, trace-query path'
+gate: PASS
+status_reason: 'qa-fix cycle 1 resolved all 4 issues (verified against installed @mastra packages + a CLI re-smoke against the real DuckDB store, which now returns a clean summary instead of a schema error). Phase 3 trace-query proven functional; LOG_LEVEL boot-crash risk closed. Logging seam + docs remain correct.'
+reviewer: 'QA Engineer'
+updated: '2026-07-17T17:45:00Z'
+
+top_issues:
+  - id: TASK-124-BUG-1
+    severity: high
+    status: closed
+    fixed_date: '2026-07-17'
+    finding: 'trace-query.ts read res.traces, but Mastra listTraces returns root spans under `spans` → 0 traces for every real run.'
+    suggested_action: 'Read `res.spans ?? []`; reader return type `{ spans?: TraceLike[] }`.'
+    suggested_owner: dev
+  - id: TASK-124-BUG-2
+    severity: high
+    status: closed
+    fixed_date: '2026-07-17'
+    finding: '`perPage: false` rejected by the store (paginationArgsSchema = z.coerce.number().int().min(1).max(100); false→0 → Invalid perPage).'
+    suggested_action: 'Pass perPage=100 (the schema max; a run has few root spans).'
+    suggested_owner: dev
+  - id: TASK-124-BUG-3
+    severity: medium
+    status: closed
+    fixed_date: '2026-07-17'
+    finding: 'An invalid non-empty LOG_LEVEL reached pino → `unknown level` boot crash.'
+    suggested_action: 'resolveLogLevel validates against {debug,info,warn,error,silent} → info fallback.'
+    suggested_owner: dev
+  - id: TASK-124-BUG-4
+    severity: medium
+    status: closed
+    fixed_date: '2026-07-17'
+    finding: 'Spec fake returned `{ traces }`, masking BUG-1 (false confidence).'
+    suggested_action: 'Fake returns `{ spans }` to pin the real ListTracesResponse contract.'
+    suggested_owner: dev
+
+waiver:
+  active: false
+
+quality_score: 92 # 100 - 8 (residual: broad per-call-site runId propagation is a documented follow-up, not a defect)
+
+bug_resolution:
+  bugs_fixed: 4
+  bugs_remaining: 0
+  fix_date: '2026-07-17'
+  total_iterations: 1
+  verification_method: 'typecheck + biome lint + 24 unit tests + full suite (1907/1909) + CLI integration re-smoke against the real DuckDB store + adversarial re-review verified against installed @mastra/duckdb & @mastra/core sources'
+
+evidence:
+  tests_reviewed: 22
+  phases_verified: 4/4 (implemented; Phase 3 defective at runtime)
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: [3]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Only runId is bound into the child logger; no new secret-bearing log lines. SensitiveDataFilter/log-line caveat documented in scope, runbook, contract §6a, .env.example.'
+  performance:
+    status: PASS
+    notes: 'Format selection is a single boot-time boolean; bindRunLogger is a no-op when runId absent. No hot-path regression.'
+  reliability:
+    status: PASS
+    notes: 'BUG-3 fixed — resolveLogLevel validates the level so a typo can no longer crash boot. Rollback via LOG_FORMAT=pretty documented.'
+  maintainability:
+    status: PASS
+    notes: 'Pure @mastra-free seams, well-documented; the unit fake now returns `{ spans }`, pinning the real contract (BUG-4 fixed).'
+
+recommendations:
+  immediate:
+    - action: 'Fix trace-query response field (spans) + perPage (positive int) so the CLI returns real traces.'
+      refs: ['src/mastra/evals/trace-query.ts', 'src/mastra/evals/trace-query.spec.ts']
+    - action: 'Validate LOG_LEVEL to avoid a boot crash on a typo.'
+      refs: ['src/mastra/logging.ts', 'src/mastra/index.ts']
+  future:
+    - action: 'src/mastra/evals/report.ts shares the same `res.traces`/`perPage:false` pattern (pre-existing) — its runRollups likely returns 0 silently. Out of scope for task.124; file a follow-up.'
+      refs: ['src/mastra/evals/report.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

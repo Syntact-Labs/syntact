@@ -1,0 +1,52 @@
+schema: 1
+task: 'task.46.runner-token-cost-and-log-glitch'
+task_title: 'Pipeline runner: surface token cost + fix Stage-8 commit epic-less id-display glitch'
+gate: PASS
+status_reason: 'Both phases implemented; full suite 1163/1163, tsc + lint clean, adversarial diff review found no bugs. Story output verified byte-identical. Only the live/harness end-to-end token-total run (SC4) is deferred to manual per the task''s own testing strategy — a non-blocking follow-up that degrades gracefully (partial-usage note).'
+reviewer: 'QA Engineer'
+updated: '2026-06-27T00:20:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 90
+
+evidence:
+  tests_reviewed: 16
+  phases_verified: '2/3'
+  trace:
+    phases_covered: [1, 2]
+    phases_with_issues: []
+  notes: >
+    Phase 3 is verification-only; SC1–SC3 verified via 12 new usage-accounting unit tests
+    + 4 new resolveWorkItemDisplay cases (full suite 1163/1163). SC4 (live/harness run for
+    both work-item kinds) is the deferred-by-design item — recorded under recommendations.future.
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets, no auth/credential surface touched. The usage counter holds only integer token counts on requestContext; no sensitive data. SensitiveDataFilter unaffected.'
+  performance:
+    status: PASS
+    notes: 'Token accounting is O(1) per agent call (a small counter object on requestContext) — negligible overhead vs the model calls themselves.'
+  reliability:
+    status: PASS
+    notes: 'Null-safe throughout (recordAgentResultUsage no-ops on nullish store; num() coerces non-finite/negative to 0). No control-flow change to generateStructured retries/errors — usage is recorded after a successful generate() and before the success return. A provider that omits usage degrades to a visible "partial usage" note, never a silent undercount or failure.'
+  maintainability:
+    status: PASS
+    notes: 'Two pure, strip-types-safe modules with co-located specs; Phase 2 reuses the existing tested pr-title.ts helper (one source of truth). Clear comments at each seam. The .ts-extension import on require-agent-object is documented (strip-types test-runner constraint).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Run a live/harness develop-task AND develop-story pipeline to confirm a non-empty token total prints and the Stage-8 log/commit message reads `task.{id}` (task) vs `{epicId}.{id}` + "story" (story). This is SC4 — deferred by the task testing strategy as the agent-call wiring is harness/manual.'
+      refs: ['scripts/pipeline.ts', 'src/mastra/pipeline/steps/commit-step.ts']
+    - action: 'If a future provider returns token usage lazily (Promise) on the awaited generate result, recordAgentResultUsage would count it as 0 (partial-usage note fires). Re-check the usage shape if the "partial" note appears unexpectedly on a live run.'
+      refs: ['src/mastra/pipeline/agents/require-agent-object.ts', 'src/mastra/pipeline/agents/usage-accounting.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

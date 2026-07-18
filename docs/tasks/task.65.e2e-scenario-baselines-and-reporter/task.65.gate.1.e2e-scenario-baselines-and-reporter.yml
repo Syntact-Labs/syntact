@@ -1,0 +1,51 @@
+schema: 1
+task: 'task.65.e2e-scenario-baselines-and-reporter'
+task_title: 'Closed-loop e2e: per-scenario baselines across all fullspine terminal/gate paths + persistent trend reporter'
+gate: PASS
+status_reason: 'All 3 phases implemented and independently verified: 9 committed baselines pass e2e:file --check deterministically, the trend reporter works (console/--json/--append), and the CI trend-commit is correctly guarded. Full suite green (typecheck, lint, 1330/1330 tests, sync-registry). No blocking code-review findings.'
+reviewer: 'QA Engineer'
+updated: '2026-07-01T20:55:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1330
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+  success_criteria:
+    covered: 3
+    matrix: 'docs/tasks/task.65.e2e-scenario-baselines-and-reporter/.summaries/qa-traceability-matrix.md'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets in baselines (tokenUsage:null only). CI trend-commit scoped to contents:write with hermetic git identity; pushes only the JSONL path. Fixture fake token unchanged/not touched.'
+  performance:
+    status: PASS
+    notes: 'Reporter is a pure O(n) read over ≤9 small JSON files. Runner adds 8 scenarios (~170s wall for the nightly job) — acceptable for a nightly gate.'
+  reliability:
+    status: PASS
+    notes: 'Determinism proven by e2e:file --check passing on a fresh re-run vs committed baselines. --append guarded against empty aggregates; CI commit guarded against empty commits.'
+  maintainability:
+    status: PASS
+    notes: 'Reporter stays @mastra/core-free (strip-types-safe). Registry mirrors the fullspine harness recipes 1:1; DOD blocks byte-match the harness. Well-documented headers on both files.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optionally tolerate a malformed .e2e/*.report.json or trend line in the reporter loaders (currently fail-loud) — low priority since both are machine-generated.'
+      refs: ['src/mastra/evals/e2e-report.ts']
+    - action: 'task.66 will populate tokenUsage for the live variant; the reporter token column is already future-ready (renders n/a).'
+      refs: ['src/mastra/evals/e2e-report.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

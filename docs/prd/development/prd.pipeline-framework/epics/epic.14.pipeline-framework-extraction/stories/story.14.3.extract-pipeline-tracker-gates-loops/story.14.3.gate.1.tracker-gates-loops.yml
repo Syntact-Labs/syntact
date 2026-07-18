@@ -1,0 +1,49 @@
+schema: 1
+story: "14.3"
+story_title: "Extract pipeline/tracker + pipeline/gates + pipeline/loops (move-only)"
+gate: PASS
+status_reason: "Move-only relocation verified byte-equivalent: 74-file diff is import-path strings only (84 ins / 84 del, symmetric), 667/667 specs + 12/12 harnesses pass with assertions unedited, tsc --noEmit clean, stale-path greps empty. All 3 ACs + IV1–IV3 fully covered."
+reviewer: "QA Engineer"
+updated: "2026-06-15T08:30:00Z"
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: "2026-06-29T08:30:00Z"
+
+evidence:
+  tests_reviewed: 679
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3]
+    ac_gaps: []
+    iv_covered: ["IV1", "IV2", "IV3"]
+  notes: "57 spec files (667 test cases) + 12 harnesses. Move-only: the moved specs/harnesses ARE the regression proof; relocated github/jira/bitbucket adapter + credential + gate suspend/resume + loop-bound specs pass at new paths unchanged."
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: "Credential family (git-auth, secret-backend) relocated byte-equivalent — no change to secret resolution logic, no hardcoded secrets introduced. git-auth.spec + secret-backend.spec pass at new path. Diff is path-only."
+  performance:
+    status: PASS
+    notes: "No runtime behaviour change (move-only). No new IO, no algorithmic change. Retry/backoff (with-retry) relocated unchanged."
+  reliability:
+    status: PASS
+    notes: "Bounded-loop guards (MAX_ITER=5, MAX_QA_CYCLES=5, isQaGateExit) and on-halt teardown relocated unchanged; gate suspend/resume harnesses (3 moving + 5 staying) green, proving cross-layer resume integrity. ADR 0001 invariants 1/2/4 preserved."
+  maintainability:
+    status: PASS
+    notes: "Improved — tracker seam, gate machinery, and loop guards now single-owned under pipeline/{tracker,gates,loops}, shared across descriptors. git mv preserves history. Scope Partition cleanly defers story-flavoured composition to 14.4/14.5."
+
+observations:
+  - note: "`npm run harness` (bare node --experimental-strip-types) cannot resolve the harnesses' extensionless imports — harnesses must be run via `node --import tsx --test`. PRE-EXISTING (confirmed identically 0/12 on untouched base commit 3a7bb85), unrelated to this move-only story. Verified 12/12 green via tsx."
+    severity: low
+    suggested_owner: dev
+    out_of_scope: true
+
+recommendations:
+  immediate: []
+  future:
+    - action: "Fix the stale `harness` npm script to use the tsx loader (`node --import tsx --test \"src/**/*.harness.ts\"`) so `npm run harness` works — pre-existing, separate from this story."
+      refs: ["package.json"]

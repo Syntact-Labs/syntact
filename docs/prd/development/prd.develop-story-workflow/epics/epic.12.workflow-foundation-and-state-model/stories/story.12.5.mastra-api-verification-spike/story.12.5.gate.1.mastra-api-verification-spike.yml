@@ -1,0 +1,49 @@
+schema: 1
+story: '12.5'
+story_title: 'Mastra operator/API verification spike (run first)'
+gate: PASS
+status_reason: 'Spike verification re-confirmed against installed @mastra/core 1.38.0 (no drift). All 3 ACs fully traced via export-presence + live-usage; spike adds no source by design (quarantined per IV1), so no test-coverage gate applies. Story already accepted — gate confirms the as-built record.'
+reviewer: 'QA Engineer (develop-story pipeline, forced run)'
+updated: '2026-06-11T12:40:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-25T12:40:00Z'
+
+evidence:
+  tests_reviewed: 0
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3]
+    ac_gaps: []
+  notes: >-
+    Spike: "tests" are operator/export presence checks against installed
+    @mastra/core 1.38.0, re-run this cycle (green). Continuous regression proof
+    is every downstream story (Epics 7-11) building green (tsc --noEmit +
+    mastra build) on the confirmed surface. Traceability matrix:
+    .summaries/qa-traceability-matrix.md.
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Read-only verification spike — no auth, no secrets, no runtime code. Additive-only constraint honoured (weatherAgent composition untouched, IV1).'
+  performance:
+    status: PASS
+    notes: 'N/A — no runtime code path introduced. Verification spike only.'
+  reliability:
+    status: PASS
+    notes: 'Version-pinned API contract (@mastra/core ^1.38.0, lockfile-authoritative). Gate re-runs on any version bump; re-run this cycle confirmed no drift.'
+  maintainability:
+    status: PASS
+    notes: 'No source to maintain (spike quarantined). Documented limitation: no dedicated automated regression guards the operator surface — mitigated by continuous downstream tsc/build proof. Acceptable for a spike.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Re-run this gate whenever the committed lockfile moves @mastra/core off 1.38.0'
+      refs: ['package-lock.json']
+    - action: 'Workspace runtime-shape verification (resolver timing, sandbox lifecycle, requestContext across suspend/resume) deferred to Epic 6 spike extension'
+      refs: ['epic.12.workflow-foundation-and-state-model.md']

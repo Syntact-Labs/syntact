@@ -1,0 +1,18 @@
+{
+  "step": 3,
+  "agent": "Explore",
+  "purpose": "Pre-develop codebase surface map for task.96",
+  "produced": "2026-07-10",
+  "files_identified": 14,
+  "key_seams": [
+    "src/mastra/pipeline/agents/require-agent-object.ts (isStructuredOutputValidationError L75; generateStructured L172; transport rethrow L192-196)",
+    "src/mastra/pipeline/agents/run-outcome.ts (NON_ACCEPT_TERMINAL_REASONS L26; TerminalReason L34; classifyRunOutcome L56)",
+    "src/mastra/pipeline/state/pipeline-state.ts (terminalReason z.enum L70; absent=>preserve doc)",
+    "src/mastra/pipeline/loops/qa-loop-body-step.ts (5 generateStructured seams; onHaltAt preserve path)",
+    "scripts/e2e/run-e2e-live.ts (suspended pre-gate branch ~L352 precedent)",
+    "scripts/e2e/dogfood-cycle-core.ts (CYCLE_EXIT + EXIT_SEVERITY)",
+    "scripts/e2e/findings-to-task-stub.ts (gateReasonSection L62; topFindings)"
+  ],
+  "design_tension_flagged": "infra-error kept OUT of NON_ACCEPT_TERMINAL_REASONS; bail-based terminal would classify accepted/exit0 -> use preserve-return + pre-gate branch; run-outcome.spec enum-sync expected set must add infra-error",
+  "test_conventions": "co-located *.spec.ts via node --experimental-strip-types --test; strip-types modules use .ts import extensions + stay @mastra/core-free; @mastra/core steps tested via *.harness.ts"
+}

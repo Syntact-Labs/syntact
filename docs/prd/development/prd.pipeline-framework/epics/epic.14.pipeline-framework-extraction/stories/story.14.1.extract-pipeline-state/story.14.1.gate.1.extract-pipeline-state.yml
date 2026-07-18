@@ -1,0 +1,50 @@
+schema: 1
+story: "14.1"
+story_title: "Extract pipeline/state — base schema + .extend() pattern"
+gate: PASS
+status_reason: "Move-only extraction with byte-equivalent composed schema (47 fields, 0 dropped/added); all 6 AC/IV criteria fully traced and covered; 667 tests pass, tsc + lint clean."
+reviewer: "QA Engineer"
+updated: "2026-06-14T21:30:00Z"
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: "2026-06-28T21:30:00Z"
+
+evidence:
+  tests_reviewed: 667
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3]
+    ac_gaps: []
+    iv_covered: [1, 2, 3]
+    iv_gaps: []
+  notes: >
+    Direct-tools review (documented coverage + small 3-file move-only change).
+    Traceability matrix at .summaries/qa-traceability-matrix.md — 6/6 criteria full coverage.
+    Verified independently: composed developStoryStateSchema = 47 fields, 0 dropped/added vs
+    pre-extraction set; new src/mastra/pipeline/state/{pipeline-state.ts,pipeline-state.spec.ts};
+    state.ts re-expressed as pipelineStateSchema.extend({...}); src/mastra/index.ts untouched
+    (NFR5 additive); no `any`/@ts-ignore/console.log in changed source; spec co-located (no __tests__).
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: "No secrets/credentials touched beyond the existing opaque credentialsRef field (describe text preserved verbatim); no auth/crypto code; zod-only base module."
+  performance:
+    status: PASS
+    notes: "Move-only reshape — byte-equivalent durable state, no serialization size/cost change (IV3); harness timings show no regression."
+  reliability:
+    status: PASS
+    notes: "Additive-only superset (CR2/IV2) — pre-reshape base+story snapshot deserializes cleanly against the composed schema; resume unaffected. 667 tests / 21 suites pass, 0 failures."
+  maintainability:
+    status: PASS
+    notes: "Improves modularity via base/extension split that 14.2–14.5 reuse; full co-located test coverage; composed-schema specs pass with assertions unedited (drift-proof)."
+
+recommendations:
+  immediate: []
+  future:
+    - action: "Revisit judgment-call field homes (prUrl, loop-snapshot companions, clarification answers) when 14.4 defines the WorkItemDescriptor factory."
+      refs: ["src/mastra/pipeline/state/pipeline-state.ts"]

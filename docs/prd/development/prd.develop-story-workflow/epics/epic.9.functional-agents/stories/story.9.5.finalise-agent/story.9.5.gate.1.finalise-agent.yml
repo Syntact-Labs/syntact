@@ -1,0 +1,48 @@
+schema: 1
+story: '9.5'
+story_title: 'finaliseAgent — five-dimension DoD verification + acceptance'
+gate: CONCERNS
+status_reason: 'Implementation quality is high — 394/394 tests pass, TypeScript clean, all 4 ACs fully covered. One MEDIUM concern: Task 5 checkbox is unchecked ([ ]), which will cause checkAcTraceability to block Step 7 finalise. Fix: mark Task 5 [x] in story document.'
+reviewer: 'QA Engineer'
+updated: '2026-06-09T00:00:00Z'
+
+top_issues:
+  - issue: 'Task 5 checkbox unchecked — will block checkAcTraceability in finalise step'
+    severity: medium
+    suggested_owner: dev
+    detail: 'story.9.5.finalise-agent.md has Task 5 as [ ]. The checkAcTraceability helper (implemented in this story) flags any unchecked task as FAIL, setting accepted: false. Mark [x] after confirming throwaway harness verification was performed (Dev Agent Record confirms it was).'
+
+waiver:
+  active: false
+
+quality_score: 90
+expires: '2026-06-23T00:00:00Z'
+
+evidence:
+  tests_reviewed: 394
+  risks_identified: 1
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Backend/agent story with no auth or API surface. No secrets in code. ADR 0001 compliance: no tracker/commit tools in agent. TypeScript strict — zero any types.'
+  performance:
+    status: PASS
+    notes: 'Pure helper functions, O(n) string/regex operations on small story docs. No DB, no network, no external I/O. No performance concerns.'
+  reliability:
+    status: PASS
+    notes: '394/394 tests pass (0 fail). All 9 evaluateAcceptance matrix branches tested. All 4 checkNfrValidation branches tested. Absence/null gate paths handled.'
+  maintainability:
+    status: PASS
+    notes: '33 unit tests for finalise-output.ts (pure module); 15 tests for story-edit.ts extension. Pure/impure separation correctly applied per strip-types constraint. Documented in code comments, story Dev Notes, and project memory.'
+
+recommendations:
+  immediate:
+    - action: 'Mark Task 5 [x] in story.9.5.finalise-agent.md'
+      refs: ['docs/prd/development/prd.develop-story-workflow/epics/epic.9.functional-agents/stories/story.9.5.finalise-agent/story.9.5.finalise-agent.md']
+  future:
+    - action: 'Add IV1-IV4 verification note to Dev Agent Record confirming which harness scenarios were run'
+      refs: ['docs/prd/development/prd.develop-story-workflow/epics/epic.9.functional-agents/stories/story.9.5.finalise-agent/story.9.5.finalise-agent.md']

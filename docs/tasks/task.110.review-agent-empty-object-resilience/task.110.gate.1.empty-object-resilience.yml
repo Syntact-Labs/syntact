@@ -1,0 +1,50 @@
+schema: 1
+task: 'task.110.review-agent-empty-object-resilience'
+task_title: 'generateStructured resilience to a transient empty structured output'
+gate: PASS
+status_reason: 'All success criteria (SC1–SC3, SC5) implemented and independently verified; full suite 1724/1724, tsc + biome (changed files) clean, new harness 2/2. Adversarial diff review found zero correctness bugs (only 3 advisory cleanups). SC4 + other seams correctly descoped to task.111.'
+reviewer: 'QA Engineer'
+updated: '2026-07-12T18:55:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 47
+  phases_verified: '5/5'
+  trace:
+    phases_covered: [SC1, SC2, SC3, SC5, SC6]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/crypto/secret surface touched; pure control-flow resilience. New error carries only agentLabel + attempt count — no sensitive data. SensitiveDataFilter unaffected.'
+  performance:
+    status: PASS
+    notes: 'Empty-retry backoff is bounded (base 500ms, cap 8000ms, attempts-1 waits) and injected-clock testable. Happy path (first-attempt valid object) returns with NO added sleep — verified by SC5 unit test.'
+  reliability:
+    status: PASS
+    notes: 'This is a reliability improvement: a transient empty-object flake degrades to the graceful infra-error inconclusive terminal instead of terminalReason=null. Schema-invalid exhaustion still fails fast (never masked). Rollback plan documented in the task.'
+  maintainability:
+    status: PASS
+    notes: 'Classified error + predicate mirror the task.96 isTransportError pattern; reuses INFRA_ERROR_TERMINAL_REASON/classifyRunOutcome; SC3 boundary modeled on the existing halt branch. +9 unit tests + a new harness. 3 advisory cleanups noted (non-blocking).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Clarify the emptyRetryBaseMs JSDoc: the backoff exponent tracks the overall attempt index, so in a MIXED schema-invalid+empty run the first empty retry may not start at base (pure-empty runs — the actual target — are unaffected).'
+      refs: ['src/mastra/pipeline/agents/require-agent-object.ts']
+    - action: 'Optionally extract a shared computeBackoff(base, cap, jitter, random, attempt) helper used by both generateStructured (empty-retry) and withTransportRetry (identical formula).'
+      refs: ['src/mastra/pipeline/agents/require-agent-object.ts']
+    - action: 'task.111 (#415): shared step-boundary helper mapping empty- AND transport-exhaustion to infra-error at the remaining pre-qa-loop seams + SC4 tier fallback-failover.'
+      refs: ['docs/tasks/task.111.structured-output-step-boundary-helper/']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

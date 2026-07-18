@@ -1,0 +1,59 @@
+schema: 1
+task: 'task.122.unattended-job-intake-trigger'
+task_title: 'Unattended job-intake trigger for pipeline runs'
+gate: FAIL
+status_reason: 'Diff code review found a high-confidence correctness bug: GET /api/runs/:id reads run state via the workflow-level getWorkflowRunById projection, which strips the __state where terminalReason/tokenUsage live, so a bail()ed non-acceptance would falsely report accepted:true. code_review_blocking=true → gates.'
+reviewer: 'QA Engineer'
+updated: '2026-07-17T15:45:02Z'
+
+top_issues:
+  - id: CR-1
+    severity: high
+    finding: 'extractRunFields scans result/payload/initialState/state, but Mastra getWorkflowRunById strips the workflow __state where terminalReason lives, so a bail()ed non-acceptance (status=success, terminalReason=non-acceptance) extracts terminalReason=null and mapRunStatus→classifyRunOutcome(success, undefined) reports accepted:true — the exact false-success the endpoint exists to prevent.'
+    suggested_action: 'Read the raw persisted snapshot via mastra.getStorage().stores.workflows.getWorkflowRunById({ runId }) and source terminalReason/tokenUsage from snapshot.context.__state, not the projection; add a spec fixture matching the real snapshot shape.'
+    suggested_owner: dev
+  - id: CR-2
+    severity: medium
+    finding: 'For the same reason, tokenUsage is never present in any scanned container of a real getWorkflowRunById result, so GET /api/runs/:id always returns tokenUsage:null despite the documented contract.'
+    suggested_action: 'Read tokenUsage from snapshot.context.__state alongside the CR-1 fix.'
+    suggested_owner: dev
+
+waiver:
+  active: false
+
+quality_score: 70
+
+evidence:
+  tests_reviewed: 23
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: [2]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Routes omit requiresAuth:false → inherit the task.119 auth provider (fail-closed under static-token). No secrets logged; queue URL read from env. Body validated against zod schemas.'
+  performance:
+    status: PASS
+    notes: 'Submission is non-blocking (detached run.start); no held connection. Status read is a single storage lookup.'
+  reliability:
+    status: CONCERNS
+    notes: 'Detached-run rejection routed to onError (good). But GET /runs/:id currently mis-reports a non-accepted run as accepted (CR-1) — a reliability defect in the status contract until fixed.'
+  maintainability:
+    status: PASS
+    notes: 'Pure @mastra/core-free helpers, thin route, 23 co-located tests. Well-documented.'
+
+recommendations:
+  immediate:
+    - action: 'Fix CR-1/CR-2: read raw snapshot.context.__state via storage for terminalReason/tokenUsage.'
+      refs: ['src/mastra/pipeline/job-intake/run-status.ts', 'src/mastra/server/runs-route.ts']
+  future:
+    - action: 'Live HTTP end-to-end contract test (submit → poll to terminal).'
+      refs: ['task.125']
+
+deployment_readiness:
+  staging: BLOCKED
+  production: BLOCKED
+  conditions:
+    - 'Fix the status-read bug (CR-1) so GET /runs/:id reports the true terminal outcome.'

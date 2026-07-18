@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "schema": 6,
+    "variant": "file",
+    "kind": "story-qa-clarifications-waiver",
+    "workItemRef": "docs/epic.910.fullspine-epic/stories/story.910.1.fullspine-fixture/story.910.1.fullspine-fixture.md",
+    "frameworkSha": "f9736b46824be4478e2f6865ba6a976c71a10273"
+  },
+  "stable": {
+    "status": "success",
+    "terminalReason": null,
+    "accepted": true,
+    "exitCode": 0,
+    "pipelineMode": "lite",
+    "reviewSkip": false,
+    "developHalted": false,
+    "qaHalted": true,
+    "lastQaGate": "WAIVED",
+    "developIterCount": 1,
+    "qaCycleCount": 1,
+    "lastCompleted": "commit",
+    "bugReportsEmitted": 0,
+    "prBaseBranch": "feature/epic.910.fullspine-epic",
+    "stageSequence": [
+      "resolve-story",
+      "detect-lite-mode",
+      "resume-detector-gate",
+      "create-branch",
+      "review-skip-check",
+      "review-story",
+      "develop-loop-body",
+      "create-pr",
+      "qa-loop-body",
+      "finalise",
+      "commit"
+    ]
+  },
+  "volatile": {
+    "runId": null,
+    "startedAt": "2026-07-07T18:30:30.131Z",
+    "finishedAt": "2026-07-07T18:30:44.159Z",
+    "durationMs": 14028,
+    "tokenUsage": null,
+    "lastCommitHash": null,
+    "prUrl": "",
+    "tokenUsageDetail": null,
+    "stageEvents": [
+      {
+        "stage": "resolve-story",
+        "at": "2026-07-07T18:30:30.680Z"
+      },
+      {
+        "stage": "detect-lite-mode",
+        "at": "2026-07-07T18:30:30.682Z"
+      },
+      {
+        "stage": "resume-detector-gate",
+        "at": "2026-07-07T18:30:30.684Z"
+      },
+      {
+        "stage": "create-branch",
+        "at": "2026-07-07T18:30:32.789Z"
+      },
+      {
+        "stage": "review-skip-check",
+        "at": "2026-07-07T18:30:32.790Z"
+      },
+      {
+        "stage": "review-story",
+        "at": "2026-07-07T18:30:32.792Z"
+      },
+      {
+        "stage": "develop-loop-body",
+        "at": "2026-07-07T18:30:32.816Z",
+        "tokensTotal": 0,
+        "detail": "iter=1"
+      },
+      {
+        "stage": "create-pr",
+        "at": "2026-07-07T18:30:38.915Z"
+      },
+      {
+        "stage": "qa-loop-body",
+        "at": "2026-07-07T18:30:42.760Z",
+        "tokensTotal": 0,
+        "detail": "gate=WAIVED cycle=1"
+      },
+      {
+        "stage": "finalise",
+        "at": "2026-07-07T18:30:42.900Z",
+        "tokensTotal": 0
+      },
+      {
+        "stage": "commit",
+        "at": "2026-07-07T18:30:43.319Z",
+        "tokensTotal": 0
+      }
+    ],
+    "modelTiers": null,
+    "gateReason": {
+      "verdict": "WAIVED",
+      "issueCount": 1,
+      "topFindings": [
+        "unsafe token handling in the stubbed change"
+      ],
+      "severities": {
+        "high": 1
+      },
+      "cosmetic": false
+    }
+  }
+}

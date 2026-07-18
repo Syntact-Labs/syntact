@@ -1,0 +1,52 @@
+schema: 1
+task: 'task.29.workspace-skill-baseline'
+task_title: 'Curated syntact baseline skills layered under target-repo workspace skills'
+gate: PASS
+status_reason: 'All 6 phases implemented and verified; 14/14 success criteria traced to passing specs/harness; full gate suite green (typecheck, lint, unit, harness, build + post-build resolution). Additive, no breaking changes.'
+reviewer: 'QA Engineer'
+updated: '2026-06-21T09:35:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 17
+  phases_verified: '6/6'
+  trace:
+    phases_covered: [0, 1, 2, 3, 4, 5]
+    phases_with_issues: []
+  gates_run:
+    typecheck: pass
+    lint: pass
+    unit_test: pass
+    harness: pass # IV1–IV8 + absent-dir, local + remote-stub
+    build_postbuild_assertion: pass # baseline resolves from .mastra/output/skills via ./skills offset
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/crypto/sensitive-data handling. Baseline is host-resident syntact source read from the host filesystem — never enters the per-run clone (LocalFilesystem contained), so it cannot land in a target PR. .mastra/output build copy is gitignored.'
+  performance:
+    status: PASS
+    notes: 'Module-singleton baseline provider (cached promise), lazy first-use init — constructed once per process, not per run. Baseline reads use the host filesystem; no sandbox round-trip or network cost.'
+  reliability:
+    status: PASS
+    notes: 'Tolerates absent/empty baseline dir (EMPTY_PROVIDER via existsSync guard) → degrades to repo-only (== Task 28). Candidate-offset resolution works under mastra dev (source) and the built bundle. One-line rollback (resolveRunSkills → [repo]) plus SYNTACT_SKILL_BASELINE_DIR off-switch.'
+  maintainability:
+    status: PASS
+    notes: 'Ops layer (skill-ops.ts) remains @mastra/core-free / type-strip-safe (unchanged). New code mirrors the established file-edit-ops/tools seam, is well-commented, and is covered by extended specs + harness (IV7/IV8/absent-dir).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Add a second baseline skill (e.g. run-the-pipeline-tests) as a follow-up — explicitly out of scope for the initial ship.'
+      refs: ['src/mastra/skills/']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

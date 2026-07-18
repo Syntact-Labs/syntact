@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "step": 5,
+  "agent": "qa-traceability-mapper",
+  "dispatched_at": "2026-06-14T21:27:00Z",
+  "completed_at": "2026-06-14T21:27:30Z",
+  "summary": {
+    "ac_count": 6,
+    "full": 6,
+    "partial": 0,
+    "none": 0,
+    "uncertainty_flags": 0,
+    "matrix_path": "docs/prd/development/prd.pipeline-framework/epics/epic.14.pipeline-framework-extraction/stories/story.14.1.extract-pipeline-state/.summaries/qa-traceability-matrix.md"
+  },
+  "raw_artifact_paths": [
+    "docs/prd/development/prd.pipeline-framework/epics/epic.14.pipeline-framework-extraction/stories/story.14.1.extract-pipeline-state/.summaries/qa-traceability-matrix.md"
+  ]
+}

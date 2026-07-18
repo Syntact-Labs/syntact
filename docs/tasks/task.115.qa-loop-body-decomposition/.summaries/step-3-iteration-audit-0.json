@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "step": 3,
+  "agent": "Explore",
+  "completed_at": "2026-07-15T10:45:00Z",
+  "result": {"status":"in progress","completed":3,"total":7,"last_commit_hash":"73eb49f2e0549fbb91d713695aceec6dc7544e1c"},
+  "raw_artifact_paths": ["docs/tasks/task.115.qa-loop-body-decomposition/task.115.qa-loop-body-decomposition.md"]
+}

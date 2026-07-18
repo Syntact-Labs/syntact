@@ -1,0 +1,43 @@
+schema: 1
+story: '8.1'
+story_title: 'TrackerAdapter interface + resolveTracker() auto-detection'
+gate: PASS
+status_reason: 'All 7 ACs and IV1–IV3 implemented and covered by 19 co-located node:test cases; tsc clean; index.ts untouched (IV3). No functional, security, or maintainability concerns.'
+reviewer: 'QA Engineer'
+updated: '2026-06-08T10:52:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-22T10:52:00Z'
+
+evidence:
+  tests_reviewed: 19
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6, 7]
+    ac_gaps: []
+    iv_covered: ['IV1', 'IV2', 'IV3']
+    notes: 'Traceability matrix at .summaries/qa-traceability-matrix.md — 10 criteria (7 ACs + 3 IVs) → 19 tests, full coverage.'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Token flows only through the injected resolveTrackerToken seam; never imported, never logged. No hardcoded secrets. ADR 0001 invariant 2 respected (adapter is plain TS, not an agent-callable tool).'
+  performance:
+    status: PASS
+    notes: 'detectProvider/resolveTracker are pure, IO-free selectors (single new URL() parse, no network, no git remote read). noTrackerAdapter methods resolve immediately.'
+  reliability:
+    status: PASS
+    notes: 'Detection never throws (URL parse wrapped in try/catch → undefined → none). Missing token degrades to log-only noTrackerAdapter (FR16). Always returns a usable adapter (AC7).'
+  maintainability:
+    status: PASS
+    notes: '19 co-located node:test cases, tsc --noEmit clean, ESM/named-export/kebab-case conventions followed. Per-method ADR 0001 idempotency JSDoc documents the contract for providers 8.2–8.5. Host rules inlined with keep-in-sync comment (deliberate, traceable duplication).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'When wiring providers (8.2–8.4), exercise the factory branch (Z2) — it is dormant/untested here by design since no factory is registered yet.'
+      refs: ['src/mastra/tools/develop-story/tracker/resolve-tracker.ts']

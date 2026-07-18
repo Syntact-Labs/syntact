@@ -1,0 +1,42 @@
+schema: 1
+story: '10.3'
+story_title: 'Bounded develop loop (.dountil, MAX_ITER=5) + stall detection'
+gate: PASS
+status_reason: 'All ACs and IVs implemented and verified; tsc --noEmit clean (IV3), npm test 462/462 incl. 7 new exit-predicate scenarios (IV2). No type-safety, security, or convention violations. develop-loop-body-step integration is covered by documented manual Studio fixtures (the @mastra/core-importing step cannot have a spec under the strip-types runner — an accepted project constraint, not a coverage gap).'
+reviewer: 'QA Engineer'
+updated: '2026-06-10T11:05:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-24T11:05:00Z'
+
+evidence:
+  tests_reviewed: 462
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5]   # exit matrix (RFR/accepted), MAX_ITER cap, stall, three-strikes, first-iter context
+    iv_covered: [1, 2, 3]         # IV1 (cap/three-strikes/first-iter — predicate spec + manual fixtures), IV2 (regression), IV3 (tsc)
+    ac_gaps: []
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'No secrets. Test re-run routes through runRepoCommand (sandbox, NFR9-compliant) — not host child_process. The only direct node:child_process use is a read-only `git log --oneline -15` (NFR9 governs code execution, not git history reads), documented inline.'
+  performance:
+    status: PASS
+    notes: 'Loop is doubly bounded — outer MAX_ITER=5 (cap-check pre-increment) and inner three-strikes (≤3). No unbounded network/IO. 1 develop + 1 loop-audit + ≤2 triage agent calls per iteration.'
+  reliability:
+    status: PASS
+    notes: 'Explicit HALT on cap / stall / three-strikes / unexpected status (R3-1). R3-12 caller-failure contract honoured: initial-audit deterministic fallback; per-iteration parse failure HALTs with no silent fallback. try/catch around audit + git log. Stall comparison uses both checkbox-count and commit-hash (R3-13).'
+  maintainability:
+    status: PASS
+    notes: 'Pure exit predicate isolated in develop-loop-check.ts with a 7-scenario spec; matches existing review-skip-check.{ts,spec.ts} pattern incl. the .ts-extension NOTE. Heavy inline documentation; named exports; no console.*; no `any`/@ts-ignore. Tool helpers called directly (not Tool.execute) per project memory.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'When Epic 11 (Story 11.4) lands the deterministic audit-trail tool, replace the R3-25 minimal report bootstrap in develop-loop-body-step.ts.'
+      refs: ['src/mastra/workflows/develop-story/steps/develop-loop-body-step.ts']

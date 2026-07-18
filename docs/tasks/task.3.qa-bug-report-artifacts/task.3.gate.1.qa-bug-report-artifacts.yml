@@ -1,0 +1,50 @@
+schema: 1
+task: 'task.3.qa-bug-report-artifacts'
+task_title: 'QA bug-report artifact parity for the develop-story QA loop'
+gate: PASS
+status_reason: 'All 4 phases implemented additively and traced to tests (13/13 success criteria covered). Full suite 661/661 green, tsc --noEmit clean, bug-report harness IV1–IV5 pass. No HIGH/MEDIUM issues; all NFRs PASS.'
+reviewer: 'QA Engineer'
+updated: '2026-06-12T23:19:44Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 661
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/crypto/secrets touched. Bug files are local artifacts; no new external input. Marker/slug derivation is over trusted gate data; regex escaping present (escapeRe).'
+  performance:
+    status: PASS
+    notes: 'Local fs only — one readDir scan + N writes per cycle for N HIGH/MEDIUM issues. No network or agent call added. Empty open-bug set ⇒ qaFix prompt byte-identical to HEAD (no regression on the common PASS path).'
+  reliability:
+    status: PASS
+    notes: 'ID-keyed idempotent upsert (embedded marker) — re-review/resume re-entry updates one file, no duplicates (ADR 0001 inv. 4). Default readers swallow missing-dir → []. Documented two-call-site rollback. Placed inside !skipToCommit so qa-fix resume never re-creates.'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors the pure gate-file.ts pattern; co-located spec (11 cases) + offline harness (IV1–IV5); comments cite ADR 0001 invariants and SKILL line refs. tsc clean; no new eslint-disable.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Bug status lifecycle (auto close/reopen when an id stops surfacing) is intentionally out of scope; openBugReports already filters New/Reopened so the consumer side is forward-compatible. Track as a clean follow-up.'
+      refs: ['src/mastra/tools/develop-story/bug-report.ts']
+    - action: 'The open-bug Status enumeration regex is coupled to the rendered emoji literals (🆕 New / ♻️ Reopened); render + enumerate are co-located, but a future template externalisation should keep them in sync.'
+      refs: ['src/mastra/tools/develop-story/bug-report.ts']
+    - action: 'The two new qa-loop-body-step.ts call sites are covered by tsc + the offline harness proxy rather than a direct step integration test — consistent with the codebase convention that Mastra steps have no spec (logic lives in spec-testable helpers). A future QA-cycle workflow harness could exercise the live step.'
+      refs: ['src/mastra/workflows/develop-story/steps/qa-loop-body-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

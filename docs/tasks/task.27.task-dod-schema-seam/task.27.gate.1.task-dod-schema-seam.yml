@@ -1,0 +1,49 @@
+schema: 1
+task: 'task.27.task-dod-schema-seam'
+task_title: 'Introduce WorkItemDoD schema-driven Definition of Done seam (task + story pipelines)'
+gate: PASS
+status_reason: 'All 4 phases implemented across 6 files; 971/971 tests pass (12 new), tsc + biome clean, zero @mastra/core in the shared module. Fallback path is byte-identical to Task 26 and relative requiredFiles are resolved clone-rooted (review I1). No HIGH/MEDIUM issues.'
+reviewer: 'QA Engineer'
+updated: '2026-06-21T05:35:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 12
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+  traceability_matrix: 'docs/tasks/task.27.task-dod-schema-seam/.summaries/qa-traceability-matrix.md'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/crypto/secret surface. New module is pure parsing (zod + node:fs/path). safeParseWorkItemDoD never throws on missing/unreadable files; JSON.parse is wrapped. No new dependencies.'
+  performance:
+    status: PASS
+    notes: 'One additional file read per resolve step (already-open clone-rooted doc); regex + JSON.parse on a small block. Negligible. Full suite runtime unchanged (~129s).'
+  reliability:
+    status: PASS
+    notes: 'Graceful fallback when no dod-json block (state.workItemDod undefined → byte-identical Task 26 behaviour). requiredFiles clone-rooted prevents a false Static Gate FAIL → terminal HALT (review I1). zod-v4 default corrected so empty {} block yields populated arrays consumed by .map.'
+  maintainability:
+    status: PASS
+    notes: 'Single shared @mastra/core-free module; constraint logic extracted into resolveStaticGateConstraints for unit testability. 12 co-located spec tests. Additive schema field preserves snapshot order. Implementation Record documents all 4 plan deviations.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Refresh the plan doc snippet (still shows `.default({})`) to match the implemented `.default({ requiredDocSections: [], requiredFiles: [] })` zod-v4 fix.'
+      refs: ['docs/tasks/task.27.task-dod-schema-seam/task.27.plan.task-dod-schema-seam.md']
+    - action: 'Wire testCommandOverride into the Test Runner Gate (parsed but intentionally unused — forward-compat, out of scope here).'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

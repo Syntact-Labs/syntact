@@ -1,0 +1,7 @@
+{
+  "step": "5-traceability-mapper",
+  "agent": "Explore",
+  "status": "ok",
+  "summary": "Traceability matrix generated: 10 criteria (7 ACs + IV1-IV3) mapped to 18 node:test cases in resolve-tracker.spec.ts and code symbols in tracker-adapter.ts / resolve-tracker.ts.",
+  "artifact": "docs/.../story.8.1.tracker-adapter-interface/.summaries/qa-traceability-matrix.md"
+}

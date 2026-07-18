@@ -1,0 +1,8 @@
+{
+  "step": 5,
+  "kind": "qa-traceability-mapper",
+  "matrix_file": ".summaries/qa-traceability-matrix.md",
+  "criteria_mapped": 9,
+  "coverage": "AC1-AC6 + IV1-IV3",
+  "result": "matrix written; passed to /qa-story"
+}

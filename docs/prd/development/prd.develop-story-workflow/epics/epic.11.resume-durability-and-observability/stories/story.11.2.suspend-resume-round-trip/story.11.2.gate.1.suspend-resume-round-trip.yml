@@ -1,0 +1,45 @@
+schema: 1
+story: '11.2'
+story_title: 'suspend() / run.resume() round-trip'
+gate: PASS
+status_reason: 'Resume entrypoint composes the Epic 6 re-materialize gate with run.resume (mechanism A, verified empirically); all ACs + IVs covered; tsc clean, build OK, 490/490 tests pass, warm resume 341ms (<2s). NFR8 credential boundary respected.'
+reviewer: 'QA Engineer'
+updated: '2026-06-10T19:00:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-24T19:00:00Z'
+
+evidence:
+  tests_reviewed: 490
+  risks_identified: 1
+  trace:
+    ac_covered: [1, 2, 3]
+    ac_gaps: []
+    iv_covered: [1, 2, 3, 4]
+    iv_notes: 'IV1 cold-process live re-clone is a documented manual step; backed by re-materialize.spec.ts (cold fixture) + validateColdReclone unit tests + tsc.'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'NFR8 upheld — resolved git credential set on requestContext only (resume-run.ts:141), never setState/snapshot/log. ResumeError messages are secret-free; resume-readiness.spec.ts asserts no field-value/credentialsRef leakage. No hardcoded secrets.'
+  performance:
+    status: PASS
+    notes: 'Warm resume measured 341.2ms vs the <2s budget (NFR3) via resume-run.harness.ts. Warm path is an isWorkingTreeReady re-attach no-op; sentinel survival confirms no re-clone.'
+  reliability:
+    status: PASS
+    notes: 'Snapshot validated before work (validateResumeSnapshot/validateColdReclone → ResumeError with blocking issues). Reuses tested Epic 6 primitives (reMaterialize, createRunSandbox). Re-entry at suspended step is re-run-safe (ADR 0001); cleanup disposition (suspended→preserve) untouched.'
+  maintainability:
+    status: PASS
+    notes: 'Pure warm/cold-field predicates extracted to strip-types-safe resume-readiness.ts with 12 co-located node:test cases. @mastra/core-importing entrypoint + harness are tsc-verified (documented strip-types constraint). Entrypoint mirrors rematerialize-gate-step.ts; thorough JSDoc; no any/@ts-ignore in production files.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Exercise the live cold-process kill-and-resume (IV1/FR12a) in a manual/integration environment with a real remote + second process — currently covered by unit tests + tsc but not an automated end-to-end run.'
+      refs: ['src/mastra/workspace/develop-story/resume-run.ts']
+    - action: 'When Story 11.3 wires the real resume-detector HALT, replace the verification-scoped suspend trigger in resume-run.harness.ts.'
+      refs: ['src/mastra/workspace/develop-story/resume-run.harness.ts']

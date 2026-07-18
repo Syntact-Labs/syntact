@@ -1,0 +1,57 @@
+schema: 1
+story: '9.2'
+story_title: 'developAgent — sandboxed code edits toward acceptance criteria'
+gate: CONCERNS
+status_reason: 'Implementation is complete and clean (tsc clean, 293/293 tests green, NFR9/FR21/FR6 seams verified); gate is CONCERNS solely because the IV1–IV3 throwaway-harness end-to-end verification is deferred (requires a live cloned-repo fixture + model credentials), so the agent runtime behavior is not yet demonstrated.'
+reviewer: 'QA Engineer'
+updated: '2026-06-09T00:00:00Z'
+
+top_issues:
+  - issue: 'IV1–IV3 throwaway-harness verification not yet executed (agent edits + sandbox test run + byte-for-byte read-only sections unverified at runtime)'
+    severity: medium
+    suggested_owner: dev
+  - issue: 'Tool-wrapper relative imports use .ts extensions, inconsistent with sibling story-status-tool.ts (bundler convention, no extension)'
+    severity: low
+    suggested_owner: dev
+
+waiver: { active: false }
+
+quality_score: 90
+expires: '2026-06-23T00:00:00Z'
+
+evidence:
+  tests_reviewed: 93
+  risks_identified: 2
+  trace:
+    ac_covered: [4, 5]
+    ac_gaps: [1, 2, 3]
+    notes: >
+      AC4 (FR6 write surface) and AC5 (coverage-from-config) have full unit coverage
+      (dev-record.spec.ts verifies AC/Dev-Notes/Testing remain unchanged; run-tests.spec.ts +
+      develop-output.spec.ts verify threshold-from-config with no hard-coded fallback).
+      AC1/AC2/AC3 have their testable seams covered (schema parse, runRepoCommand routing,
+      tool wiring) but full agent behavior is verified by tsc + the deferred throwaway harness
+      per the documented strip-types test-runner constraint (no Agent/tool .spec.ts).
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'No secrets in code; agent execs target-repo code only inside the per-run sandbox (NFR9) — verified no host child_process import/call in new source.'
+  performance:
+    status: PASS
+    notes: 'Headless agent; one iteration per invocation. No perf-sensitive paths.'
+  reliability:
+    status: PASS
+    notes: 'FR7 three-strikes cap encoded in instructions; tools throw on missing requestContext/sandbox; classifyTestRun handles pass/fail/none + no-tests.'
+  maintainability:
+    status: PASS
+    notes: 'Pure helpers (@mastra/core-free) carry all unit-testable logic with 93 co-located tests; thin createTool/Agent wrappers. tsc --noEmit clean; no any/@ts-ignore.'
+
+recommendations:
+  immediate:
+    - action: 'Run the throwaway harness (IV1–IV3) against a cloned-repo fixture with model credentials to demonstrate end-to-end edits + sandbox test run + read-only-section invariance.'
+      refs: ['src/mastra/agents/develop-story/develop-agent.ts']
+  future:
+    - action: 'Normalise tool-wrapper relative imports to the bundler convention (no .ts extension) to match story-status-tool.ts, keeping .ts extensions only on strip-types-loaded helpers/specs.'
+      refs: ['src/mastra/tools/develop-story/run-tests-tool.ts', 'src/mastra/tools/develop-story/dev-record-tool.ts']

@@ -1,0 +1,50 @@
+schema: 1
+task: 'task.117.metrics-prometheus-endpoint'
+task_title: 'Wire a GET /metrics Prometheus endpoint'
+gate: PASS
+status_reason: 'All 5 phases implemented and verified; typecheck/lint/1829 unit tests + targeted harnesses green; the one code-review finding (CR-1, low/low, advisory) was proactively fixed. No gating issues.'
+reviewer: 'QA Engineer'
+updated: '2026-07-16T09:15:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 25
+  phases_verified: '5/5'
+  trace:
+    phases_covered: [1, 2, 3, 4, 5]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'requiresAuth:false is a deliberate, documented posture (network isolation is the control — matches every standard exporter); no secrets; defensive label-value escaping; zero new dependency (no supply-chain surface).'
+  performance:
+    status: PASS
+    notes: 'Scrape is O(label-sets), in-memory only, no storage read/recompute. Cardinality bounded by construction (no runId/branch labels). Terminal hook is in-memory increments — fullspine harnesses drive real runs to a clean terminal with no added latency.'
+  reliability:
+    status: PASS
+    notes: 'NFR8 honoured — a throw in the hook is swallowed+logged, never crashes teardown (harness-proven). Nullable histogram inputs avoid poisoning §3 alerts / §5 p95. CR-1 fix keeps crash terminals labelled honestly. Rollback plan documented (revert additive merge / unset env — no data migration).'
+  maintainability:
+    status: PASS
+    notes: 'Hook mirrors the established createCleanupHooks {onFinish,onError} shape; pure run-metrics module is @mastra/core-free and strip-types-safe; 12 unit + 11 harness + 2 step-harness tests; contract/CHANGELOG/roadmap docs updated.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'CR-1 (already applied this cycle) — crash terminals without a terminalReason now label reason by status; monitor that no unexpected non-§2 reason values appear in production scrapes.'
+      refs: ['src/mastra/pipeline/factory/metrics-hooks.ts']
+    - action: 'Live smoke check: mastra dev + curl /metrics to confirm the mounted path and content type end-to-end (path already confirmed from the framework reference doc).'
+      refs: ['src/mastra/server/metrics-route.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: CONDITIONAL
+  conditions:
+    - 'Before deploying: audit PIPELINE_MAX_DURATION_MS in every environment — it is now genuinely enforced (was inert). Re-derive against contract §5 or unset it (see CHANGELOG Changed / task §5.1).'
+    - 'Deployer must apply a NetworkPolicy ingress rule scoping /metrics to the Prometheus scraper (the endpoint is intentionally unauthenticated).'

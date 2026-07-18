@@ -1,0 +1,57 @@
+schema: 1
+story: '4.3'
+story_title: 'MastraEditor'
+gate: CONCERNS
+status_reason: 'Implementation correct and type-clean; Studio editor panel UI visibility requires manual browser check (project constraint — waived from prior Epic 3–4 stories); no test runner configured (same project-wide waiver).'
+reviewer: 'QA Agent (claude-sonnet-4-6)'
+updated: '2026-06-03T00:00:00Z'
+
+top_issues:
+  - issue: 'Studio editor panel UI visibility check pending — headless environment constraint'
+    severity: medium
+    suggested_owner: dev
+    waiver_precedent: 'Stories 3.1/3.2/4.1/4.2 — same project constraint waived uniformly'
+  - issue: '@mastra/editor@0.11.0 vs tech-stack.md ^0.9.0 version drift; @mastra/core bumped 1.37.1→1.38.0'
+    severity: medium
+    suggested_owner: dev
+    waiver_precedent: 'FR16 — Epic 5 reconciliation by design'
+
+waiver:
+  active: false
+
+quality_score: 90
+expires: '2026-06-17T00:00:00Z'
+
+evidence:
+  tests_reviewed: 0
+  risks_identified: 2
+  commands_run:
+    - './node_modules/.bin/tsc --noEmit → EXIT 0'
+    - 'npm run dev → ready in 2326 ms, Studio http://localhost:4111'
+    - 'grep -c "any|@ts-ignore" src/mastra/index.ts → 0'
+  trace:
+    ac_covered: [1, 2]
+    ac_gaps: []
+    ac_partial: ['AC2 Studio UI panel — server boot confirmed, UI panel pending manual check']
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth changes; no secrets; additive-only pattern (CR2); no hardcoded credentials'
+  performance:
+    status: PASS
+    notes: '2 additive lines; server boots in 2326 ms; no performance-sensitive paths introduced'
+  reliability:
+    status: PASS
+    notes: 'Additive key follows same pattern as scorers/logger/observability; rollback documented and simple'
+  maintainability:
+    status: CONCERNS
+    notes: 'No automated test runner (project-wide constraint — waived from 3.1/3.2/4.1/4.2); version drift flagged for Epic 5 FR16'
+
+recommendations:
+  immediate:
+    - action: 'Manual Studio UI check — open http://localhost:4111 and confirm editor panel loads'
+      refs: ['src/mastra/index.ts']
+  future:
+    - action: 'Update tech-stack.md with actual versions: @mastra/editor ^0.11.0, @mastra/core ^1.38.0 (Epic 5 FR16)'
+      refs: ['docs/architecture/concepts/tech-stack.md']

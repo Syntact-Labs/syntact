@@ -1,0 +1,63 @@
+schema: 1
+task: 'task.11.nfr9-remote-filesystem-provider'
+task_title: 'NFR9 remote-filesystem provider — route file edits off the host process'
+gate: PASS
+status_reason: 'All 3 phases implemented and verified; full suite 824/824 green, tsc + biome clean, local default byte-identical. NFR9 isolation seam closed with zero host-fs writes proven by the new spec.'
+reviewer: 'QA Engineer'
+updated: '2026-06-18T06:30:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 10
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+  notes: >-
+    New spec remote-filesystem.spec.ts adds 10 tests (IV1–IV9 + shellQuote).
+    Full suite: 824/824 pass (0 fail). tsc --noEmit clean. biome lint/format clean.
+    Diff confined to 5 files under src/mastra/pipeline/workspace/ (+581/-17).
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: >-
+      This task IS the NFR9 security improvement: under a non-local sandbox, file edits route
+      off-host via executeCommand/processes.spawn — proven by IV4 (zero host-fs writes). Content
+      flows through stdin, never argv, eliminating shell-injection/quoting hazards (IV2/IV3).
+      FR6 path guard still rejects task/story docs before any sandbox call (IV5).
+  performance:
+    status: PASS
+    notes: >-
+      No regression on the local default path — same LocalFilesystem, selected by a single
+      provider branch. remote-stub is offline; no perf baseline claimed (documented).
+  reliability:
+    status: PASS
+    notes: >-
+      Every routed op checks exitCode and throws a clear error on failure; deferred members
+      (readdir/stat) throw an explicit NotSupported rather than silently no-op; writeFile throws
+      when the sandbox lacks a process manager (IV9). Rollback plan documented (revert the
+      createRunWorkspace branch — local default untouched).
+  maintainability:
+    status: PASS
+    notes: >-
+      Mirrors the existing StubRemoteSandbox idiom; type-strip-safe routing helper extracted per
+      the project test-runner constraint (consistent with file-edit-ops/sandbox). Thorough JSDoc;
+      no new eslint-disable/biome-ignore.
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'When a real remote sandbox provider is wired, replace the stub routing with the provider native fs and add the deferred remote-stub harness assertion + readdir/stat support.'
+      refs: ['src/mastra/pipeline/workspace/remote-filesystem-routing.ts', 'src/mastra/pipeline/workspace/file-edit-tools.harness.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

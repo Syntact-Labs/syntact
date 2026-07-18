@@ -1,0 +1,52 @@
+schema: 1
+task: 'task.40.qa-code-review-agent'
+task_title: 'Diff-level code-review agent in the Mastra QA loop (pipeline parity)'
+gate: FAIL
+status_reason: 'One HIGH-severity correctness bug: under codeReviewBlocking the cycle-1 code-review findings are cached and re-appended to the gate on cycle 2+, so the opt-in blocking loop re-blocks an already-fixed bug and never converges. Default advisory path is correct.'
+reviewer: 'QA Engineer (develop-task pipeline, Step 5)'
+updated: '2026-06-25T00:00:00Z'
+
+top_issues:
+  - id: 'REL-1'
+    severity: high
+    finding: 'Code-review cache reuse (cycleNum===1 || !codeReviewContext) mirrors the traceability-mapper pattern, but the mapper reads the stable DOCUMENT while code review reads the DIFF, which changes after each qa-fix. With codeReviewBlocking:true, cycle 2 reuses cycle-1 lastCodeReview and re-appends the already-fixed bug as CR-2-*, routing to qa-fix again — the opt-in blocking loop never converges (churns to the 5-cycle cap / Step 8b unfixable HALT).'
+    suggested_action: 'Gate the post-judge blocking append on whether the code-review agent actually RAN this cycle (fresh findings against the current diff), not on cached findings. Add a codeReviewRanThisCycle flag set only inside the successful-run branch and require it in the blocking-append guard.'
+    suggested_owner: dev
+    bug_ref: 'task.40.bug.1.stale-code-review-reblock.md'
+
+waiver:
+  active: false
+
+quality_score: 80
+
+evidence:
+  tests_reviewed: 82
+  phases_verified: '5/5'
+  trace:
+    phases_covered: [1, 2, 3, 4, 5]
+    phases_with_issues: [3]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Pure reasoning node (tools:{}); diff injected as content; no secrets; no new external calls (mocked in harness — zero-token proof).'
+  performance:
+    status: PASS
+    notes: 'Gated to standard mode; diff scoped to changed files and capped via DEFAULT_CHANGED_FILE_CAP; agent cached across cycles.'
+  reliability:
+    status: FAIL
+    notes: 'Opt-in blocking loop does not converge after a successful fix (REL-1). Advisory default path is correct; all code-review failure paths are non-fatal (try/catch).'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors traceabilityMapperAgent / failOnLint patterns; pure helpers unit-tested; cross-repo pointer documented.'
+
+recommendations:
+  immediate:
+    - action: 'Block only on a fresh code-review run this cycle (codeReviewRanThisCycle guard) so cached findings never re-gate; add a multi-cycle harness regression scenario.'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.ts', 'src/mastra/pipelines/develop-task/develop-task-fullspine.harness.ts']
+  future: []
+
+deployment_readiness:
+  staging: BLOCKED
+  production: BLOCKED
+  conditions: ['Fix REL-1 (stale code-review re-block) and add a regression test']

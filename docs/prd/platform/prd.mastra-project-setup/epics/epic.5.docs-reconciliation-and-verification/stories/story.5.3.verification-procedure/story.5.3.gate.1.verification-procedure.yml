@@ -1,0 +1,41 @@
+schema: 1
+story: "5.3"
+story_title: "Verification procedure in README/AGENTS"
+gate: PASS
+status_reason: "All ACs verified — README/AGENTS document the five-step FR17 procedure (commands match package.json), the procedure was validated end-to-end on a clean checkout including a live agent invocation (AC2/NFR5), and the change is strictly doc-only (IV1/NFR3). No issues found."
+reviewer: "QA Engineer"
+updated: "2026-06-03T20:45:00Z"
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: "2026-06-17T20:45:00Z"
+
+evidence:
+  tests_reviewed: 0   # no automated suite — npm test is a stub; verification by procedure execution
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2]   # AC1 (procedure documented), AC2 (fresh-clone runnable); IV1 (doc-only) also verified
+    ac_gaps: []
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: "NFR6 honoured — README references .env.example and env-var names only; no real keys committed; .env is git-ignored. No secrets in README.md/AGENTS.md/source-tree.md."
+  performance:
+    status: PASS
+    notes: "Doc-only change; no runtime/performance impact. Boot + build timings observed as expected during validation."
+  reliability:
+    status: PASS
+    notes: "Documented procedure validated against a real run on this checkout (Node v24.13.1): install clean, tsc exit 0, build successful, Studio up on :4111, /api/agents lists weather-agent, live invocation returned the expected synthetic response. The documented commands are the ones that actually work (NFR5)."
+  maintainability:
+    status: PASS
+    notes: "DRY — README carries the canonical short procedure and links docs/runbooks/run-mastra-server.md for depth rather than duplicating it; AGENTS cross-links the README anchor (verified to match the heading slug). source-tree.md reconciled to truth (planned markers flipped), continuing the 5.1/5.2 anti-drift discipline."
+
+recommendations:
+  immediate: []
+  future:
+    - action: "Flip the epic file's stale 'Story 5.3 not created / Not Started' markers to reflect that 5.3 now exists (epic-side, noted in the review report Section 2 — out of scope for this story)."
+      refs: ["docs/prd/platform/prd.mastra-project-setup/epics/epic.5.docs-reconciliation-and-verification/epic.5.docs-reconciliation-and-verification.md"]

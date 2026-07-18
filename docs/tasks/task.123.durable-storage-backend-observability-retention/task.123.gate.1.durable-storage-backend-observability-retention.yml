@@ -1,0 +1,65 @@
+schema: 1
+task: 'task.123.durable-storage-backend-observability-retention'
+task_title: 'Durable storage backend + observability retention'
+gate: CONCERNS
+status_reason: 'Success criteria met and live-proven (durable-across-restart + prune on real Postgres; local byte-for-byte); full suite 1856/0. CONCERNS on maintainability: prune-storage.ts ships a dead `--drain` loop (prune() with no PruneOptions fully drains in one call, so moreRemaining is always false) with inaccurate "cron model" docs, and resolveRetention accepts non-object JSON as a bogus config. Both are cheap to fix.'
+reviewer: 'QA Engineer'
+updated: '2026-07-17T14:20:00Z'
+
+top_issues:
+  - id: TASK-123-QA-1
+    issue: 'prune-storage.ts --drain loop is dead code: prune() called with no PruneOptions fully drains every table in one call (done:true always), so moreRemaining is always false — the for-loop, MAX_PASSES guard, --drain flag, and safety-cap branch are unreachable, and the "one bounded pass / re-invoked next tick" header comment is inaccurate.'
+    severity: medium
+    finding: 'Give the pass real bounds (pass PruneOptions — e.g. maxBatches/pauseMs — so a single call is bounded and --drain genuinely loops until drained), OR simplify to one unbounded pruneStorage() call and correct the docs to say a single call fully drains.'
+    suggested_action: 'Pass bounded PruneOptions to pruneStorage so the cron/--drain framing is accurate (preferred — matches the framework PruneOptions design), or remove the drain machinery.'
+    suggested_owner: dev
+  - id: TASK-123-QA-2
+    issue: 'resolveRetention casts JSON.parse(raw) straight to RetentionConfig with no shape check: valid-JSON scalars/arrays (e.g. "[]", "123") become a truthy bogus config threaded into the store; "null"/"0"/"false" are silently treated as no-retention rather than flagged.'
+    severity: medium
+    finding: 'A misconfigured SYNTACT_STORAGE_RETENTION that is valid JSON but not an object is silently accepted (or silently ignored) instead of failing fast like the invalid-JSON path.'
+    suggested_action: 'After parsing, assert the value is a non-null, non-array object; throw the same actionable error otherwise. Add a spec case.'
+    suggested_owner: dev
+
+waiver:
+  active: false
+
+quality_score: 80
+
+evidence:
+  tests_reviewed: 22
+  phases_verified: 4/4
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: [3]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Connection string + retention read from env (not hardcoded); no secret logging; retention JSON is deployer-controlled. Fail-fast on missing postgres URL.'
+  performance:
+    status: PASS
+    notes: 'Postgres construction is lazy (pg.Pool connects on first query); prune is bounded/batched/resumable; local hot path unchanged.'
+  reliability:
+    status: PASS
+    notes: 'Fail-fast on missing URL + invalid retention JSON; instant env rollback; prune skips-and-continues per domain; prune-storage closes the pool in finally.'
+  maintainability:
+    status: CONCERNS
+    notes: 'Dead --drain loop + inaccurate cron docs in prune-storage.ts; resolveRetention lacks an object-shape guard. Both are localized and cheap to fix.'
+
+recommendations:
+  immediate:
+    - action: 'Fix prune-storage.ts prune semantics (bounded PruneOptions so --drain has teeth, or remove the drain machinery + correct docs).'
+      refs: ['scripts/prune-storage.ts']
+    - action: 'Add an object-shape guard to resolveRetention (reject non-null non-array objects) + a spec case.'
+      refs: ['src/mastra/storage-backend.ts', 'src/mastra/storage-backend.spec.ts']
+  future:
+    - action: 'Close constructed PostgresStore/local stores in unit tests (t.after / finally) for pool hygiene.'
+      refs: ['src/mastra/storage-backend.spec.ts']
+    - action: 'Optionally pass the already-parsed retention into createCompositeStorage({ retention }) from prune-storage.ts to avoid a double JSON.parse.'
+      refs: ['scripts/prune-storage.ts']
+
+deployment_readiness:
+  staging: CONDITIONAL
+  production: CONDITIONAL
+  conditions:
+    - 'Resolve the two medium maintainability issues (dead drain loop + retention shape guard) via qa-fix.'

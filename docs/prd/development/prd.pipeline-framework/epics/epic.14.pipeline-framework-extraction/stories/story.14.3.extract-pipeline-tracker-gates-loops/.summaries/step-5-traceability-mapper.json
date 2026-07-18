@@ -1,0 +1,8 @@
+{
+  "step": "5-traceability-mapper",
+  "agent_type": "Explore",
+  "status": "ok",
+  "summary": "Traceability matrix written: 5 ACs + 3 IVs mapped to relocated spec/harness files (move-only proof).",
+  "artifacts": [".summaries/qa-traceability-matrix.md"],
+  "timestamp": "2026-06-15"
+}

@@ -1,0 +1,74 @@
+schema: 1
+task: 'task.125.metrics-coverage-and-server-contract-tests'
+task_title: 'Metrics coverage expansion + server-layer contract tests'
+gate: PASS
+status_reason: 'qa-fix cycle 1 resolved both findings (adversarially verified): the error-rate metric now records status=500 for uncaught downstream 5xx, and the in-flight gauge is leak-free even on a synchronous start() throw. Full suite green (1931 pass), tsc 0, lint clean. Cleanups applied.'
+reviewer: 'QA Engineer'
+updated: '2026-07-17T19:45:00Z'
+
+top_issues:
+  - id: TASK-125-1
+    severity: medium
+    finding: 'HTTP metrics middleware recorded status="200" for UNCAUGHT downstream exceptions (Hono onError assigns the 5xx after the middleware finally unwinds), undercounting syntact_http_requests_total{status=~"5.."}.'
+    suggested_action: 'Record status 500 on the throw path; fix the masking test.'
+    suggested_owner: dev
+    status: closed
+    fixed_date: '2026-07-17'
+    fix_commit: '0b6815c'
+  - id: TASK-125-2
+    severity: low
+    finding: 'submit-run gauge could leak on a SYNCHRONOUS throw from run.start().'
+    suggested_action: 'Guard the dispatch so a synchronous start() throw still fires onRunEnd.'
+    suggested_owner: dev
+    status: closed
+    fixed_date: '2026-07-17'
+    fix_commit: '0b6815c'
+
+waiver:
+  active: false
+
+quality_score: 95
+
+bug_resolution:
+  bugs_fixed: 2
+  bugs_remaining: 0
+  fix_date: '2026-07-17'
+  total_iterations: 1
+  verification_method: 'Adversarial re-review subagent (both findings confirmed resolved, no regressions) + full suite 1931 pass + tsc 0 + lint clean'
+
+evidence:
+  tests_reviewed: 1931
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: [2]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Auth boundary preserved — /metrics keeps requiresAuth:false (deliberate scrape exemption), runs routes inherit the task.119 provider; a contract test now guards this posture. No new secrets/tokens. Middleware only reads context + records; no auth bypass.'
+  performance:
+    status: PASS
+    notes: 'Metrics are O(1) map/histogram folds; route label is cardinality-bounded (matched pattern, unmatched collapses). Middleware adds one timing + record per request. Additive.'
+  reliability:
+    status: PASS
+    notes: 'In-flight gauge is leak-free on the normal, reject, AND synchronous-throw paths (clamped, symmetric, sync-throw guarded); per-stage fold never crashes teardown. Error-rate now correctly attributes uncaught 5xx (TASK-125-1 fixed).'
+  maintainability:
+    status: PASS
+    notes: 'Pure @mastra/core-free registry, well-documented; generic renderCounter/renderHistogram removed the old union casts; contract doc updated. Strong unit + contract + harness coverage.'
+
+recommendations:
+  immediate:
+    - action: 'Record status 500 for uncaught downstream exceptions in http-metrics-middleware; fix the masking test.'
+      refs: ['src/mastra/server/http-metrics-middleware.ts', 'src/mastra/server/http-metrics-middleware.spec.ts']
+  future:
+    - action: 'Harden submit-run against a synchronous start() throw (gauge leak invariant).'
+      refs: ['src/mastra/pipeline/job-intake/submit-run.ts']
+    - action: 'Cleanups: simplify normalizeRouteLabel (redundant "/" branch); use routePath ?? path in the middleware; strengthen runs-route.spec auth assertion to === undefined.'
+      refs: ['src/mastra/pipeline/agents/run-metrics.ts', 'src/mastra/server/http-metrics-middleware.ts', 'src/mastra/server/runs-route.spec.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []
+  notes: 'Future refinement (non-blocking): a handler that THROWS a 4xx HTTPException is coarsely booked as 500 (the eventual onError status is not visible in the middleware finally). Uncaught throws are overwhelmingly server errors and explicit 4xx are returned as responses (labeled correctly), so this is an accepted trade-off, documented in code.'

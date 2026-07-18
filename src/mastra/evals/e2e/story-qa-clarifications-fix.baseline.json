@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "schema": 6,
+    "variant": "file",
+    "kind": "story-qa-clarifications-fix",
+    "workItemRef": "docs/epic.910.fullspine-epic/stories/story.910.1.fullspine-fixture/story.910.1.fullspine-fixture.md",
+    "frameworkSha": "f9736b46824be4478e2f6865ba6a976c71a10273"
+  },
+  "stable": {
+    "status": "success",
+    "terminalReason": "non-acceptance",
+    "accepted": false,
+    "exitCode": 1,
+    "pipelineMode": "lite",
+    "reviewSkip": false,
+    "developHalted": false,
+    "qaHalted": true,
+    "lastQaGate": "NONE",
+    "developIterCount": 1,
+    "qaCycleCount": 6,
+    "lastCompleted": "finalise",
+    "bugReportsEmitted": 1,
+    "prBaseBranch": "feature/epic.910.fullspine-epic",
+    "stageSequence": [
+      "resolve-story",
+      "detect-lite-mode",
+      "resume-detector-gate",
+      "create-branch",
+      "review-skip-check",
+      "review-story",
+      "develop-loop-body",
+      "create-pr",
+      "qa-loop-body",
+      "qa-loop-body",
+      "qa-loop-body",
+      "qa-loop-body",
+      "qa-loop-body",
+      "qa-loop-body",
+      "finalise"
+    ]
+  },
+  "volatile": {
+    "runId": null,
+    "startedAt": "2026-07-07T18:30:47.668Z",
+    "finishedAt": "2026-07-07T18:31:45.166Z",
+    "durationMs": 57498,
+    "tokenUsage": null,
+    "lastCommitHash": null,
+    "prUrl": "",
+    "tokenUsageDetail": {
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0,
+      "calls": 21,
+      "callsWithoutUsage": 21
+    },
+    "stageEvents": [
+      {
+        "stage": "resolve-story",
+        "at": "2026-07-07T18:30:48.190Z"
+      },
+      {
+        "stage": "detect-lite-mode",
+        "at": "2026-07-07T18:30:48.193Z"
+      },
+      {
+        "stage": "resume-detector-gate",
+        "at": "2026-07-07T18:30:48.195Z"
+      },
+      {
+        "stage": "create-branch",
+        "at": "2026-07-07T18:30:50.364Z"
+      },
+      {
+        "stage": "review-skip-check",
+        "at": "2026-07-07T18:30:50.365Z"
+      },
+      {
+        "stage": "review-story",
+        "at": "2026-07-07T18:30:50.367Z"
+      },
+      {
+        "stage": "develop-loop-body",
+        "at": "2026-07-07T18:30:50.390Z",
+        "tokensTotal": 0,
+        "detail": "iter=1"
+      },
+      {
+        "stage": "create-pr",
+        "at": "2026-07-07T18:30:56.585Z"
+      },
+      {
+        "stage": "qa-loop-body",
+        "at": "2026-07-07T18:31:06.257Z",
+        "tokensTotal": 0,
+        "detail": "gate=FAIL cycle=1"
+      },
+      {
+        "stage": "qa-loop-body",
+        "at": "2026-07-07T18:31:15.802Z",
+        "tokensTotal": 0,
+        "detail": "gate=FAIL cycle=2"
+      },
+      {
+        "stage": "qa-loop-body",
+        "at": "2026-07-07T18:31:25.310Z",
+        "tokensTotal": 0,
+        "detail": "gate=FAIL cycle=3"
+      },
+      {
+        "stage": "qa-loop-body",
+        "at": "2026-07-07T18:31:34.840Z",
+        "tokensTotal": 0,
+        "detail": "gate=FAIL cycle=4"
+      },
+      {
+        "stage": "qa-loop-body",
+        "at": "2026-07-07T18:31:44.194Z",
+        "tokensTotal": 0,
+        "detail": "gate=FAIL cycle=5"
+      },
+      {
+        "stage": "qa-loop-body",
+        "at": "2026-07-07T18:31:44.196Z",
+        "tokensTotal": 0,
+        "detail": "gate=NONE cycle=6"
+      },
+      {
+        "stage": "finalise",
+        "at": "2026-07-07T18:31:44.337Z",
+        "tokensTotal": 0
+      }
+    ],
+    "modelTiers": null,
+    "gateReason": null
+  }
+}

@@ -1,0 +1,56 @@
+schema: 1
+task: 'task.56.deterministic-format-gate'
+task_title: 'Deterministic Format Gate — self-heal prettier/biome format failures in the QA loop'
+gate: PASS
+status_reason: 'qa-fix cycle 1 resolved all three dev-owned gate.1 issues (STY-1 vendored exclude, STY-2 heal-commit hardening, MNT-1 lazy detector + report accuracy). Re-review verified the fixes in committed code; 117 unit specs pass, tsc + Biome clean.'
+reviewer: 'QA Engineer'
+updated: '2026-06-29T20:45:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 117
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets; repo''s own formatter via the NFR9 sandbox seam; no host child_process.'
+  performance:
+    status: PASS
+    notes: 'Bounded (1 check + on-fail 1 write + 1 re-check), zero LLM tokens. MNT-1 fixed: detectFormatter is now lazy (script-first), so the common hot path skips ~13 sandbox probes per cycle.'
+  reliability:
+    status: PASS
+    notes: 'Single write + single re-check (no loop); residual FAIL → advisory; empty-stage guarded. STY-2 fixed: the HEALED commit/push is wrapped — a transient failure degrades to advisory, never aborts a green cycle.'
+  maintainability:
+    status: PASS
+    notes: 'STY-1 fixed: stageFormatHeal excludes the vendored .agents/.claude trees (task.39/42 backstop), closing the Risk #1 scope-leak gap. Mirrors the Lint Gate precedent; @mastra/core-free; co-located specs; tsc + Biome clean.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Biome bare-`format .` check semantics (low, biome-without-script repos only) — non-regressive; verify if a biome dogfood path is added. Accepted advisory.'
+      refs: ['src/mastra/pipeline/gates/format-gate.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []
+
+re_review_context:
+  prior_gate: 'task.56.gate.1.format-gate.yml (CONCERNS)'
+  issues:
+    - id: STY-1
+      status: FIXED
+    - id: STY-2
+      status: FIXED
+    - id: MNT-1
+      status: FIXED

@@ -1,0 +1,40 @@
+schema: 1
+story: "13.8"
+story_title: "qa-clarifications gate (restores the QA interview + waiver, FR28)"
+gate: PASS
+status_reason: "All 6 ACs and IV1–IV5 implemented and covered (10 full + 1 integration via the .dountil harness). npm test 628/628 (7 new), harness PASS ×5, tsc --noEmit clean, no index.ts change. Additive-only, gate-unset path byte-identical to HEAD."
+reviewer: "QA Story Agent"
+updated: "2026-06-12T00:00:00Z"
+
+top_issues: []
+waiver: { active: false, reason: null, approved_by: null }
+
+quality_score: 100
+expires: "2026-06-26T00:00:00Z"
+
+evidence:
+  tests_reviewed: 635
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: "NFR8 honoured — the suspend payload carries gate context only (questions + verdict); a structural no-secret-shaped-key assertion is in qa-clarifications-payload.spec.ts. No resolved token in pendingApproval."
+  performance:
+    status: PASS
+    notes: "Headless Mastra workflow — no perf surface. Resume guard avoids a redundant agent re-run on resume (idempotency)."
+  reliability:
+    status: PASS
+    notes: "The central suspend-from-.dountil-loop-body idempotency risk (no double-increment, no agent re-run, multi-point disambiguation) is proven end-to-end by the harness via the production resumeDevelopStoryRun across 5 scenarios."
+  maintainability:
+    status: PASS
+    notes: "Additive-only: 3 new .optional() State fields (no migration), one pure zod-only module mirroring the accepted 13.7 sibling, the onResolve resume-persistence pattern reused. tsc strict clean, no any/@ts-ignore, no stray logging."
+
+recommendations:
+  immediate: []
+  future:
+    - action: "When both on-halt (13.4) and qa-clarifications (13.8) are active simultaneously, the on-halt-resume re-run path intentionally does not re-offer qa-clarifications (guarded by resumeData===undefined). Documented in the Dev Agent Record; consider an explicit dual-gate harness scenario if that combination becomes a supported configuration."
+      refs: ["src/mastra/workflows/develop-story/steps/qa-loop-body-step.ts"]

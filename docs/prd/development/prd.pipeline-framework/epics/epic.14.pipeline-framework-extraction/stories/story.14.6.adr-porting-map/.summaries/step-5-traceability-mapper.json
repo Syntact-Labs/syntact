@@ -1,0 +1,7 @@
+{
+  "step": "5-traceability-mapper",
+  "subagent_type": "Explore",
+  "status": "success",
+  "summary": "QA traceability matrix generated for doc-only acceptance gate; 9 ACs/sub-criteria mapped to ADR 0002 artifacts and evidence paths (no code/test mapping — doc-only).",
+  "artifact": "docs/prd/development/prd.pipeline-framework/epics/epic.14.pipeline-framework-extraction/stories/story.14.6.adr-porting-map/.summaries/qa-traceability-matrix.md"
+}

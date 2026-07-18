@@ -1,0 +1,62 @@
+schema: 1
+task: 'task.57.pipeline-toolcall-repair-and-observability'
+task_title: 'Pipeline tool-call repair + finalise AC determinism + dogfood run observability'
+gate: PASS
+status_reason: 'All deterministic gates green (typecheck, lint, format, npm test 1288/1288 + 28 new); Phases 0–4 implemented and tested; adversarial code review found no correctness bugs. Phase 5 (live dogfood e2e proof) is an operational follow-up, not a code defect.'
+reviewer: 'QA Engineer (develop-task pipeline, cycle 1)'
+updated: '2026-06-30T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 92
+
+evidence:
+  tests_reviewed: 1316
+  phases_verified: '4/5 (Phase 5 = operational dogfood run, deferred)'
+  trace:
+    phases_covered: [0, 1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Repair util reads only PIPELINE_TOOLCALL_REPAIR; does not log/leak tool-call arguments (which may carry repo content). No new external surface; no secrets. creds/auth untouched.'
+  performance:
+    status: PASS
+    notes: 'Repair is a try-parse-first no-op on valid JSON (zero overhead on well-formed providers). withToolCallRepair is an identity pass-through when disabled. No new server restarts (mastra start guidance addresses the watcher-truncation issue).'
+  reliability:
+    status: PASS
+    notes: 'Repair only acts on parse-failure and re-parses before returning; falls back to the original string when unrepairable (caller surfaces the real error). Deterministic finalise AC removes a model-tool-call dependency. Env off-switch is a clean rollback.'
+  maintainability:
+    status: PASS
+    notes: 'New util + finalise-ac are pure, type-strip-safe, and co-located with .spec.ts (28 tests). withToolCallRepair is a single shared seam wrapped uniformly at all 15 call sites. Skill-seam wiring mirrors the existing story-side pattern.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Phase 5 — run a clean dogfood task.1 on a stable `mastra start` server to prove end-to-end repair-hook forwarding, complete PR comments, AC evaluated, zero tool-call JSON errors, and ≥1 skill-tool invocation. Record evidence in the implementation report.'
+      refs: ['docs/runbooks/trigger-develop-pipeline.md']
+
+code_review:
+  approach: 'Adversarial diff review via Explore subagent (after one flaky dispatch) + inline analysis. The subagent confirmed all keystone correctness analyses and found 0 high-confidence bugs.'
+  bugs_found: 0
+  advisory_findings_addressed:
+    - 'finalise-ac.ts checkbox count now strips fenced code blocks before counting (no false-FAIL from `- [ ]` in examples) and accepts `-`/`*`/`+` markers.'
+    - 'finalise-ac.ts criteria-heading regex anchored to a true line start so a `### Heading` cannot match (last-section `$` capture preserved).'
+    - 'tool-call-repair.ts repairToolCallCallback now guards non-string `input` (returns null, never throws).'
+    - 'Added 4 regression specs for the above (32 unit tests total).'
+  scrutinized:
+    - 'tool-call-repair.ts STRAY_BACKSLASH negative-lookahead: correctly preserves valid JSON escapes (\\" \\\\ \\/ \\b \\f \\n \\r \\t \\uXXXX) and doubles only invalid ones; fast-path JSON.parse short-circuits valid input; re-parse confirms repair before returning.'
+    - 'finalise-ac.ts sectionRe: non-m `$` captures the last section; lazy `*?` stops at the next `\\n## `; `###` subheadings do not terminate (third `#` blocks the `\\n##\\s` lookahead).'
+    - 'finalise-step.ts: out.dimensions.ac override is placed after the agent call and before buildDodBody + advisory log; the single doc read is reused with no intervening write (read-after-write safe).'
+    - 'withToolCallRepair when disabled returns the same object reference (identity — verified by spec + harness IV2).'
+  cleanups: []
+
+deployment_readiness:
+  staging: APPROVED
+  production: CONDITIONAL
+  conditions:
+    - 'Land the Phase 5 dogfood e2e proof (or accept that the repair-hook runtime forwarding is validated operationally post-merge; the env off-switch PIPELINE_TOOLCALL_REPAIR=0 is the rollback).'
