@@ -1,0 +1,44 @@
+schema: 1
+task: 'task.114.commit-staging-out-of-scope-rename-half-apply'
+task_title: 'Prevent a half-applied out-of-scope rename in scoped commit staging'
+gate: PASS
+status_reason: 'All 3 implementation phases verified against the plan; 12/12 success criteria met; full test suite (1817/1817), typecheck, and lint independently re-run clean; adversarial diff code review found zero findings.'
+reviewer: 'QA Engineer'
+updated: '2026-07-16T02:13:10Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1817
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No new attack surface — the change narrows what a scoped commit stages (an out-of-scope tracked deletion is now excluded); no auth/credential/input-handling code touched.'
+  performance:
+    status: PASS
+    notes: 'existsSync deterministic check reused in place of a new git call — no additional git subprocess spawned; negligible per-path filesystem stat cost, bounded by the existing tracked-mod list size.'
+  reliability:
+    status: PASS
+    notes: 'Deletion-scope guard is a pure filter predicate with no new failure modes; guardScope verified (via passing specs, no spurious drop warnings) to already treat every tracked-mod entry as in-scope, so the newly-unstaged deletion is not misreported as a drop.'
+  maintainability:
+    status: PASS
+    notes: 'Inline comments explain the WHY (half-apply rationale, existsSync choice over a new git call); Files Summary, checkboxes, and Success Criteria fully updated; 2 converted fakeRunner tests documented with the reason for conversion.'
+
+recommendations:
+  immediate: []
+  future: []
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

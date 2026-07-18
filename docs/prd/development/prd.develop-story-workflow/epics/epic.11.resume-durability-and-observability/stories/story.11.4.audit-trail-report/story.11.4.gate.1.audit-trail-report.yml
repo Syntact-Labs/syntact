@@ -1,0 +1,45 @@
+schema: 1
+story: '11.4'
+story_title: 'Audit-trail report (committed file) + onError / onFinish'
+gate: PASS
+status_reason: 'All 5 ACs and IV2/IV3 implemented and verified (tsc clean, 519/519 tests incl. 13 new unit cases, mastra build OK). IV1 forced-failure live harness deferred to manual QA by design (Task 6) — code path + idempotency unit-covered. No blocking issues.'
+reviewer: 'QA Engineer'
+updated: '2026-06-11T05:45:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 95
+expires: '2026-06-25T00:00:00Z'
+
+evidence:
+  tests_reviewed: 519
+  risks_identified: 1
+  trace:
+    ac_covered: [1, 2, 3, 4, 5]
+    ac_gaps: []
+    iv_covered: [2, 3]
+    iv_partial: [1]   # IV1 forced-failure live harness deferred to manual QA (Task 6)
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Report holds decisions/issues/progress only — never credentials (NFR8). finaliseReport is best-effort in the lifecycle hook (try/catch, never crashes teardown). No secret material introduced; commit.ts scrub path unchanged.'
+  performance:
+    status: PASS
+    notes: 'Report ops are small synchronous file read/append/replace operations at stage boundaries — negligible overhead. No new network or DB calls.'
+  reliability:
+    status: PASS
+    notes: 'bootstrapReport existsSync-guarded (resume/re-materialise safe); appendStageTransition row-flip + finaliseReport are idempotent (unit-proven); lifecycle hook never throws; composition orders report-finalise before cleanupRun (preserve keeps the finalised report, IV1).'
+  maintainability:
+    status: PASS
+    notes: 'Strip-types-safe pure helpers with injected I/O (commit.ts/dev-record.ts pattern); 13 co-located node:test cases; thin createTool wrapper for Studio; additive composition (existing createCleanupHooks preserved).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Run the Task 6 live forced-failure harness in Studio / mastra api before the epic branch merges to develop — confirm IV1 (preserve + finalised report on a mid-pipeline HALT) and inspect the two commit file-lists for FR8/FR11 end-to-end.'
+      refs:
+        - 'src/mastra/workspace/develop-story/cleanup.ts'
+        - 'src/mastra/workflows/develop-story/steps/commit-step.ts'

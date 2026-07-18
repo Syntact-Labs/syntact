@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.4.docs-truth-pass'
+task_title: 'Documentation truth pass — registry, AGENTS.md, orphan steps, stale comments, template code'
+gate: PASS
+status_reason: 'All five findings (F4, F5, F6, F8-comment, F9) implemented and independently verified against live source-of-truth. tsc clean, 661/661 specs green, build successful. Only the live two-mode dev smoke remains as a documented manual step — non-blocking for this low-risk, type-checked, building change.'
+reviewer: 'QA Engineer'
+updated: '2026-06-14T18:20:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 661
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No new vulnerabilities. F9 gating is additive (spread); no auth/crypto touched. Reference agent is now off by default, reducing the default Studio attack surface.'
+  performance:
+    status: PASS
+    notes: 'No runtime perf impact — documentation edits + conditional registration only.'
+  reliability:
+    status: PASS
+    notes: 'Fully reversible. Orphan deletions have zero importers (git history preserves them). Rollback plan documented (revert PR or git checkout). answerRelevancyScorer stays registered.'
+  maintainability:
+    status: PASS
+    notes: 'Net improvement — removed 3 dead step files, corrected a stale model-config comment to reflect ~13 consumers, made the registry trustworthy, and replaced a false test-suite claim with the real runner.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Run the two-mode runtime smoke when a server + Google API key are available: default `npm run dev` omits weather-agent; `ENABLE_REFERENCE_AGENTS=1 npm run dev` exposes it.'
+      refs: ['src/mastra/index.ts', 'README.md']
+    - action: 'Land task.10 (#161) registry-sync automation to regenerate the Status column from frontmatter and end manual reconciliation passes.'
+      refs: ['docs/development/epic-registry.md']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

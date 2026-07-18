@@ -1,0 +1,58 @@
+schema: 1
+story: '9.1'
+story_title: 'reviewAgent — validate-and-apply + Draft → Ready for Development promotion'
+gate: CONCERNS
+status_reason: 'Implementation complete and correct (200/200 unit tests, tsc clean, IV1/IV2/IV4 verified, zero code/security issues). One reliability concern: IV3 + end-to-end structured result.object could not be exercised due to model quota/credit exhaustion (environmental), and the chosen flash model is weaker at structured-output-after-tool-calls.'
+reviewer: 'QA Engineer'
+updated: '2026-06-08T00:00:00Z'
+
+top_issues:
+  - issue: 'IV3 (≥1 structured clarification) + clean result.object capture not verified end-to-end'
+    severity: medium
+    category: reliability
+    suggested_owner: dev
+    notes: 'Blocked by model quota/credit exhaustion (gemini-2.5-pro free-tier=0; anthropic/openai credit=0; gemini-2.5-flash daily quota exhausted) + transient Gemini high-demand. clarificationSchema + isValidClarificationBatching are unit-tested; the agent instructions populate clarifications[]. Re-verify with a quota-available (ideally reasoning-tier) model.'
+  - issue: 'Structured-output-after-tool-calls reliability on the flash model'
+    severity: low
+    category: reliability
+    suggested_owner: dev
+    notes: 'Gemini requires jsonPromptInjection:true when tools + structured output are combined; the structuring pass returned empty under transient high-demand. Epic 10 callers should add retry + jsonPromptInjection. Consider a reasoning-tier model once credentials allow.'
+
+waiver: { active: false }
+
+quality_score: 90
+expires: '2026-06-22T00:00:00Z'
+
+evidence:
+  tests_reviewed: 24
+  tests_total: 200
+  risks_identified: 2
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+    iv_covered: [1, 2, 4]
+    iv_gaps: [3]
+  notes: 'AC1 full (unit + IV1 file-side promotion). AC2/AC3/AC4 covered at unit level (decideOutcome, promotionEdits, clarificationSchema, batch guard) + IV1/IV2 file-side behavior; structured-field end-to-end assertions deferred with IV3.'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'No secrets; tools throw on missing requestContext (FR21); restricted FR5 write surface; no tracker/commit tools (ADR 0001); agent execs no target-repo code (review-only).'
+  performance:
+    status: PASS
+    notes: 'No hot path — single agent invocation; pure helpers are O(n) string ops. No bottlenecks.'
+  reliability:
+    status: CONCERNS
+    notes: 'Structured-output-after-tools pass unreliable on flash + transient provider high-demand; no agent-layer retry/fallback; IV3 + result.object capture unverified end-to-end.'
+  maintainability:
+    status: PASS
+    notes: 'Pure-helper/thin-wrapper split; 24 co-located unit tests; decisions documented in Dev Agent Record; additive registration; named exports; no any/ts-ignore/console.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Re-run IV3 + structured result.object capture with a quota-available model (reasoning tier preferred)'
+      refs: ['src/mastra/agents/develop-story/review-agent.ts']
+    - action: 'Epic 10 caller: pass structuredOutput.jsonPromptInjection=true for Gemini + add retry on the structuring pass'
+      refs: ['src/mastra/agents/develop-story/review-agent.ts']

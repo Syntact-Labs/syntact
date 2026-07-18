@@ -1,0 +1,14 @@
+{
+  "step": "5-traceability-mapper",
+  "subagent_type": "Explore",
+  "status": "success",
+  "summary": "Traceability matrix written for Story 7.3 — 5 ACs (AC1–AC5) + 3 IVs mapped to implementation files and node:test specs; all ACs have full test coverage.",
+  "artifacts": ["docs/.../story.7.3.status-artifact-verification-tools/.summaries/qa-traceability-matrix.md"],
+  "key_findings": [
+    "AC1 status read (frontmatter+body+missing-throw) ↔ story-status.ts + story-status.spec.ts",
+    "AC2/AC3 CR6 artifact existence/count/latestNum ↔ artifacts.ts + artifacts.spec.ts",
+    "AC4 repoRoot re-rooting ↔ wrappers (tsc-only)",
+    "AC5 pure-fs no-new-dep ↔ both cores",
+    "IV1/IV2 covered by injected-reader specs; IV3 tsc + index.ts unchanged"
+  ]
+}

@@ -1,0 +1,56 @@
+schema: 1
+task: 'task.76.commit-live-dogfood-archives'
+task_title: 'Commit live-dogfood archived RunReports to repo history + bring CI onto the cycle path'
+gate: PASS
+status_reason: 'CR-1 (gate inversion) fixed — a structural regression (exit 1) now fails the CI job red again while the archive still commits first. No new issues introduced by the reorder. Remaining findings (CR-2, CR-3) are the task''s own explicitly-accepted/deferred items.'
+reviewer: 'QA Engineer (qa-task re-review, develop-task pipeline)'
+updated: '2026-07-04T01:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 0
+  phases_verified: 3/3
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+  notes: 'Re-review scoped to the CR-1 fix (a82c9d3). Verified e2e-live.yml parses (yaml.safe_load); both jobs now order run → always() archive commit → informational regression-hint (== 1) → unified "Fail the job on any cycle failure" (exit_code != 0). Exit-code semantics: 0 → green; 1 (regression) / 2 (usage) / 3 (precondition) → job red, with the archive + trend committed first via always(). Empty exit_code (skipped/crash) does not spuriously fail (fail step also gated on RUN_E2E_LIVE == true). No application TypeScript changed.'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'New commit step uses the job GITHUB_TOKEN via narrow permissions: contents: write; no secret echoed. Teardown token handling unchanged.'
+  performance:
+    status: PASS
+    notes: 'Durability/observability change; no runtime performance surface.'
+  reliability:
+    status: PASS
+    notes: 'CR-1 (gate inversion) fixed — the invariant+budget gate is restored (regression fails red). CR-2 (concurrent-push trend-row race) remains: it is the task''s own explicitly-ACCEPTED Medium Risk #1 (mitigation: fetch+rebase retry; needs: serialization deferred as a documented future follow-up), and was low-confidence in review — advisory, non-blocking.'
+  maintainability:
+    status: PASS
+    notes: 'CR-3 (commit block duplicated across both jobs, mirroring e2e.yml) is a low-severity advisory cleanup — noted as a future follow-up (extract to a composite action / reusable workflow). Not blocking.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Serialize the two jobs (needs:) or replay the trend-row append after rebase so a concurrent push cannot drop an archive commit (CR-2 / task Medium Risk #1).'
+      refs: ['.github/workflows/e2e-live.yml']
+    - action: 'Extract the duplicated commit-and-push block into a composite action / reusable workflow parameterised by scenario (CR-3).'
+      refs: ['.github/workflows/e2e-live.yml']
+
+bug_resolution:
+  bugs_fixed: 1
+  bugs_remaining: 0
+  fix_date: '2026-07-04'
+  total_iterations: 1
+  verification_method: 'YAML parse + step-ordering + exit-code-semantics review of the CR-1 fix (a82c9d3)'
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

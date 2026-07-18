@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.108.debug-seam-aux-retry-cleanup'
+task_title: 'Debug-seam & auxiliary-agent retry hardening cleanup'
+gate: PASS
+status_reason: 'Both phases implemented exactly per plan with no default-path behaviour change; new pure gate helper unit-proven (9/9), aux-agent wrapping preserves accounting/try-catch/fallback semantics, typecheck + lint clean, 134 relevant specs pass. No correctness issues found in the diff code review.'
+reviewer: 'QA Engineer'
+updated: '2026-07-13T06:20:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 134
+  phases_verified: 2/2
+  trace:
+    phases_covered: [1, 2]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Reduces attack surface — the QA_LEDGER_DEBUG_DIR filesystem-write hook is now inert by default in a production build (NODE_ENV-gated). No secrets, no new external input. Retry wrappers add no new IO paths.'
+  performance:
+    status: PASS
+    notes: 'Default/happy path byte-unchanged. withTransportRetry only adds bounded backoff on classified transport errors (task.96 defaults reused); no latency added on success.'
+  reliability:
+    status: PASS
+    notes: 'Improves reliability — the two previously-unretried develop-loop aux calls now ride out a transient transport blip, matching the QA-loop aux agents. catch → auditObj=null degradation and extractJsonObject fallback preserved.'
+  maintainability:
+    status: PASS
+    notes: 'Gate logic extracted into a pure, strip-safe, unit-tested helper; retry usage mirrors the established pattern. Comments cite task.99/task.96/A12 lineage. Reduces the "why is this seam different?" foot-gun.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional: a --kind all dogfood run to confirm no new fallbacks on the happy path (Testing Strategy note; not required for acceptance — default path is byte-unchanged and unit/regression covered).'
+      refs: ['src/mastra/pipeline/loops/develop-loop-body-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

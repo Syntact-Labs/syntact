@@ -1,0 +1,50 @@
+schema: 1
+task: 'task.43.finalise-accept-and-dod-fix'
+task_title: 'Finalise stage must promote the work item to accepted and emit a DoD artifact'
+gate: PASS
+status_reason: 'Deterministic finalise step now gates success on evaluateAcceptance, promotes status, and emits the DoD artifact; all tests green (1139 unit + 11 full-spine harness), tsc + biome clean. No correctness bugs in diff review.'
+reviewer: 'QA Engineer'
+updated: '2026-06-26T12:36:09Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1150
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets; no auth/crypto surface. File reads/writes confined to the resolved work-item dir (path.dirname of the already-resolved work-item file). Tracker calls remain non-blocking (FR16).'
+  performance:
+    status: PASS
+    notes: 'Deterministic, bounded file ops (one gate read, one frontmatter rewrite, one DoD write, one re-read). Negligible cost; no loops over large inputs.'
+  reliability:
+    status: PASS
+    notes: 'Idempotent on re-entry (resolveDodArtifact reuses the highest existing dod; applyStoryEdits rewrites identical values). Re-read verification before ok:true. Non-acceptance bails with a distinct terminalReason so the unconditional commit step cannot report false success. loadFinaliseGate falls back to state.lastQaGate when no gate file is found.'
+  maintainability:
+    status: PASS
+    notes: 'Pure, strip-types-loadable helpers (finalise-deterministic.ts) with 13 dedicated unit tests; clear comments; follows repo conventions (named exports, zod-free helper module, .ts extension on strip-types specs).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional: give buildWorkItemStem a discriminated-union type so incomplete callers fail at compile time (advisory; current call site supplies all fields).'
+      refs: ['src/mastra/pipeline/steps/finalise-deterministic.ts']
+    - action: 'Optional: add a clarifying comment to the extractTitle regex (non-greedy + optional quotes).'
+      refs: ['src/mastra/pipeline/steps/finalise-deterministic.ts']
+    - action: 'Execute the deferred live task.39 dogfood re-run as a final manual acceptance gate before unattended sweeps (Success Criterion 5).'
+      refs: ['docs/tasks/task.43.finalise-accept-and-dod-fix/task.43.finalise-accept-and-dod-fix.md']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

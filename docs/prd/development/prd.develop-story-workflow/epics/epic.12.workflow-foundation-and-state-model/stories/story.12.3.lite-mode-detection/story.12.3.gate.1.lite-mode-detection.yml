@@ -1,0 +1,43 @@
+schema: 1
+story: '12.3'
+story_title: 'Lite-mode detection tool'
+gate: PASS
+status_reason: 'FR3 three-condition rule + pure parsers fully implemented and traced; all 6 ACs and 3 IVs covered; 51 specs pass and tsc --noEmit is clean. No blocking issues.'
+reviewer: 'QA Engineer'
+updated: '2026-06-11T00:00:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-25T00:00:00Z'
+
+review_methodology: 'Adaptive strategy: direct tools (story is <5 source files, pure logic, no auth/payment/security paths). Caller-supplied traceability matrix used.'
+
+evidence:
+  tests_reviewed: 51
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6]
+    ac_gaps: []
+    iv_covered: ['IV1', 'IV2', 'IV3']
+  notes: 'detect-lite-mode.spec.ts (39 cases: full truth table incl. every two-of-three pair, per-parser edge cases, IV1 fixtures); lite-mode-check.spec.ts (5, FR17 regression, unchanged); develop-story-workflow.spec.ts (7, decideLiteMode smoke retargeted to new signature). tsc --noEmit exit 0.'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Pure read-only logic; single fs.readFileSync of an already-resolved story path; no secrets, no network, no auth/crypto, no user-controlled execution.'
+  performance:
+    status: PASS
+    notes: 'Constant-time regex parsing over one story-doc string; single content read shared by FR3 + Story-10.5 paths. No loops over large data, no IO in the pure module.'
+  reliability:
+    status: PASS
+    notes: 'Non-blocking by construction — always returns { ok: true }, never HALTs. Fail-safe: absent/unreadable resolved file defaults to standard (full QA depth). Parsers never run on a missing file.'
+  maintainability:
+    status: PASS
+    notes: 'Decision + parsers isolated in pure, @mastra/core-free modules mirroring the established story-status.ts FileReader pattern; co-located node:test spec; named exports, ESM, no any/@ts-ignore/console. Story-10.5 block preserved verbatim (single content read).'
+
+recommendations:
+  immediate: []
+  future: []

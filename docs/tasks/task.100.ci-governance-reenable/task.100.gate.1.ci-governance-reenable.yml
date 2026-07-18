@@ -1,0 +1,55 @@
+schema: 1
+task: 'task.100.ci-governance-reenable'
+task_title: 'Enforce CI governance via local git hooks'
+gate: PASS
+status_reason: 'qa-fix cycle 1 resolved the single MEDIUM concern: the `prepare` script now git-presence-guards `core.hooksPath` so `npm install`/`npm ci` never fails outside a git work tree. Hook + auto-install proven (green-path on push, red-path via direct invocation); all Success Criteria met; four gates green. Quick re-verification (1-line change) — gate updated in place.'
+reviewer: 'QA Engineer'
+updated: '2026-07-11T07:35:00Z'
+
+top_issues:
+  - id: TASK-100-BUG-1
+    issue: '`prepare` script (`git config core.hooksPath .githooks`) exits non-zero outside a git work tree, failing `npm install`/`npm ci` in non-git contexts (Docker builds copying source without .git). prepare runs on install, so this can break a container build.'
+    severity: medium
+    finding: 'package.json:24 — `"prepare": "git config core.hooksPath .githooks"` has no git-presence guard'
+    suggested_action: 'Guard with a git check so prepare no-ops (exit 0) outside a git repo, e.g. `git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true`.'
+    suggested_owner: dev
+    status: closed
+    fixed_date: '2026-07-11'
+
+waiver:
+  active: false
+
+quality_score: 100
+
+bug_resolution:
+  bugs_fixed: 1
+  bugs_remaining: 0
+  fix_date: '2026-07-11'
+  total_iterations: 1
+  verification_method: 'Verified prepare guard: sets core.hooksPath in a git repo; exits 0 in a non-git dir. Four gates green (1665 tests pass on push b1f50b2).'
+
+evidence:
+  tests_reviewed: 1665
+  phases_verified: '2/2 (Phase 3 deferred by scope)'
+  trace:
+    phases_covered: [1, 2]
+    phases_with_issues: []
+
+nfr_validation:
+  security: { status: PASS, notes: 'No secrets; hook is a plain POSIX sh script running existing npm scripts. No new attack surface. `--no-verify` bypass is a documented, expected git feature.' }
+  performance: { status: PASS, notes: '~2 min cold / ~15s warm test suite. Runs on pre-push (once per push), not pre-commit — appropriate cadence.' }
+  reliability: { status: PASS, notes: 'Enforcement correct (set -e aborts on first red gate; red-path proven). Prior concern resolved: prepare now git-presence-guarded — no install failure in non-git contexts.' }
+  maintainability: { status: PASS, notes: 'Zero new dependencies; 18-line self-documented hook; version-controlled and reviewable. Roadmap/registry annotations consistent.' }
+
+recommendations:
+  immediate: []  # TASK-100-BUG-1 resolved in qa-fix cycle 1
+  future:
+    - action: '(optional) Early-exit the hook on delete-only / tag-only pushes to avoid running the full suite when nothing reviewable is pushed.'
+      refs: ['.githooks/pre-push']
+    - action: 'Phase 3 (GitHub Actions re-enable) remains deferred until Actions credits exist; Bitbucket Pipelines (T5) is the hard remote gate.'
+      refs: ['.github/workflows/ci.yml']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

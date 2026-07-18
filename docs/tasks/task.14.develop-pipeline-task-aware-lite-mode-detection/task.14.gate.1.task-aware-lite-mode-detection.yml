@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.14.develop-pipeline-task-aware-lite-mode-detection'
+task_title: 'Develop-pipeline task-aware lite-mode detection & traceability-mapper gate'
+gate: PASS
+status_reason: 'All 3 phases implemented; 884/884 tests pass (62 in the lite-mode specs), tsc + Biome clean. Story path byte-equivalent; pipeline/ parsers remain import-free. No issues found.'
+reviewer: 'QA Engineer'
+updated: '2026-06-19T06:20:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 62
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+  traceability_matrix: '.summaries/qa-traceability-matrix.md'
+  traceability: '9/9 success criteria fully covered, 0 gaps'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Pure string parsers; no secrets, no env reads, no network/IO. No new attack surface; SensitiveDataFilter unaffected.'
+  performance:
+    status: PASS
+    notes: 'Adds a few anchored regex passes over already-read doc content (single fs read reused). Negligible; no new IO.'
+  reliability:
+    status: PASS
+    notes: 'Fail-safe preserved — detectLiteModeStep still defaults to standard on missing/unreadable file; parsers run only inside the existsSync branch. Story-first precedence prevents vocabulary collisions.'
+  maintainability:
+    status: PASS
+    notes: 'AC/SC logic extracted from the @mastra/core-importing step into a pure, spec-tested helper (now strip-types-safe). JSDoc updated for both vocabularies. 240 net new test lines.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'When task 17 renames story-centric identifiers (e.g. state.resolvedStoryFile), revisit the dual-vocabulary JSDoc wording for consistency.'
+      refs: ['src/mastra/pipeline/steps/detect-lite-mode-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

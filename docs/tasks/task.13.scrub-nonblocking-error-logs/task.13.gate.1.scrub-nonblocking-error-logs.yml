@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.13.scrub-nonblocking-error-logs'
+task_title: 'Scrub credentials from non-blocking tracker error logs (with-retry.ts)'
+gate: PASS
+status_reason: 'Both phases complete; the non-blocking tracker log seam now scrubs credentials via a shared helper, broadened to bearer/Authorization/token-prefix shapes. 834/834 tests pass, tsc clean, strip-types preserved. No issues.'
+reviewer: 'QA Engineer'
+updated: '2026-06-18T07:05:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 10
+  phases_verified: '2/2'
+  trace:
+    phases_covered: [1, 2]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Closes the last unguarded credential-logging path on the tracker surface (FR16 non-blocking seam). Redaction is now enforced, not incidental; token-prefix rules act as defense-in-depth. New tests assert credentials are masked in the logged warning.'
+  performance:
+    status: PASS
+    notes: 'A few bounded regex replacements applied only on the error/log path. No hot-path impact.'
+  reliability:
+    status: PASS
+    notes: 'Log-and-continue (FR16) and bounded-retry (NFR2) semantics unchanged. scrub verified idempotent; rollback plan documented (revert two-line change; helper inert alone).'
+  maintainability:
+    status: PASS
+    notes: 'Single shared scrub implementation removes duplication between commit.ts and with-retry.ts. Helper is well-commented, strip-types-safe (no imports), and unit-tested.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'If more SDK token shapes appear in the wild (e.g. additional provider prefixes), extend scrub.ts and add a matching spec case.'
+      refs: ['src/mastra/pipeline/scrub.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

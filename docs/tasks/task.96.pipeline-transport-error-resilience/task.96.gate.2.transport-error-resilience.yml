@@ -1,0 +1,69 @@
+schema: 1
+task: 'task.96.pipeline-transport-error-resilience'
+task_title: 'Pipeline resilience to transient model-API transport errors'
+gate: PASS
+status_reason: 'Both cycle-1 concerns fixed and locked with tests: CR-1 (classifier regex broadened to recognise generateStructured''s hyphenated exhaustion message, closing the isTransportError short-circuit hole) and CR-2 (withTransportRetry attempts clamped to >=1). Re-review found no new issues; all seams remain wrapped. Full suite green.'
+reviewer: 'QA Engineer'
+updated: '2026-07-10T10:15:00Z'
+
+top_issues:
+  - id: 'CR-1'
+    severity: medium
+    finding: 'isStructuredOutputValidationError did not recognise generateStructured''s hyphenated exhaustion message, leaving a hole in isTransportError''s short-circuit.'
+    status: closed
+    fixed_date: '2026-07-10'
+    suggested_owner: dev
+  - id: 'CR-2'
+    severity: low
+    finding: 'withTransportRetry could throw undefined when attempts < 1.'
+    status: closed
+    fixed_date: '2026-07-10'
+    suggested_owner: dev
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 61
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No new external surface; no credential handling touched.'
+  performance:
+    status: PASS
+    notes: 'Bounded, documented added latency; happy path unchanged.'
+  reliability:
+    status: PASS
+    notes: 'Graceful infra-error terminal replaces an unhandled crash; CR-1 fix hardens the transport/validation classifier boundary against masking a substantive failure.'
+  maintainability:
+    status: PASS
+    notes: 'One uniform seam API; enum-sync guard; comprehensive unit + harness coverage; advisory review notes documented.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'At-least-once side-effects of the outer transport retry for tool-mutating seams + best-effort token accounting — now documented in withTransportRetry.'
+      refs: ['src/mastra/pipeline/agents/require-agent-object.ts']
+    - action: 'Graceful infra-error TERMINAL is intentionally QA-loop-scoped; consider extending to develop/finalise/review in a future task (retry already covers them).'
+      refs: ['docs/tasks/task.96.pipeline-transport-error-resilience/task.96.pipeline-transport-error-resilience.md']
+    - action: 'Consider stamping a minimal inconclusive live report in the run-e2e-live infra-error branch.'
+      refs: ['scripts/e2e/run-e2e-live.ts']
+
+bug_resolution:
+  bugs_fixed: 2
+  bugs_remaining: 0
+  fix_date: '2026-07-10'
+  total_iterations: 1
+  verification_method: 'Automated unit tests (2 CR-1 + 1 CR-2 locking tests) + full suite + qa-loop harness + biome lint'
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

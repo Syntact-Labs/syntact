@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.58.qa-concerns-unfixable-escape'
+task_title: 'QA loop: escape an advisory CONCERNS with no fixable issues'
+gate: PASS
+status_reason: 'All 3 phases implemented and verified; 38/38 unit + typecheck clean + fullspine harness green (2 new task.58 scenarios + PASS/WAIVED/FAIL regression). Two advisory code-review findings (CR-1 resume-guard, CR-2 stale comment) fixed during review; no high-severity or NFR issues.'
+reviewer: 'QA Engineer'
+updated: '2026-06-30T18:05:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 40
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/crypto/secret/external-API surface touched. Pure predicate + loop routing + terminal-reason plumbing. SensitiveDataFilter unaffected.'
+  performance:
+    status: PASS
+    notes: 'Predicate is O(n) over a small top_issues array; no new I/O, no new model calls, no new sandbox commands. The escape SHORT-CIRCUITS qa-fix on a non-actionable CONCERNS, strictly reducing work.'
+  reliability:
+    status: PASS
+    notes: 'Conservative by construction — any medium/high, dev-owned, code-edit action, or deterministic-gate signal still routes to qa-fix; acceptance stays gate-authoritative (acceptByGate untouched); PASS/WAIVED/FAIL byte-unchanged (full fullspine harness). CR-1 resume edge fixed (first-pass-only guard). Dual-declaration sync test guards terminalReason drift.'
+  maintainability:
+    status: PASS
+    notes: 'Pure @mastra/core-free predicate with co-located truth-table spec (mirrors isQaGateExit). onHaltAt extended additively (default param → 6 call sites unchanged). Clear cross-referenced comments. CR-2 stale-comment fixed.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'If the qa-clarifications gate is ever enabled by default, consider threading the deterministic-gate-signal bit through suspend/resume state so the non-actionable-CONCERNS escape can also fire on a resumed cycle (currently first-pass-only by design — conservative).'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

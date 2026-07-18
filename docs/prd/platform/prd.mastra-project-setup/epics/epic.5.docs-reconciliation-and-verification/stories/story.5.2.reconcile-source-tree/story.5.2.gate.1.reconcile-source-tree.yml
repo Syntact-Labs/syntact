@@ -1,0 +1,54 @@
+schema: 1
+story: '5.2'
+story_title: 'Reconcile source-tree.md & flag develop-story divergences'
+gate: PASS
+status_reason: 'Doc-only reconcile. AC1 (source-tree.md matches disk), AC2 (1.38.0-confirmed flag in PRD Reconcile Findings + GitHub issue #33), and IV1 (develop-story PRD byte-for-byte unchanged) all verified. No issues.'
+reviewer: 'QA Engineer'
+updated: '2026-06-03T18:55:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-17T18:55:00Z'
+
+evidence:
+  tests_reviewed: 0
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2]
+    ac_gaps: []
+  notes: >-
+    No automated tests apply — tech-stack.md records the test runner is a stub
+    (`npm test`). Verification is content cross-check against the working tree and
+    the committed lockfile, per the story's Manual Testing Steps (the verification
+    standard of record). AC1 confirmed: source-tree.md lists scorers/ (real) +
+    project.yml; workflows/, README.md, AGENTS.md marked planned/convention;
+    Registration section matches src/mastra/index.ts (agents, scorers, storage,
+    logger, observability, editor — workflows not yet registered). AC2 confirmed:
+    "Develop-story flagging (Story 5.2)" entry present, cites committed-lockfile
+    @mastra/core 1.38.0, names the affected develop-story PRD lines; GitHub issue
+    #33 raised. IV1 confirmed: `git diff` shows no develop-story PRD changes.
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Doc-only change; no code, secrets, or runtime surface touched.'
+  performance:
+    status: PASS
+    notes: 'N/A — documentation reconcile; no runtime impact.'
+  reliability:
+    status: PASS
+    notes: 'N/A — doc-only; rollback is a simple revert of two doc edits.'
+  maintainability:
+    status: PASS
+    notes: 'Improves maintainability — source-tree.md now matches the on-disk layout, removing stale/aspirational drift; CR5 boundary respected (develop-story PRD untouched, flagged via issue #33).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Story 5.1 should correct the PRD Reconcile-Findings Version row (1.37.1 → 1.38.0); Story 5.2 cross-references this and is not blocked by it.'
+      refs: ['docs/prd/platform/prd.mastra-project-setup/prd.mastra-project-setup.md']
+    - action: 'develop-story PRD owner to apply the createRunAsync → createRun()+run.startAsync() edit per issue #33 (out of Epic 5 scope, CR5).'
+      refs: ['docs/prd/development/prd.develop-story-workflow/prd.develop-story-workflow.md']

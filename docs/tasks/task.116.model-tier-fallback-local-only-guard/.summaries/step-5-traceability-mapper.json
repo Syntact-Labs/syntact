@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "step": 5,
+  "agent": "qa-traceability-mapper",
+  "dispatched_at": "2026-07-15T19:44:00Z",
+  "completed_at": "2026-07-15T19:45:00Z",
+  "summary": {
+    "ac_count": 13,
+    "matrix_path": "docs/tasks/task.116.model-tier-fallback-local-only-guard/.summaries/qa-traceability-matrix.md"
+  },
+  "raw_artifact_paths": [
+    "docs/tasks/task.116.model-tier-fallback-local-only-guard/.summaries/qa-traceability-matrix.md"
+  ]
+}

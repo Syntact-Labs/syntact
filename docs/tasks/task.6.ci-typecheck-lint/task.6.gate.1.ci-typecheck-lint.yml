@@ -1,0 +1,51 @@
+schema: 1
+task: 'task.6.ci-typecheck-lint'
+task_title: 'CI, typecheck, and lint — engineering infrastructure (Biome + GitHub Actions)'
+gate: PASS
+status_reason: 'All 5 phases complete; live CI `verify` check passed in 57s (npm ci → typecheck → lint → test, Node 22.x); 661 tests/56 specs green (unchanged); lint 0 errors; no secret leaks. Additive build tooling — no runtime behaviour change.'
+reviewer: 'QA Engineer'
+updated: '2026-06-14T19:30:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 661
+  phases_verified: '5/5'
+  trace:
+    phases_covered: [1, 2, 3, 4, 5]
+    phases_with_issues: []
+  ci_run: 'verify check PASS (57s) — https://github.com/Gamaroff/syntact/actions/runs/27509255146'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets referenced in ci.yml. harness.yml references secrets only in an explanatory comment; the gated step uses the non-secret repo variable vars.RUN_HARNESSES. Harness env audit confirmed no real credentials are read (fake secret set in-process; file:// origins). No hard-coded secrets introduced.'
+  performance:
+    status: PASS
+    notes: 'Per-PR CI is fast (no network/credentials) — verify completed in 57s. Slow integration harnesses isolated to the nightly job. Concurrency-cancel avoids redundant runs.'
+  reliability:
+    status: PASS
+    notes: 'Documented immediate/partial/forward-fix rollback paths. harness.yml green-skips (never red) when RUN_HARNESSES unset, so secret-less/fork contexts do not fail. typecheck+lint+test gate catches regressions pre-merge.'
+  maintainability:
+    status: PASS
+    notes: 'Single tool (Biome) for lint+format; one config (biome.jsonc) with inline rationale for each rule override. Scripts + CI contract documented in AGENTS.md and README.md. 38 lint warnings are a documented, accepted noExplicitAny backlog (rule kept at warn so the 2 biome-ignore directives remain meaningful).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional follow-up cleanup of the 38 accepted noExplicitAny warnings (mostly test casts and framework-boundary anys) if a stricter policy is desired.'
+      refs: ['biome.jsonc']
+    - action: 'Enable branch protection in the GitHub UI to require the `verify` check before merge (cannot be automated from this task).'
+      refs: ['.github/workflows/ci.yml']
+    - action: 'On merge, move the remediation plan task.6 row to the Completed table and append the Change Log entry (pipeline finalise step).'
+      refs: ['docs/development/pipeline-review-remediation-plan.md']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

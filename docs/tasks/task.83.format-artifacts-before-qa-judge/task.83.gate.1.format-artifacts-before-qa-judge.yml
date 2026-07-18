@@ -1,0 +1,66 @@
+schema: 1
+task: 'task.83.format-artifacts-before-qa-judge'
+task_title: 'Format pipeline-generated doc artifacts before the QA judge'
+gate: CONCERNS
+status_reason: 'Correct, well-tested core fix (pre-judge format pass + bounded Step 5b guard). One medium scope hole in the Step 5b predicate: FILENAME_TOKEN only matches .md/.yaml/.yml, so a format finding co-naming a consumer-source file with an artifact evades the isGeneratedArtifact disqualifier (defeats the stated R2 scoping).'
+reviewer: 'QA Engineer'
+updated: '2026-07-07T07:10:00Z'
+
+top_issues:
+  - id: CR-1-1
+    severity: medium
+    finding: >
+      isGeneratedArtifactFormatConcern FILENAME_TOKEN (/[\w.-]+\.(?:md|ya?ml)\b/gi) only sees
+      .md/.yaml/.yml filenames. A CONCERNS finding co-naming a consumer-source file and an
+      artifact in one issue (e.g. "format:check fails on src/index.ts and task.1.implementation.1.md")
+      matches only the .md token, so files.every(isGeneratedArtifact) is true and Step 5b treats
+      a genuine consumer-source format failure as a non-terminal generated-artifact-only concern —
+      the exact R2 masking the predicate claims to prevent. Untested edge (spec only covers a
+      source file in a SEPARATE issue).
+    suggested_action: >
+      Broaden FILENAME_TOKEN to capture all filename-like tokens (any extension), so a non-artifact
+      source file is seen and rejected by files.every(isGeneratedArtifact). Add a spec case: one
+      issue naming both src/index.ts and task.1.implementation.1.md → expect false.
+    suggested_owner: dev
+
+waiver:
+  active: false
+
+quality_score: 90
+
+evidence:
+  tests_reviewed: 42
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: [3]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/crypto/secret surface; formatter runs via the existing injected sandbox seam. No new dependency.'
+  performance:
+    status: PASS
+    notes: 'Pre-judge pass is deterministic / zero-token; no-op on clean tree or when detectFormatter is none. Step 5b bounded by MAX_QA_CYCLES.'
+  reliability:
+    status: PASS
+    notes: 'formatGeneratedArtifacts swallows all errors (best-effort); Step 5b continue is bounded (cycle 5 falls through to the normal terminal). No infinite-loop risk.'
+  maintainability:
+    status: CONCERNS
+    notes: 'Well-documented and tested, but the FILENAME_TOKEN scope hole (CR-1-1) narrows the predicate incorrectly; broadening it plus a co-named-file spec case closes the gap.'
+
+recommendations:
+  immediate:
+    - action: 'Broaden FILENAME_TOKEN to all filename tokens so consumer-source files disqualify the gate; add co-named-file spec case.'
+      refs: ['src/mastra/pipeline/loops/qa-loop-check.ts', 'src/mastra/pipeline/loops/qa-loop-check.spec.ts']
+  future:
+    - action: 'Drop the dead "|format:check" alternative in FORMAT_SIGNAL (\bformat\b already matches).'
+      refs: ['src/mastra/pipeline/loops/qa-loop-check.ts']
+    - action: 'Set priorQaFixFilesModified: qaFixFilesModified in the Step 5b setState for parity with the Step 12 continue path.'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.ts']
+
+deployment_readiness:
+  staging: CONDITIONAL
+  production: CONDITIONAL
+  conditions:
+    - 'Fix CR-1-1 (FILENAME_TOKEN scope hole) before merge.'

@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.50.code-review-blocking-default-and-rereview'
+task_title: 'Pipeline-default code-review blocking + re-review on fix cycles (agent-skills v0.17.1 parity)'
+gate: PASS
+status_reason: 'All 5 phases implemented and verified; 11/11 success criteria covered by unit specs + 3 harness scenarios; typecheck/tests/Biome clean; diff code review found 0 high-confidence correctness bugs.'
+reviewer: 'QA Engineer'
+updated: '2026-06-27T18:58:39Z'
+
+top_issues: []
+
+waiver:
+  active: false
+  reason: null
+  approved_by: null
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 66
+  phases_verified: 5/5
+  trace:
+    phases_covered: [1, 2, 3, 4, 5]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Gate-policy/schema change only — no auth, crypto, secret, or token surface touched. Strip-types-safe modules remain zod + node:* only.'
+  performance:
+    status: PASS
+    notes: 'Cycle ≥2 re-review is scoped to priorQaFixFilesModified ∩ changed (not a full re-diff); empty/over-cap scope skips the agent call entirely. No added cost on the happy path.'
+  reliability:
+    status: PASS
+    notes: 'REL-1 invariant preserved — codeReviewRanThisCycle set only on a real non-empty scoped run; empty/failed/over-cap scope safe-degrades to skip; resolution matrix matches agent-skills v0.17.1 across all 6 rows.'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors existing approvalGates/baseBranch plumbing and cycle-1 diff pattern; tri-state parser is pure regex; comprehensive unit + harness coverage; prompt-pointer comments renamed consistently.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional: clarify the over-cap log message wording for cycle ≥2 ("scoped change set" vs "changed set") — informational only.'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.63.remove-cognee-integration'
+task_title: 'Remove Cognee integration from syntact'
+gate: PASS
+status_reason: 'Clean pure-subtraction revert of task.47 + repo-side plugin glue. All 4 phases verified, typecheck/lint/test (1307/1307) green, byte-equivalence spec passes, grep sweep clean, adversarial diff review found no bugs.'
+reviewer: 'QA Engineer'
+updated: '2026-07-01T12:34:54Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1307
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/crypto/secret surface touched. Removes an optional tool + env vars, net-reducing attack surface. .claude/settings.json and package.json remain valid JSON.'
+  performance:
+    status: PASS
+    notes: 'No runtime behaviour change — feature was off by default in every target repo; one fewer optional pipeline step. No performance claims made or required.'
+  reliability:
+    status: PASS
+    notes: 'Pipeline step chain intact (bindSandbox → resolveCredentials); asLinkedStep untouched; documented git-revert rollback plan. Harness full-spine path builds without the ingest step.'
+  maintainability:
+    status: PASS
+    notes: 'Net -1665/+626 lines (removals dominate); one fewer optional tool, 6 fewer agent registrations, cogneeRecall fragment + 3 baseline copies gone. Byte-equivalence spec unmodified and passing.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Out-of-band: user manually uninstalls the global Cognee Claude Code plugin (/plugin uninstall cognee-memory@cognee + ~/.claude cleanup) — outside this repo, documented in task Out of Scope.'
+      refs: ['docs/tasks/task.63.remove-cognee-integration/task.63.remove-cognee-integration.md']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

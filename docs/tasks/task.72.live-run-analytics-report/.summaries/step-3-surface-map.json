@@ -1,0 +1,28 @@
+{
+  "step": 3,
+  "kind": "pre-develop-surface-map",
+  "generated": "2026-07-03",
+  "source": "2 Explore agents (module-existence + npm/test-runner), reused as Step 3 surface map",
+  "files": [
+    {"path": "src/mastra/evals/run-report.ts", "note": "parseRunReport@246; RunReport type@139 {meta,stable,volatile}; RUN_REPORT_SCHEMA_VERSION=3@35. stable: status,terminalReason,accepted,exitCode,pipelineMode,reviewSkip,developHalted,qaHalted,lastQaGate,developIterCount,qaCycleCount,lastCompleted,bugReportsEmitted,prBaseBranch. volatile: runId,startedAt,finishedAt,durationMs,tokenUsage,lastCommitHash,prUrl"},
+    {"path": "src/mastra/evals/e2e-report.ts", "note": "@mastra/core-free BUT exports nothing (calls main()@234). Helpers loadReports/rowFor/aggregate/loadTrend/appendTrend/fmtMs/fmtTokens/fmtPct/printScenarioTable/printAggregate/printTrend are module-private — COPY patterns, cannot import"},
+    {"path": "src/mastra/evals/live-trend.ts", "note": "MODEL TO MIRROR. @mastra/core-free (zod+node:fs). LIVE_TREND_PATH@30='docs/testing/live-trend.jsonl'; liveTrendRowSchema@32; LiveTrendRow@55; buildLiveTrendRow@58; loadLiveTrend@85; appendLiveTrendRow@98. Row fields: timestamp,scenario,variant('live'),runId,frameworkSha,accepted,terminalReason,lastQaGate,qaCycleCount,developIterCount,lastCompleted,durationMs,tokenUsage,findingsCount,prUrl"},
+    {"path": "src/mastra/evals/finding.ts", "note": "exports Finding type — NOT reused (task uses new local Anomaly type per review.1 Q2)"},
+    {"path": "src/mastra/pipeline/loops/qa-loop-check.ts", "note": "MAX_QA_CYCLES=5@9 — import as cap source of truth"},
+    {"path": "src/mastra/pipeline/loops/develop-loop-check.ts", "note": "MAX_ITER=5@9 — import as cap source of truth (imports normalizeStatus, node-only)"},
+    {"path": "scripts/e2e/dogfood-cycle.ts", "note": "analyse-step placeholder @134 (labelled task.72) prints at 136-138; uses ARCHIVE_ROOT. Replace print with live-report --scenario invocation"},
+    {"path": "scripts/e2e/dogfood-cycle-core.ts", "note": "ARCHIVE_ROOT='.e2e/archive/live'@10; archivePathFor@117; buildArchiveFilename@107 -> `${ts}.${runId}.report.json` with ts colons replaced by dashes (.replaceAll(':','-')@108). Loader glob must handle dash-substituted ISO ts"},
+    {"path": "scripts/e2e/findings-to-task-stub.ts", "note": "renderTaskStub@64; ## 2. Motivation render@109; RenderStubOptions@53 has only generatedFrom+date — --context is NET-NEW (CLI parse + option + render). Direct-run guard@192-195: process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)"},
+    {"path": "scripts/e2e/findings-to-task-stub.spec.ts", "note": "add context-render case"},
+    {"path": "src/mastra/evals/report.ts", "note": "npm run eval-report; imports @mastra/core via ../index@12 — NOT strip-types-safe; different contract (runtime store reader). Do not reuse"},
+    {"path": "package.json", "note": "test@18=node --experimental-strip-types --test 'src/**/*.spec.ts' 'scripts/**/*.spec.ts'; add live-report script near e2e-report@33. Specs auto-discovered by glob"},
+    {"path": "docs/testing/live-trend.jsonl", "note": "present, empty (tracked); .e2e/ gitignored so archives are runner-local"}
+  ],
+  "cli_guard_idiom": "if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) { main(); }  // keeps module importable by spec under --experimental-strip-types",
+  "discrepancies_vs_task_claims": [
+    "e2e-report.ts helpers are private -> copy patterns not import (task says 'reuse idioms' = consistent)",
+    "placeholder is task.72-labelled inside task.71's dogfood-cycle.ts (task doc wording 'task.71 placeholder' is imprecise; non-blocking)",
+    "--context is net-new (task already scopes as MOD)",
+    "archive filename does :->- on ISO ts"
+  ]
+}

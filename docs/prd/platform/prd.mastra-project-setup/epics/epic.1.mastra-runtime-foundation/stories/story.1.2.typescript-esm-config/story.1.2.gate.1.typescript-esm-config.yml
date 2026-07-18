@@ -1,0 +1,38 @@
+schema: 1
+story: '1.2'
+story_title: 'TypeScript & ESM configuration'
+gate: PASS
+status_reason: 'All ACs verified (exact CR3 shape, TS18003 expected result, no CommonJS, toolchain isolation). No issues found. NFRs all PASS. DoD complete.'
+reviewer: 'QA Agent'
+updated: '2026-06-01T12:50:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-15T12:50:00Z'
+
+evidence:
+  tests_reviewed: 4
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Config-only file — no auth, credentials, secrets, or executable code'
+  performance:
+    status: PASS
+    notes: 'Compile-time only (noEmit: true) — no runtime performance impact'
+  reliability:
+    status: PASS
+    notes: 'tsc --noEmit runs deterministically; TS18003 exit 2 is expected pre-1.4'
+  maintainability:
+    status: PASS
+    notes: 'Minimal exact CR3 shape; no extraneous options; self-documenting'
+
+recommendations:
+  immediate: []
+  future: []

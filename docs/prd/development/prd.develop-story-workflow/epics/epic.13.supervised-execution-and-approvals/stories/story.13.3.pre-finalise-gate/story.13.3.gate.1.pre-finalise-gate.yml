@@ -1,0 +1,56 @@
+schema: 1
+story: '13.3'
+story_title: 'pre-finalise gate (suspend before accept / DoD-comment / tracker-close)'
+gate: PASS
+status_reason: 'All 3 ACs + 4 IVs fully covered by a co-located spec (3/3) and a tsx round-trip harness (approve/deny/gate-unset); full suite 595/595 green, tsc --noEmit clean, baseline (index.ts + spine) untouched. No issues found.'
+reviewer: 'QA Engineer'
+updated: '2026-06-11T19:00:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-25T19:00:00Z'
+
+evidence:
+  tests_reviewed: 598
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3]
+    ac_gaps: []
+    iv_covered: [1, 2, 3, 4]
+    notes: 'Traceability matrix mapped 11 criteria (3 AC + 4 IV + 4 derived) — coverage full/integration/unit, 0 none, 0 partial, 0 uncertainty flags.'
+
+review_methodology:
+  adaptive_strategy: 'Direct tools (rule 1: >500 documented tests; rule 2: <5 files changed). No parallel agents.'
+  traceability: 'Caller-supplied matrix (.summaries/qa-traceability-matrix.md) — internal mapping short-circuited.'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'NFR8 honoured — suspend payload carries gate context only (gate/storyIds/prUrl/qaGate/dodSummary); structural no-secret guard test asserts no token/credential/secret/password key. No hardcoded secrets in the diff.'
+  performance:
+    status: PASS
+    notes: 'Payload builder is a pure, allocation-light function with no IO; gate branch is a single registry lookup. Inert (zero added work) when the gate is unset.'
+  reliability:
+    status: PASS
+    notes: 'Deny path proven (harness) to bail() and short-circuit the unconditional Stage-8 tracker-close — story un-accepted, tracker untouched; terminalReason=deny drives FR23 cleanup. Builder tolerates undefined optional State fields without throwing.'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors the established 13.1 registry / 13.2 primitive patterns; thorough JSDoc; co-located spec + harness. tsc --noEmit clean; no any / @ts-ignore. Boundary `as` casts match the existing 13.2 harness convention.'
+
+trace:
+  totals:
+    requirements: 7
+    full: 7
+    partial: 0
+    none: 0
+  uncovered: []
+  notes: 'AC1–AC3 + IV1–IV4 all covered. Harness round-trips (tsx) provide the integration evidence; the pure builder is unit-tested under strip-types.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'When the DoD-PR-comment hook is spine-wired (currently deterministic, not yet wired), confirm it lands downstream of this gate so the suspend still precedes it.'
+      refs: ['src/mastra/workflows/develop-story/steps/finalise-step.ts', 'src/mastra/tools/develop-story/tracker-hooks.ts']

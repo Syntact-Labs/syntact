@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "step": "5-6",
+  "subagent": "qa-traceability-mapper",
+  "status": "ok",
+  "summary": "Traceability matrix written mapping 8 criteria (AC1-3 + IV1-5) to sandbox.ts / bind-sandbox-step.ts / state.ts / sandbox.spec.ts.",
+  "artifacts": ["docs/prd/development/prd.develop-story-workflow/epics/epic.6.workspace-provisioning-multi-repo-isolation/stories/story.6.3.pluggable-per-run-sandbox/.summaries/qa-traceability-matrix.md"]
+}

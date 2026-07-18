@@ -1,0 +1,7 @@
+{
+  "step": "5-traceability-mapper",
+  "agent": "Explore",
+  "outcome": "5 Success Criteria mapped to evidence",
+  "artifact": "docs/tasks/task.88.gate-determinism-full-matrix/.summaries/qa-traceability-matrix.md",
+  "notes": "Measurement task — SCs map to study sections (§4b/§4c/§4d), trend rows, core spec (13/13), and SC4 gate outputs."
+}

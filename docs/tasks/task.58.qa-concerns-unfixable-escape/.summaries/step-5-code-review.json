@@ -1,0 +1,13 @@
+{
+  "step": "5-6",
+  "role": "qa-task-code-review",
+  "gate": "PASS",
+  "quality_score": 100,
+  "code_review_blocking": true,
+  "findings": [
+    {"id": "CR-1", "category": "bug", "severity": "low", "confidence": "low", "gated": false, "status": "fixed", "note": "escape now first-pass-only (resumeData===undefined) to survive a qa-clarifications resume"},
+    {"id": "CR-2", "category": "cleanup", "severity": "low", "confidence": "high", "gated": false, "status": "fixed", "note": "stale docblock variable name corrected"}
+  ],
+  "nfr": {"security": "PASS", "performance": "PASS", "reliability": "PASS", "maintainability": "PASS"},
+  "artifacts": ["task.58.gate.1.qa-concerns-unfixable-escape.yml", "task.58.qa.1.qa-concerns-unfixable-escape.md"]
+}

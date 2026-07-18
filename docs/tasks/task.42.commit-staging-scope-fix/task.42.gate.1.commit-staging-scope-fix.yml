@@ -1,0 +1,65 @@
+schema: 1
+task: 'task.42.commit-staging-scope-fix'
+task_title: 'Scope the develop-task commit stage to the work item'
+gate: PASS
+status_reason: 'qa-fix cycle 1 resolved TASK-42-001 (empty normalised-scope now falls back to the denylist; regression test added). Core scoping fix correct and well-tested (33/33 unit, full suite green, 10/10 harness; tsc+lint+format clean). No remaining blocking issues.'
+reviewer: 'QA Engineer (develop-task pipeline)'
+updated: '2026-06-26T10:45:00Z'
+
+top_issues:
+  - id: TASK-42-001
+    issue: 'stageChanges: when scope normalises to empty (entry == workingDir), the new-files `git add -- :(exclude)<report>` runs with no positive pathspec (matches nothing); fails loud at commit (empty-staging) rather than handling gracefully. Robustness gap in a tool whose purpose is safe staging.'
+    severity: medium
+    suggested_action: 'Guard: if normScope is empty after normalisation, fall back to the default denylist branch (git add -A -- . :(exclude)<report>). Add a unit test for the empty-normScope case.'
+    suggested_owner: dev
+    status: closed
+    fixed_date: '2026-06-26'
+
+waiver:
+  active: false
+
+quality_score: 100
+
+bug_resolution:
+  bugs_fixed: 1
+  bugs_remaining: 0
+  fix_date: '2026-06-26'
+  total_iterations: 1
+  verification_method: 'Automated tests (commit.spec.ts 33/33) + tsc + biome lint/format'
+  fix_commit: '6164254'
+
+evidence:
+  tests_reviewed: 32
+  phases_verified: '3/3 (Phase 3 live-re-run deferred to dogfood acceptance)'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: [2]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets/tokens; the NFR8 scrub path (commitAndPush/pushExisting) is untouched. New code only reads git diff output and builds pathspecs.'
+  performance:
+    status: PASS
+    notes: 'Adds two cheap git invocations (diff --name-only, diff --cached --name-only) per scoped stage; negligible vs the network push.'
+  reliability:
+    status: PASS
+    notes: 'Bidirectional guard improves reliability (loud over-scope throw, under-scope warn). The empty normalised-scope edge (TASK-42-001) is now handled — falls back to the denylist; regression test added.'
+  maintainability:
+    status: PASS
+    notes: 'normaliseScope / isWithinScope / isVendored extracted and shared; reportOutOfScopeUntracked refactored onto them. Comments explain the git pathspec deviation. Tests comprehensive.'
+
+recommendations:
+  immediate:
+    - action: 'Guard empty normalised scope → fall back to default denylist; add coverage.'
+      refs: ['src/mastra/pipeline/tools/commit.ts', 'src/mastra/pipeline/tools/commit.spec.ts']
+  future:
+    - action: 'Cross-platform trailing-separator strip in normaliseScope (pre-existing; git emits forward slashes and the pipeline runs on Linux — low priority).'
+      refs: ['src/mastra/pipeline/tools/commit.ts']
+    - action: 'Live re-run of the task.39 controlled item to confirm a coherent PR (Success Criterion 4 — deferred to dogfood acceptance).'
+      refs: []
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

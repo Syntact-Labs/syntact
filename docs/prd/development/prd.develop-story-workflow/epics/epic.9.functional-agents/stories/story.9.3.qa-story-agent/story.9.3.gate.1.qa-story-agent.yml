@@ -1,0 +1,46 @@
+schema: 1
+story: "9.3"
+story_title: "qaStoryAgent — gate result conforming to the QA gate-file schema"
+gate: CONCERNS
+status_reason: "Code complete and verified (tsc clean, 329 tests green). IV harness re-run after model-resilience + caller-side-persistence hardening: IV1 (gate persisted to canonical path + re-parses) and IV2 (no host exec) now pass reliably; only IV3 (the clarity.deterministic=false nuance) remains unverified — flash models judge it unreliably and a reasoning model (gemini-2.5-pro) is throttled at present. Decision logic is unit-tested. One residual behavioral IV → CONCERNS."
+reviewer: "QA Story Agent"
+updated: "2026-06-09T12:00:00Z"
+
+top_issues:
+  - id: "TEST-001"
+    severity: medium
+    finding: "IV3 behavioral assertion (ambiguous fixture → clarity.deterministic === false) is not reliably green: gemini-2.5-flash produces the deterministic judgement inconsistently (observed deterministic=true on the ambiguous fixture and deterministic=false on the clean fixture across runs). IV1 (canonical-path persistence) and IV2 (sandbox-only exec) now pass reliably after moving persistence caller-side (ADR 0001) and adopting jsonPromptInjection for structuring. The original transient-503 blocker is resolved by the model-fallback chain. decideGate's deterministic-flag logic is unit-tested in qa-gate-output.spec.ts."
+    suggested_action: "Verify IV3 with a reasoning model (e.g. google/gemini-2.5-pro as the agent primary) when Google pro capacity recovers; the qaStoryAgent JSDoc NOTE 3 + model-config.ts document the recommendation. No further code change expected."
+    suggested_owner: dev
+
+waiver: { active: false, reason: null, approved_by: null }
+quality_score: 90
+
+evidence:
+  tests_reviewed: 28
+  risks_identified: 1
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: "Agent holds no host node:child_process/exec — all target-repo commands route through runTestsTool/runRepoCommand (sandbox, NFR9); write surface is the gate artifact only (no tracker/commit tools, ADR 0001); no secrets in code/traces."
+  performance:
+    status: PASS
+    notes: "Pure synchronous decision logic (decideGate/calcQualityScore/serializeGateYaml); single review pass; no bottlenecks."
+  reliability:
+    status: PASS
+    notes: "Deterministic gate rule fully unit-tested across every branch incl. the deterministic flag; requestContext guards throw clearly when workingDir absent (FR21); zod schema rejects out-of-set enum/score values."
+  maintainability:
+    status: PASS
+    notes: "Pure-core / thin-tool split mirrors siblings; 28 co-located strip-types-safe tests; tsc --noEmit strict clean; additive registration leaves weatherAgent/scorers untouched (IV4)."
+
+recommendations:
+  immediate: []
+  future:
+    - action: "Re-run the IV1–IV3 harness when Gemini capacity recovers to close TEST-001"
+      refs: ["src/mastra/agents/develop-story/qa-story-agent.ts"]
+    - action: "Consolidate the duplicated clarificationSchema (9.1 review-output.ts + 9.3 qa-gate-output.ts) in the Epic 10 wiring work"
+      refs: ["src/mastra/agents/develop-story/qa-gate-output.ts", "src/mastra/agents/develop-story/review-output.ts"]

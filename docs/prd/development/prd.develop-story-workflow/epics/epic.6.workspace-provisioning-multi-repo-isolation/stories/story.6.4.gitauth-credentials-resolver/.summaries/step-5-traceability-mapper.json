@@ -1,0 +1,8 @@
+{
+  "step": "5-traceability-mapper",
+  "agent": "Explore",
+  "status": "ok",
+  "artifact": ".summaries/qa-traceability-matrix.md",
+  "summary": "Mapped 4 ACs + 5 IVs to implementing source files and co-located specs.",
+  "created": "2026-06-06"
+}

@@ -1,0 +1,78 @@
+schema: 1
+task: 'task.53.dogfood-docs-format-gate-e2e-proof'
+task_title: 'Prove consumer whole-tree format gate stays green end-to-end (dogfood docs/ coverage)'
+gate: PASS
+status_reason: 'Format-gate claim proven end-to-end: dogfood task.1 fixture flipped (PR #13) so the pipeline generates the correct gating .prettierignore byte-for-byte; live run cb1db8be (PR #14) reached success with prettier --check . green and no prose reformatted (Mode D). The three pipeline bugs found by the proof runs are fixed (bug.1-3). A finalise halt surfaced (bug.4) is the pre-existing finalise-not-accepting issue, NOT a format-gate failure, and is correctly recorded as a separate open bug.'
+reviewer: 'QA Engineer'
+updated: '2026-06-29T09:10:00Z'
+
+top_issues:
+  - id: TASK-53-BUG-1
+    issue: 'dogfood-task1-run.sh stream mode POSTed /stream without runId (400).'
+    severity: medium
+    status: closed
+    fixed_date: '2026-06-28'
+    suggested_owner: dev
+  - id: TASK-53-BUG-2
+    issue: 'review-skip-check false-negatived on every task run (genericization gap).'
+    severity: medium
+    status: closed
+    fixed_date: '2026-06-28'
+    suggested_owner: dev
+  - id: TASK-53-BUG-3
+    issue: 'Stage-8 commit message mislabelled the finalisation commit as feat: implement functionality.'
+    severity: low
+    status: closed
+    fixed_date: '2026-06-29'
+    suggested_owner: dev
+  - id: TASK-53-BUG-4
+    issue: 'Finalise halts on a task run — task body unreadable + no .gate.*.yml persisted → CONCERNS, no commit. Pre-existing finalise-not-accepting issue; orthogonal to the format gate.'
+    severity: medium
+    status: open
+    suggested_action: 'Audit the finalise agent task-body read seam and the qa-task gate-artifact write on a CONCERNS verdict.'
+    suggested_owner: dev
+
+waiver:
+  active: false
+
+quality_score: 90
+
+bug_resolution:
+  bugs_fixed: 3
+  bugs_remaining: 1
+  fix_date: '2026-06-29'
+  total_iterations: 3
+  verification_method: 'commit.spec.ts 45/45, review-skip-check.spec.ts 5/5, develop-task full-spine harness 14/14, tsc clean; live prettier --check . green on dogfood PR #14.'
+
+evidence:
+  tests_reviewed: 50
+  phases_verified: 'Proof run stages 1-7 executed (provision→create-branch→review→develop→create-pr→qa→finalise); finalise halted (bug.4).'
+  notes: 'Proof + fixture task; no syntact runtime feature shipped beyond the bug.1-3 pipeline fixes. Mode A mechanism proven in task §4a; the live run proves the pipeline generates the correct .prettierignore and stays green (Mode A) with prose untouched (Mode D).'
+  trace:
+    phases_covered: [1, 2, 3, 4, 5, 6, 7]
+    phases_with_issues: [7]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No credential/auth surface touched; commit-message change is a read-only git status + prompt assembly.'
+  performance:
+    status: PASS
+  reliability:
+    status: CONCERNS
+    notes: 'Finalise halt (bug.4) prevents a clean end-to-end completion that commits finalisation artifacts; tracked separately.'
+  maintainability:
+    status: PASS
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Fix bug.4 (finalise task-body read + qa gate-artifact persistence) then re-run for a fully clean end-to-end that commits + gates generated artifacts.'
+      refs: ['docs/tasks/task.53.dogfood-docs-format-gate-e2e-proof/task.53.bug.4.finalise-halt-task-body-and-missing-gate-artifact.md']
+    - action: 'Genericize computeReviewSkip/verifyArtifacts to match task.{id}.review.* so the review-skip arm is reachable for tasks (noted in bug.2).'
+      refs: ['src/mastra/pipeline/steps/review-skip-check-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

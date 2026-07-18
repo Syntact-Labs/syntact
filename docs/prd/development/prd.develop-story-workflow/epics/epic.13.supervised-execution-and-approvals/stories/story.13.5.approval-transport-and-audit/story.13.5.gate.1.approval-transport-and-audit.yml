@@ -1,0 +1,44 @@
+schema: 1
+story: '13.5'
+story_title: 'Approval transport + audit'
+gate: PASS
+status_reason: 'All 5 ACs + 5 IVs pass with harness/spec evidence; NFR8 no-leak verified; autonomous baseline byte-identical (Task 6); tsc clean, 625 test checks + 4 harnesses green. No issues at any severity.'
+reviewer: 'QA Engineer'
+updated: '2026-06-12T00:00:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-26T00:00:00Z'
+
+evidence:
+  tests_reviewed: 10
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5]
+    ac_gaps: []
+    iv_covered: [1, 2, 3, 4, 5]
+    iv_gaps: []
+    notes: 'Caller-supplied traceability matrix (.summaries/qa-traceability-matrix.md) — all 10 requirements mapped to code + test/harness evidence.'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'NFR8 no-secret-leak proven by harness IV4 (token absent from state/snapshot/comment/report); payload gate-context-only; no hardcoded secrets; SensitiveDataFilter unchanged.'
+  performance:
+    status: PASS
+    notes: 'Pure O(n) render helpers; transport fires only on the rare suspend pass and is non-blocking; no new hot path; callbacks absent ⇒ byte-identical baseline.'
+  reliability:
+    status: PASS
+    notes: 'FR16 non-blocking — throwing adapter still suspends (harness IV2); appendApprovalDecisions safe no-op on missing section/empty rows; marker-keyed upsert prevents duplicates.'
+  maintainability:
+    status: PASS
+    notes: 'Fully additive; strip-types-safe pure module with co-located specs (7 new + 3 new + skeleton assertion); clear JSDoc; index.ts + loop-body spine byte-identical to HEAD (Task 6).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optionally wire the on-halt onSuspend/onResolve closures into the qa-loop-body / develop-loop-body callers once Task 6 byte-identical constraint no longer applies (or via a follow-up story), so on-halt transport fires in production like the 13.3 gate does.'
+      refs: ['src/mastra/workflows/develop-story/steps/qa-loop-body-step.ts', 'src/mastra/workflows/develop-story/steps/develop-loop-body-step.ts']

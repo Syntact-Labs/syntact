@@ -1,0 +1,40 @@
+schema: 1
+story: '15.4'
+story_title: 'Task agent fragments, descriptor assembly, factory wiring & registration'
+gate: PASS
+status_reason: 'All 8 ACs implemented and verified; full suite (740) green, tsc clean, mastra build green, both workflows register. Story-path byte-equivalence proven by the instruction-templates + dev-record baselines. No blocking issues.'
+reviewer: 'QA Story Agent'
+updated: '2026-06-17T13:20:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 95
+expires: '2026-07-01T00:00:00Z'
+
+evidence:
+  tests_reviewed: 740
+  risks_identified: 1
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6, 7, 8]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'NFR8 preserved — ResumeError message neutralized but stays secret-free; no tokens/authenticated URLs in any new message. No secrets in new code. dev-record tool reads only neutral requestContext keys.'
+  performance:
+    status: PASS
+    notes: 'Pure string/instruction assembly + zod schema composition — no runtime hot path affected. Factory spine/loops reused unchanged.'
+  reliability:
+    status: PASS
+    notes: 'Every generic-layer generalization defaults to the historical story value (byte-equivalent baselines green). Additive index.ts registration; developStoryWorkflow id/handle untouched.'
+  maintainability:
+    status: PASS
+    notes: 'Single-source fragments (taskWritableSections shared by fragments + descriptor); layering preserved (no task import into pipeline/ or tools/). New strip-types-safe specs added. One documented forward item (FR9(b) resume-path requestContext seam) explicitly scoped to 15.5.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Harden the FR9(b) task write-surface on cold resume — re-publish docWritableSections/docHeadings from a durable source (resolveTaskStep sets them on the forward run only; the engine re-enters at the suspended step on resume).'
+      refs: ['src/mastra/pipelines/develop-task/resolve-task-step.ts', 'src/mastra/tools/develop-story/dev-record-tool.ts']

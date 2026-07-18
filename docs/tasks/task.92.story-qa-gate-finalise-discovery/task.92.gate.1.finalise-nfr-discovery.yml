@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.92.story-qa-gate-finalise-discovery'
+task_title: 'Ensure the story QA gate artifact is persisted and discoverable at finalise (NFR parity)'
+gate: PASS
+status_reason: 'All 3 phases verified; deterministic NFR-dimension override mirrors the task.57 ac pattern and reuses the existing checkNfrValidation. Full suite 1578/1578 green (+7 regression tests); typecheck/lint/format clean. Diff code review found 0 correctness bugs; the 1 cleanup was applied.'
+reviewer: 'QA Engineer'
+updated: '2026-07-09T13:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 19
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/crypto/secret surface. Pure line-based YAML parsing (no eval, no external input beyond the pipeline-written gate file) + a deterministic dimension override. No new attack surface.'
+  performance:
+    status: PASS
+    notes: 'Trivial parsing cost on an already-loaded gate file; the applied cleanup replaced 4 per-iteration regex compilations + full-text scans with a single global matchAll pass. No hot-path impact.'
+  reliability:
+    status: PASS
+    notes: 'Deterministic (no LLM in the NFR value). 7 regression tests lock the behaviour incl. edge cases: verdict-only gate ⇒ NEEDS_MANUAL_REVIEW, FAIL domain ⇒ FAIL (no masking), CONCERNS domain parsed. Advisory-only — acceptance stays gate-authoritative (acceptByGate).'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors the established task.57 computeAcDimension override; reuses the pre-existing checkNfrValidation (finally wired in). Thorough rationale comments; no agent-instruction churn. Net complexity reduced.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Live dogfood:cycle:story (or --kind all) confirmation of the assessed nfr advisory — deferred post-merge; the fix is fixture-driven and model-independent (proven deterministically).'
+      refs: ['src/mastra/pipeline/steps/finalise-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

@@ -1,0 +1,8 @@
+{
+  "step": "5-traceability-mapper",
+  "subagent": "Explore",
+  "task": "QA traceability matrix for task.50 success criteria",
+  "result": { "covered": 11, "partial": 0, "gap": 0, "total": 11 },
+  "artifact": "docs/tasks/task.50.code-review-blocking-default-and-rereview/.summaries/qa-traceability-matrix.md",
+  "outcome": "all success criteria covered by landed unit specs + 3 harness scenarios + typecheck/biome/grep checks"
+}

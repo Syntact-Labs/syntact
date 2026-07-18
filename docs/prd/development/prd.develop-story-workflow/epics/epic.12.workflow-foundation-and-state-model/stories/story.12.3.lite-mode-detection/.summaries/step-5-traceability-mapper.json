@@ -1,0 +1,8 @@
+{
+  "step": "5-traceability-mapper",
+  "agent": "Explore",
+  "status": "success",
+  "outcome": "Matrix written — 9 criteria mapped (6 ACs + 3 IVs) to detect-lite-mode.ts / lite-mode-inputs.ts / detect-lite-mode-step.ts and detect-lite-mode.spec.ts",
+  "artifact": "docs/prd/development/prd.develop-story-workflow/epics/epic.12.workflow-foundation-and-state-model/stories/story.12.3.lite-mode-detection/.summaries/qa-traceability-matrix.md",
+  "timestamp": "2026-06-11"
+}

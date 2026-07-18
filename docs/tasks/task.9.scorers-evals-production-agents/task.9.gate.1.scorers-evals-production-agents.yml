@@ -1,0 +1,50 @@
+schema: 1
+task: 'task.9.scorers-evals-production-agents'
+task_title: 'Scorers and evals on production pipeline agents'
+gate: PASS
+status_reason: 'All 5 phases implemented and verified — tsc --noEmit clean, 786/786 specs pass, biome lint clean. Observer-only (ADR 0001), additive registration, no agent instruction/tool/schema change. Eval harness wiring proven end-to-end via a bounded live run.'
+reviewer: 'QA Story Agent'
+updated: '2026-06-18T00:45:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 786
+  phases_verified: '5/5'
+  trace:
+    phases_covered: [1, 2, 3, 4, 5]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets committed; GOOGLE_API_KEY read from env/.env (.env not tracked). Stray runtime DB files cleaned — none leaked into git. No new attack surface (observer-only).'
+  performance:
+    status: PASS
+    notes: 'Live scorers ratio-sampled at 0.2 and non-blocking; the two new scorers are heuristic (no LLM cost). Eval/report scripts are runtime-only (manual/nightly), not per-PR.'
+  reliability:
+    status: PASS
+    notes: 'ADR 0001 observer-only — scorers never mutate pipeline state; a scorer error cannot fail an agent call (construction-time scorers, not feedback strategy). Eval runner has per-record try/catch; report degrades gracefully on missing stores.'
+  maintainability:
+    status: PASS
+    notes: 'Pure scoring/loader logic split into @mastra/core-free modules with co-located specs (strip-types-safe). README documents both commands. index.ts registration additive.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Run a larger, un-throttled `npm run eval` to record a meaningful baseline agreement number (the limit-5 run hit Gemini 503s and used reconstructed-context replay).'
+      refs: ['src/mastra/evals/run-evals.ts']
+    - action: 'Run a develop-loop harness to confirm sampled live scores persist to the store (secret-gated nightly path).'
+      refs: ['src/mastra/agents/develop-story/qa-story-agent.ts']
+    - action: 'Update the remediation-plan Status Tracker row for task.9 on landing.'
+      refs: ['docs/development/pipeline-review-remediation-plan.md']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

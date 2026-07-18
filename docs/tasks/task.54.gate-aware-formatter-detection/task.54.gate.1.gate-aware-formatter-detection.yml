@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.54.gate-aware-formatter-detection'
+task_title: 'Gate-aware formatter detection in formatGeneratedArtifacts (stop prettier-always-wins)'
+gate: PASS
+status_reason: 'Gate-aware detectFormatter implemented to spec and fully tested (16/16 spec, 1238 full suite, tsc + biome clean). The one code-review finding (medium-confidence script-precedence edge case) was addressed in-cycle; no blocking issues remain.'
+reviewer: 'QA Engineer'
+updated: '2026-06-29T13:20:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 16
+  phases_verified: '1/1 (single gate-aware refactor)'
+  trace:
+    phases_covered: [1]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No new attack surface. Config probes run through the same injected runner as the existing --version probe (no new fs/network access); strip-safe (no runtime @mastra/core import) preserved.'
+  performance:
+    status: PASS
+    notes: 'A few extra cheap probes (cat package.json, test -f ...) per format pass, short-circuited on first signal; package.json parsed once. Negligible — runs once before staging artifacts.'
+  reliability:
+    status: PASS
+    notes: 'Best-effort/non-blocking contract intact — every probe falls through to the next signal on failure/throw; malformed package.json and missing files degrade gracefully. Verified by the swallow/no-op tests.'
+  maintainability:
+    status: PASS
+    notes: 'Clear precedence ladder with documented helpers; spec extended with 6 gate-aware cases. detectFormatter remains internal (no external callers).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'If consumers commonly chain format+lint in one script, consider documenting the first-match precedence in onboarding docs.'
+      refs: ['src/mastra/pipeline/workspace/format-artifacts.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

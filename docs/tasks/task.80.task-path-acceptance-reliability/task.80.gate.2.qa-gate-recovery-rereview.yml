@@ -1,0 +1,64 @@
+schema: 1
+task: 'task.80.task-path-acceptance-reliability'
+task_title: 'Investigate + harden develop-task acceptance reliability — QA-gate recovery'
+gate: PASS
+status_reason: >-
+  Re-review after qa-fix cycle 1. The cycle-1 blocker (Option B masked by MODEL_TIER_REVIEW pinning flash) is
+  RESOLVED and verified (review resolves to deepseek-v4-pro with .env loaded). As a diagnosis-first task,
+  task.80's deliverables are complete: root-cause writeup, qa-fix recovery analysis, and a decision that was
+  landed AND re-benchmarked. The re-benchmark empirically disproved Option B for the deepseek case and
+  correctly identified the real lever (DoD-bookkeeping compliance + format:check-on-impl-report), now carried
+  to task.81 per an explicit user decision. Acceptance-parity SC1/SC2 are deferred to task.81 (not weakened —
+  reframed to match the empirical reality); acceptance stays gate-authoritative throughout.
+reviewer: 'QA Engineer (develop-task pipeline Step 5, cycle 2)'
+updated: '2026-07-06T16:05:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 92
+
+evidence:
+  tests_reviewed: 85
+  phases_verified: 'diagnosis-first — all deliverables verified'
+  trace:
+    deliverables_covered:
+      - 'root-cause writeup (diagnosis §3)'
+      - 'qa-fix recovery analysis (diagnosis §4)'
+      - 'decision + rationale, landed + re-benchmarked (diagnosis §5/§6a)'
+      - 'Option B code + env/doc surface (model-config + README + .env.example + runbook)'
+      - 'follow-up task.81 for the empirically-identified real lever'
+    deliverables_with_issues: []
+
+  re_review_context:
+    - issue: 'TASK-80-QA-1 — Option B masked by MODEL_TIER_REVIEW env/doc overrides'
+      prior_gate: CONCERNS
+      status: FIXED
+      note: 'Aligned .env, .env.example, README, runbook; modelTierIds(process.env) now resolves review=deepseek-v4-pro (commit 8917130).'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No credential/secret surface; model-tier ids are non-secret.'
+  performance:
+    status: PASS
+    notes: 'Pro review tier raises acceptance-gating cost — intended, documented, env-seam reversible. Not a defect.'
+  reliability:
+    status: PASS
+    notes: 'Option B landed correctly + empirically measured (re-benchmark). Diagnosis is now evidence-backed; the real reliability lever is scoped to task.81.'
+  maintainability:
+    status: PASS
+    notes: 'Minimal config/doc change; comprehensive diagnosis + follow-up task authored.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'task.81 — develop-agent DoD-bookkeeping compliance + format:check-on-impl-report; then a committed-SHA benchmark to close acceptance parity (SC1/SC2).'
+      refs: ['docs/tasks/task.81.develop-task-dod-bookkeeping-acceptance/task.81.develop-task-dod-bookkeeping-acceptance.md']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

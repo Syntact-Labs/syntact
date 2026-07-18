@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.32.clarification-cli-runner'
+task_title: 'Interactive CLI runner — draw the developer running the workflow into the clarification loop'
+gate: PASS
+status_reason: 'All 3 phases complete; parser pure + spec-covered (11 cases); typecheck/lint/test green (1045/1045); runner import graph resolves under tsx; additive, no breaking changes.'
+reviewer: 'QA Engineer'
+updated: '2026-06-24T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1045
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Runner passes credentialsRef as an opaque string from CLI/env; never resolves or logs secrets. Secret resolution + requestContext rebuild happen server-side in resumeDevelopStoryRun, which never snapshots credentials (NFR8). No hard-coded secrets.'
+  performance:
+    status: PASS
+    notes: 'Thin shell; resume reuses warm re-attach via resumeDevelopStoryRun (no re-clone on the happy path). No overhead added to the pipeline.'
+  reliability:
+    status: PASS
+    notes: 'Run input schema-validated before start (fail-fast); answer mapping wrapped in try/catch with an actionable message; readline closed in finally; non-clarification gate (no payload.batches) exits non-zero with guidance rather than crashing.'
+  maintainability:
+    status: PASS
+    notes: 'Only the pure parser carries logic (11 co-located spec cases, strip-safe); I/O shell is glue. printBatches reuses task.30 renderer (single render path). Usage doc covers flags + example. Imports follow scripts/ .ts-extension convention.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Dogfood the live start→suspend→answer→resume loop against a real gated repo and capture the session in pipeline-runner.md (explicitly out of CI scope per Testing Strategy).'
+      refs: ['docs/development/pipeline-runner.md']
+    - action: 'Consider a future pipeline:resume --runId entry for cross-process resume (deferred per task Out of Scope).'
+      refs: ['scripts/pipeline.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

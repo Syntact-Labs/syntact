@@ -1,0 +1,12 @@
+{
+  "step": "5-6",
+  "subagent": "qa-traceability-mapper",
+  "cycle": 1,
+  "status": "ok",
+  "matrix_path": ".summaries/qa-traceability-matrix.md",
+  "criteria_mapped": 10,
+  "fully_covered": 8,
+  "partial": 2,
+  "uncovered": 0,
+  "notes": "AC6 (factory exported, wiring deferred to 8.5) and IV4 (structural — verified via tsc/git, not unit-tested) are by-design partials. AC1-5, IV1-3 fully covered by node:test specs with fake GitHubClient."
+}

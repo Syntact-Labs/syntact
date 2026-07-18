@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.24.static-gate-structural-validator'
+task_title: 'Implement runStaticGate() — zero-token structural validator before LLM QA agent'
+gate: PASS
+status_reason: 'All 12 success criteria met; 6/6 unit tests pass under both runners; full suite 952 pass/0 fail; tsc + biome clean; zero @mastra/core imports. Two new files, no existing file touched.'
+reviewer: 'QA Engineer'
+updated: '2026-06-20T19:35:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 6
+  phases_verified: '2/2'
+  trace:
+    phases_covered: [1, 2]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No network/secrets; reads files only via existsSync/readFileSync. No auth surface. Pure function.'
+  performance:
+    status: PASS
+    notes: 'Synchronous pure function; only fs.existsSync + fs.readFileSync on small docs. Zero-token by design.'
+  reliability:
+    status: PASS
+    notes: 'False-negative is safe (LLM judge remains backstop). Rollback = single git revert; no existing file modified.'
+  maintainability:
+    status: PASS
+    notes: 'Type-strip-safe module mirroring resolve-work-item-common.ts; 6 co-located tests validate every return path against StaticGateVerdictSchema.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional: add an explicit test asserting a required heading not on the first line matches (self-documents the multiline flag). Currently covered implicitly.'
+      refs: ['src/mastra/pipeline/gates/static-gate.spec.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

@@ -1,0 +1,47 @@
+schema: 1
+story: '1.1'
+story_title: 'Dependencies, scripts & engines'
+gate: PASS
+status_reason: 'All 3 ACs and 3 IVs pass mechanical verification. No blocking issues. Expected LOW notes (zod peer dep, missing .gitignore) documented and resolved by later stories.'
+reviewer: 'QA Agent (automated pipeline)'
+updated: '2026-06-01T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+expires: '2026-06-15T00:00:00Z'
+
+evidence:
+  tests_reviewed: 0
+  risks_identified: 2
+  notes: 'No automated test runner (out of scope). Verification was mechanical per story specification.'
+  trace:
+    ac_covered: [1, 2, 3]
+    iv_covered: [1, 2, 3]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth surface. No secrets committed. package-lock.json pins dep tree.'
+  performance:
+    status: PASS
+    notes: 'N/A — no runtime code. npm install completes within normal bounds.'
+  reliability:
+    status: PASS
+    notes: 'Reproducible install verified. Clean install (rm -rf + npm install) exits 0. Second install produces zero diff in package-lock.json.'
+  maintainability:
+    status: PASS
+    notes: 'No test runner (out of scope per story). Dev Agent Record complete. File List and Change Log accurate.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Story 1.3 will add .gitignore to stop tracking node_modules/'
+      refs: ['package.json']
+    - action: 'Story 1.5 (operator verification spike) reconciles zod@4 peer dep divergence with @ai-sdk/ui-utils-v5'
+      refs: ['package.json']

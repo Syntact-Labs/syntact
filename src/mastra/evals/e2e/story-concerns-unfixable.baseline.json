@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "schema": 6,
+    "variant": "file",
+    "kind": "story-concerns-unfixable",
+    "workItemRef": "docs/epic.910.fullspine-epic/stories/story.910.1.fullspine-fixture/story.910.1.fullspine-fixture.md",
+    "frameworkSha": "f9736b46824be4478e2f6865ba6a976c71a10273"
+  },
+  "stable": {
+    "status": "success",
+    "terminalReason": "concerns-unfixable",
+    "accepted": false,
+    "exitCode": 1,
+    "pipelineMode": "lite",
+    "reviewSkip": false,
+    "developHalted": false,
+    "qaHalted": true,
+    "lastQaGate": "CONCERNS",
+    "developIterCount": 1,
+    "qaCycleCount": 1,
+    "lastCompleted": "finalise",
+    "bugReportsEmitted": 0,
+    "prBaseBranch": "feature/epic.910.fullspine-epic",
+    "stageSequence": [
+      "resolve-story",
+      "detect-lite-mode",
+      "resume-detector-gate",
+      "create-branch",
+      "review-skip-check",
+      "review-story",
+      "develop-loop-body",
+      "create-pr",
+      "qa-loop-body",
+      "finalise"
+    ]
+  },
+  "volatile": {
+    "runId": null,
+    "startedAt": "2026-07-07T18:33:06.133Z",
+    "finishedAt": "2026-07-07T18:33:19.697Z",
+    "durationMs": 13564,
+    "tokenUsage": null,
+    "lastCommitHash": null,
+    "prUrl": "",
+    "tokenUsageDetail": {
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0,
+      "calls": 8,
+      "callsWithoutUsage": 8
+    },
+    "stageEvents": [
+      {
+        "stage": "resolve-story",
+        "at": "2026-07-07T18:33:06.667Z"
+      },
+      {
+        "stage": "detect-lite-mode",
+        "at": "2026-07-07T18:33:06.668Z"
+      },
+      {
+        "stage": "resume-detector-gate",
+        "at": "2026-07-07T18:33:06.669Z"
+      },
+      {
+        "stage": "create-branch",
+        "at": "2026-07-07T18:33:08.794Z"
+      },
+      {
+        "stage": "review-skip-check",
+        "at": "2026-07-07T18:33:08.796Z"
+      },
+      {
+        "stage": "review-story",
+        "at": "2026-07-07T18:33:08.798Z"
+      },
+      {
+        "stage": "develop-loop-body",
+        "at": "2026-07-07T18:33:08.822Z",
+        "tokensTotal": 0,
+        "detail": "iter=1"
+      },
+      {
+        "stage": "create-pr",
+        "at": "2026-07-07T18:33:15.153Z"
+      },
+      {
+        "stage": "qa-loop-body",
+        "at": "2026-07-07T18:33:18.702Z",
+        "tokensTotal": 0,
+        "detail": "gate=CONCERNS cycle=1"
+      },
+      {
+        "stage": "finalise",
+        "at": "2026-07-07T18:33:18.841Z",
+        "tokensTotal": 0
+      }
+    ],
+    "modelTiers": null,
+    "gateReason": {
+      "verdict": "CONCERNS",
+      "issueCount": 1,
+      "topFindings": [
+        "The rationale for the config choice could be clearer for future readers."
+      ],
+      "severities": {
+        "low": 1
+      },
+      "cosmetic": true
+    }
+  }
+}

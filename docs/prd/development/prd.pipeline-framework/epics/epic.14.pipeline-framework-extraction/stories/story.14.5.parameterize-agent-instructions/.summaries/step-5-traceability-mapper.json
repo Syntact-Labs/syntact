@@ -1,0 +1,7 @@
+{
+  "subagent": "qa-traceability-mapper",
+  "step": "5-6",
+  "status": "ok",
+  "outputs": { "matrix": ".summaries/qa-traceability-matrix.md", "acs_mapped": 9, "tasks_mapped": 6 },
+  "notes": "Standard mode; 3 ACs + IV1-3 + 6 tasks mapped to specs/harnesses for QA traceability."
+}

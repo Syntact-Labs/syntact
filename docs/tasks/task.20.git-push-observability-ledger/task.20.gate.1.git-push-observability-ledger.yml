@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.20.git-push-observability-ledger'
+task_title: 'Per-stage git/push observability ledger for the develop pipeline'
+gate: PASS
+status_reason: 'All 8 success criteria met. Additive observability only — no git-behaviour change; develop-story byte-equivalence preserved and asserted. Tests/tsc/lint/harness all green.'
+reviewer: 'QA Engineer'
+updated: '2026-06-20T12:40:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 9
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets or tokens touched. Helpers operate on report markdown only; commit hashes/pushed flags/excluded paths are non-sensitive metadata already returned by existing helpers. SensitiveDataFilter surface unchanged.'
+  performance:
+    status: PASS
+    notes: 'Two cheap string-append writes per intermediate push (idempotent dedupe guard). No new git operations or network calls. Negligible cost on the existing push path.'
+  reliability:
+    status: PASS
+    notes: 'Helpers no-op gracefully (missing reportPath guarded; empty paths return early; idempotent re-append is resume-safe). Ledger sections invisible to assertReportFinalised — completion gate unaffected (asserted). Rollback is a clean revert (isolated, side-effect-free on git behaviour).'
+  maintainability:
+    status: PASS
+    notes: 'New helpers reuse the existing appendToSection + injectable read/write seams and mirror the appendStageTransition idiom. Module stays node:-builtins-only (strip-types-safe). Thorough doc comments + canonical heading strings shared across helper/tests.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'If per-stage push telemetry is later wanted in the Mastra run record beyond create-pr/qa-loop, consider the deferred optional pipeline-state fields (currently skipped — report is the durable channel).'
+      refs: ['src/mastra/pipeline/state/pipeline-state.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

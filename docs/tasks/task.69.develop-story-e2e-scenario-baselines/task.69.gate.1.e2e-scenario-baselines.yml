@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.69.develop-story-e2e-scenario-baselines'
+task_title: 'develop-story e2e scenario baselines'
+gate: PASS
+status_reason: 'All 4 implementation phases verified and all 5 success criteria met; typecheck/lint/test(1352)/harness(58)/e2e --check(17) green and deterministic. Code review found no blocking bugs; the one confidence-medium robustness finding was applied in-cycle.'
+reviewer: 'QA Engineer'
+updated: '2026-07-02T14:35:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1352
+  phases_verified: 4/4
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Test-only fixture/eval code; no secrets, auth, or crypto touched. Fixture uses a hermetic fake token env var (pre-existing).'
+  performance:
+    status: PASS
+    notes: 'Deterministic zero-token stubbed runner. New scenarios add wall-clock (qa-fix churn scenarios ~46s each) but run only in the nightly e2e job; no runtime-path impact.'
+  reliability:
+    status: PASS
+    notes: 'Suspend-point asserted before each resume; RESUME_ITER_CAP=10 backstop; bug-report count read from the durable origin (clean-independent); e2e --check green across 2 full runs (deterministic).'
+  maintainability:
+    status: PASS
+    notes: 'Additive-only: reuses existing Scenario/FixtureBinding/RunReport seams; FIELD_SEVERITY is compile-time exhaustive so a future stable field cannot be silently skipped.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional: make RunReport.stable.bugReportsEmitted `.optional()` if true v1 back-compat is ever wanted (currently required by deliberate schema-v2 bump + baseline regen).'
+      refs: ['src/mastra/evals/run-report.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

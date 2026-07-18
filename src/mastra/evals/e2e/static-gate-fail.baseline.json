@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "schema": 6,
+    "variant": "file",
+    "kind": "static-gate-fail",
+    "workItemRef": "docs/tasks/task.900.fullspine-fixture/task.900.fullspine-fixture.md",
+    "frameworkSha": "f9736b46824be4478e2f6865ba6a976c71a10273"
+  },
+  "stable": {
+    "status": "success",
+    "terminalReason": "non-acceptance",
+    "accepted": false,
+    "exitCode": 1,
+    "pipelineMode": "lite",
+    "reviewSkip": false,
+    "developHalted": false,
+    "qaHalted": true,
+    "lastQaGate": "FAIL",
+    "developIterCount": 1,
+    "qaCycleCount": 1,
+    "lastCompleted": "finalise",
+    "bugReportsEmitted": null,
+    "prBaseBranch": "develop",
+    "stageSequence": [
+      "resolve-task",
+      "detect-lite-mode",
+      "resume-detector-gate",
+      "create-branch",
+      "review-skip-check",
+      "review-task",
+      "develop-loop-body",
+      "create-pr",
+      "qa-loop-body",
+      "finalise"
+    ]
+  },
+  "volatile": {
+    "runId": null,
+    "startedAt": "2026-07-07T18:27:40.979Z",
+    "finishedAt": "2026-07-07T18:27:52.658Z",
+    "durationMs": 11679,
+    "tokenUsage": null,
+    "lastCommitHash": null,
+    "prUrl": "",
+    "tokenUsageDetail": {
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0,
+      "calls": 6,
+      "callsWithoutUsage": 6
+    },
+    "stageEvents": [
+      {
+        "stage": "resolve-task",
+        "at": "2026-07-07T18:27:41.658Z"
+      },
+      {
+        "stage": "detect-lite-mode",
+        "at": "2026-07-07T18:27:41.660Z"
+      },
+      {
+        "stage": "resume-detector-gate",
+        "at": "2026-07-07T18:27:41.662Z"
+      },
+      {
+        "stage": "create-branch",
+        "at": "2026-07-07T18:27:42.812Z"
+      },
+      {
+        "stage": "review-skip-check",
+        "at": "2026-07-07T18:27:42.814Z"
+      },
+      {
+        "stage": "review-task",
+        "at": "2026-07-07T18:27:42.817Z"
+      },
+      {
+        "stage": "develop-loop-body",
+        "at": "2026-07-07T18:27:42.849Z",
+        "tokensTotal": 0,
+        "detail": "iter=1"
+      },
+      {
+        "stage": "create-pr",
+        "at": "2026-07-07T18:27:52.293Z"
+      },
+      {
+        "stage": "qa-loop-body",
+        "at": "2026-07-07T18:27:52.298Z",
+        "tokensTotal": 0,
+        "detail": "gate=FAIL cycle=1"
+      },
+      {
+        "stage": "finalise",
+        "at": "2026-07-07T18:27:52.638Z",
+        "tokensTotal": 0
+      }
+    ],
+    "modelTiers": null,
+    "gateReason": null
+  }
+}

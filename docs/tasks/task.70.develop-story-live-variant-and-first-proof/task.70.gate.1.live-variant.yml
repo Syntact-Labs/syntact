@@ -1,0 +1,53 @@
+schema: 1
+task: 'task.70.develop-story-live-variant-and-first-proof'
+task_title: 'develop-story live variant (--kind story) + first live-accept proof machinery'
+gate: PASS
+status_reason: 'All code deliverables (kind-aware live runner, prBaseBranch schema v3, story Invariant 4, opt-in CI job, epic+story teardown) implemented, tested, and independently code-reviewed (0 bugs). Full suite green: npm test 1358/1358, typecheck, lint, e2e:file --check 17/17. Success Criterion 5 (first real-token live RUN) is deferred by design — opt-in/manual per the task scope, not a QA gap.'
+reviewer: 'QA Engineer'
+updated: '2026-07-02T19:30:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 1363
+  phases_verified: '3/3 (Phase 3 live RUN deferred by design — opt-in)'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No new secret surface. Teardown reuses the existing authed-URL-never-echoed pattern (stdio: pipe + redacted catch); e2e-live-story job maps GOOGLE_API_KEY + CRED_GAMAROFF_GIT_TOKEN identically to the task job, never echoed. @mastra/core-free eval modules preserved.'
+  performance:
+    status: PASS
+    notes: 'N/A — additive test-tooling change. Live runner has env-overridable duration/token budget ceilings (structural gate). No hot-path impact.'
+  reliability:
+    status: PASS
+    notes: 'Teardown finally stays non-throwing across BOTH branch deletions (each deleteRemoteBranch individually guarded). branchesFromState dedups + filters undefined. Structural diff tolerant to F5 QA-judge non-determinism.'
+  maintainability:
+    status: PASS
+    notes: 'Additive, well-commented, follows repo conventions (ESM, named exports, kebab-case). buildInput non-importability documented inline. 17 baselines regenerated deterministically. 5 targeted Invariant-4 unit tests + prBaseBranch coverage added.'
+
+code_review:
+  bugs: 0
+  cleanups: 1
+  blocking_findings: 0
+  note: 'Independent adversarial diff review (Step 3b) found 0 correctness bugs. 1 low/low advisory cleanup (empty `--file=` fallback) — APPLIED this cycle (parseArgs now treats empty inline as absent). code_review_blocking=true, but no high-confidence bug ⇒ gate unaffected.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Execute the first real-token live-accept RUN (Success Criterion 5) via the nightly/manual e2e-live-story job (RUN_E2E_LIVE=true) and record the run id + RunReport in the task doc completion notes.'
+      refs: ['.github/workflows/e2e-live.yml', 'scripts/e2e/run-e2e-live.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: CONDITIONAL
+  conditions:
+    - 'Opt-in live story job stays gated behind RUN_E2E_LIVE (inert until enabled) — capture the first live proof before relying on the story live path in CI.'

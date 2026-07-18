@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.12.agent-tooling-hardening'
+task_title: 'Agent tooling hardening — protected-paths guard hook, new-mastra-component skill, agent-agnostic creds-security-review'
+gate: PASS
+status_reason: 'All four phases verified; additive, no application code touched. tsc/build clean, 661 tests green, guard-hook exit-code matrix passes, scaffold round-trip compiles + spec runs green, reviewer is discoverable and frontmatter-free (already surfaced the task.13 finding). One LOW cosmetic doc-wording nit only.'
+reviewer: 'QA Engineer'
+updated: '2026-06-14T14:25:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 661
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Net security improvement: guard hook hard-blocks edits to .env/.env.* and generated runtime dirs (.mastra/, src/mastra/public/) via PreToolUse; reviewer adds a focused read-only credential-leakage audit. Guard hook itself does not handle secrets — it only path-matches stdin payloads. No new attack surface; no secrets in any added file (verified .env.example allow-listed).'
+  performance:
+    status: PASS
+    notes: 'No runtime/application code changed. Guard hook is a per-edit-tool-call shell+node path check (negligible latency); only fires on Edit|Write|MultiEdit|NotebookEdit.'
+  reliability:
+    status: PASS
+    notes: 'Guard fails open on non-file/unparsable payloads (exit 0) so it cannot block unrelated tools. Fully additive and reversible — rollback is removing the PreToolUse block or deleting the script. Existing PreCompact/Stop hooks and enabledPlugins preserved; settings.json valid JSON.'
+  maintainability:
+    status: PASS
+    notes: 'Agent-agnostic layout documented in docs/development/agent-tooling.md and AGENTS.md; neutral *.prompt.md source-of-truth + thin per-harness adapter idiom followed. Scaffold skill reduces convention drift for future components. Naming follows DOTS convention.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Tighten AGENTS.md wording: "Two of the last two rules above are also enforced…" reads awkwardly — reword to "The last two rules above are also enforced for Claude Code by a PreToolUse guard hook". Cosmetic, non-blocking.'
+      refs: ['AGENTS.md']
+    - action: 'Credential-log scrubbing finding surfaced by the creds-security-review run (with-retry.ts:52 logs errMsg unscrubbed) is already filed as task.13 (#172) — track to closure separately.'
+      refs: ['src/mastra/tools/develop-story/with-retry.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

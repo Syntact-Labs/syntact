@@ -1,0 +1,64 @@
+schema: 1
+task: 'task.79.scorer-run-correlation'
+task_title: 'Run-correlate observer scorer scores'
+gate: PASS
+status_reason: >-
+  All three approach steps implemented and verified; QA cycle 1 found and fixed a per-scenario scoping
+  issue and a pre-existing NUL-byte hazard. 130/130 evals specs pass; tsc/lint/format clean; --json valid.
+reviewer: 'QA Engineer'
+updated: '2026-07-06T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 14
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: >-
+      Server-only change (evals CLI + pipeline steps); no client bundle, no secrets, no auth surface.
+      resourceId is the internal pipeline runId (a UUID), not sensitive.
+  performance:
+    status: PASS
+    notes: >-
+      Additive and pure. Per-scenario scorer aggregation is O(rows) over already-loaded data; no new I/O
+      beyond the existing single scorer-store SELECT (now selects one extra column).
+  reliability:
+    status: PASS
+    notes: >-
+      Reader stays tolerant (readScorerRows returns [] on missing DB/table/column). Legacy/empty/unmapped
+      resourceId rows degrade to the global bucket (SC3) — verified by specs. memory option with no Memory
+      store only warns, never throws (confirmed at @mastra/core 1.45.0 source).
+  maintainability:
+    status: PASS
+    notes: >-
+      Well-documented; pure-core vs I/O split preserved; duplication removed via shared statsFromScores.
+      Removed 4 NUL bytes that made scorer-aggregate.ts git-binary (now clean UTF-8 text).
+
+recommendations:
+  immediate: []
+  future:
+    - action: >-
+        SC1 live confirmation — run a LIVE dogfood story with scorer sampling forced to 1.0 and assert a
+        persisted mastra_scorers.resourceId equals the pipeline runId. Mechanism already verified at
+        @mastra/core source level; this is a confirmation, not a de-risking, step (task §8).
+      refs: ['docs/tasks/task.79.scorer-run-correlation/task.79.scorer-run-correlation.md']
+    - action: >-
+        Optional — add `*.ts text` to .gitattributes so a stray NUL never silently makes a source file
+        git-binary again.
+      refs: ['.gitattributes']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

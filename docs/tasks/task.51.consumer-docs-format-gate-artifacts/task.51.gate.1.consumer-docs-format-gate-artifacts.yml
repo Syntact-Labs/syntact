@@ -1,0 +1,97 @@
+schema: 1
+task: 'task.51.consumer-docs-format-gate-artifacts'
+task_title: 'Keep pipeline-generated docs artifacts out of consumer format gates'
+gate: PASS
+gate_kind: post-merge-verification
+gated_the_merge: false
+verification_note: >-
+  task.51 shipped in PR #279 WITHOUT a live develop-task QA loop — no pre-merge gate ran. This file is
+  NOT a reconstruction of a gate that never happened. It records a real POST-MERGE verification executed
+  on 2026-06-28 against the merged code on branch feature/task.51.review: the commands below were run and
+  their actual results are recorded. The PASS reflects those real runs, not the DoD's prior claims. It
+  did not and cannot gate the merge — the code was already in develop.
+status_reason: >-
+  Real post-merge checks all green: full unit 1228/1228, targeted format-artifacts spec 10/10, tsc
+  --noEmit clean, Biome lint clean on all 5 changed files, and an adversarial read of the helper + 3
+  call sites found no new correctness bugs. Two pre-identified low-severity residuals remain (routed to
+  task.53 / task.54) — neither blocks.
+reviewer: 'Claude (post-merge verification — real test/lint/typecheck run + manual diff review)'
+verified: '2026-06-28T00:00:00Z'
+
+commands_run:
+  - cmd: 'node --experimental-strip-types --test src/mastra/pipeline/workspace/format-artifacts.spec.ts'
+    result: 'pass 10 / fail 0'
+  - cmd: 'npm test'
+    result: 'tests 1228 / suites 79 / pass 1228 / fail 0 (duration ~131s)'
+  - cmd: 'npm run typecheck   (tsc --noEmit)'
+    result: 'exit 0 — clean'
+  - cmd: 'biome lint <helper + spec + 3 call sites>'
+    result: 'Checked 5 files — no fixes, clean'
+
+top_issues:
+  - id: TEST-001
+    severity: low
+    finding: >-
+      Success Criterion #1 (consumer whole-tree gate green end-to-end, no per-repo ignore) is still
+      unproven LIVE — the unit suite exercises the helper in isolation, but no consumer whose gate
+      covers docs/ has run a full pipeline cycle. The dogfood repo still excludes docs/.
+    suggested_action: 'Flip the dogfood task.1 fixture to cover docs/ and prove a full run stays green.'
+    refs: ['docs/tasks/task.53.dogfood-docs-format-gate-e2e-proof/task.53.dogfood-docs-format-gate-e2e-proof.md']
+  - id: REL-1
+    severity: low
+    finding: >-
+      detectFormatter() prefers prettier on binary presence, even for a biome-gated consumer with
+      transitive prettier — latent reintroduction of the failure mode. Confirmed by reading the code,
+      not just inherited from the DoD.
+    suggested_action: 'Make formatter detection gate-aware.'
+    refs: ['docs/tasks/task.54.gate-aware-formatter-detection/task.54.gate-aware-formatter-detection.md']
+
+waiver:
+  active: false
+  reason: null
+  approved_by: null
+
+quality_score: 90
+
+evidence:
+  tests_passed: 1228
+  tests_failed: 0
+  targeted_spec: '10/10 (format-artifacts.spec.ts)'
+  typecheck: 'clean'
+  lint: 'clean (5 files)'
+  diff_review: 'manual adversarial read of format-artifacts.ts + create-pr-step/commit-step/qa-loop-body-step call sites — 0 new bugs'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: >-
+      Verified by reading the code: command execution only via the injected runner (the call sites pass
+      runRepoCommand(sandbox, …), the NFR9 seam — never host child_process); artifact paths come from a
+      readdir of the work-item dir and are passed as argv (no shell); the binary is the repo's own
+      node_modules/.bin/{prettier,biome}; scope is workItemDirAbs only — never the whole tree / never the
+      repo's format script. No credential surface.
+  performance:
+    status: PASS
+    notes: 'One invocation per commit seam over the work-item''s enumerated artifacts; fast no-op paths when no sandbox / no artifacts / no formatter.'
+  reliability:
+    status: PASS
+    notes: >-
+      Best-effort + non-blocking confirmed by the spec: no sandbox / no formatter / non-zero exit /
+      thrown error all no-op (4 dedicated tests pass). Strip-types-safe — the spec runs under
+      --experimental-strip-types (injected runner, node:* only, no @mastra/core runtime import).
+  maintainability:
+    status: PASS
+    notes: 'Mirrors gates/run-lint.ts + gates/test-runner-gate.ts injected-runner pattern; isGeneratedArtifact centralises the artifact-type set; three call sites share one contract.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Prove SC#1 end-to-end against a docs/-covering consumer gate.'
+      refs: ['docs/tasks/task.53.dogfood-docs-format-gate-e2e-proof/task.53.dogfood-docs-format-gate-e2e-proof.md']
+    - action: 'Gate-aware formatter detection (stop prettier-always-wins).'
+      refs: ['docs/tasks/task.54.gate-aware-formatter-detection/task.54.gate-aware-formatter-detection.md']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

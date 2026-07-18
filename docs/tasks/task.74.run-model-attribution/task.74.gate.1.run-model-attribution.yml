@@ -1,0 +1,71 @@
+schema: 1
+task: 'task.74.run-model-attribution'
+task_title: 'Model attribution for live e2e runs — RunReport v5 modelTiers + live-report byModel breakdown'
+gate: PASS
+status_reason: 'All 5 success criteria met; gates green (typecheck, lint, 112 new-module specs + 146 eval/e2e specs, e2e:file --check PASSED, 17 baselines→v5). Independent adversarial diff review found zero bugs and verified the secret-safety + back-compat claims end-to-end. Three advisory cleanups only.'
+reviewer: 'QA Engineer'
+updated: '2026-07-03T15:30:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 258
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+  success_criteria:
+    - id: SC1
+      desc: 'RunReport records effective per-tier config (4 tiers, id strings, no secrets); archive + trend carry primaries'
+      status: PASS
+      refs: ['scripts/e2e/run-e2e-live.ts', 'src/mastra/evals/run-report.ts', 'src/mastra/agents/model-config.spec.ts']
+    - id: SC2
+      desc: 'live-report groups aggregates per model config; pre-v5 rows in explicit unknown bucket (skip-none, crash-none)'
+      status: PASS
+      refs: ['src/mastra/evals/live-report.ts', 'src/mastra/evals/live-report.spec.ts']
+    - id: SC3
+      desc: 'Anomaly output names the model config of the offending run'
+      status: PASS
+      refs: ['src/mastra/evals/live-report.ts']
+    - id: SC4
+      desc: 'Pre-v5 archives/trend rows still parse; e2e:file --check green; suite green; strip-types-safe'
+      status: PASS
+      refs: ['src/mastra/evals/run-report.spec.ts', 'src/mastra/evals/live-trend.spec.ts']
+    - id: SC5
+      desc: 'Runbook manual model log retired for the automatic breakdown'
+      status: PASS
+      refs: ['docs/runbooks/live-e2e-dogfood-run.md']
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Secret-safety is the design centerpiece and was independently verified end-to-end: modelTierIds() reads only pre-gateway id strings (committed defaults + MODEL_TIER_*/STRUCTURED_OUTPUT_MODEL overrides), never the gateway mappers or resolved MastraModelConfig object; canonicalModelId extracts only .model/.modelId strings. Spec asserts no SECRET/apiKey/url in output even with all gateway keys set.'
+  performance:
+    status: PASS
+    notes: 'Pure in-memory O(n) aggregation over already-loaded rows; modelTierIds() resolved once per run at start. No new I/O in hot paths.'
+  reliability:
+    status: PASS
+    notes: 'Additive .optional().nullable() preserves pre-v5 parsing (schema not pinned); projectModelTiers returns null for absent/partial tiers (fail-safe to unknown bucket, no crash); dedupe backfill guarded and archive-wins preserved.'
+  maintainability:
+    status: PASS
+    notes: 'Shared aggregateCore avoids math duplication across scenario/model aggregates; version-history comment added; 112 new-module specs. Three advisory cleanups noted (non-blocking).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Extract a generic groupBy<K>(rows, keyFn) helper shared by groupByScenario and groupByFingerprint (near-identical Map-grouping logic).'
+      refs: ['src/mastra/evals/live-report.ts']
+    - action: 'Optional: sort each scenario group once and pass pre-sorted rows into aggregateCore to avoid re-sorting per fingerprint sub-group (negligible at current volumes).'
+      refs: ['src/mastra/evals/live-report.ts']
+    - action: 'Optional: note the dual meaning of the "unknown" token (canonicalModelId sentinel vs null-modelTiers bucket) if the object branch ever becomes reachable.'
+      refs: ['src/mastra/agents/model-config.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

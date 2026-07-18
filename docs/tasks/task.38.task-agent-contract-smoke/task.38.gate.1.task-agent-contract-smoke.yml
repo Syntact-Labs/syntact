@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.38.task-agent-contract-smoke'
+task_title: 'Live agent-contract smoke for the develop-task agents'
+gate: PASS
+status_reason: 'Additive, opt-in smoke tooling. All 3 phases verified, 9/9 success criteria met, full suite 1119/1119 passing (no regressions), typecheck/lint/format clean, live smoke 6/6 agents PASS first-shot on the configured DeepSeek tier. No correctness bugs in the diff review.'
+reviewer: 'QA Engineer'
+updated: '2026-06-25T19:30:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1119
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets hardcoded — reads env only (GOOGLE_API_KEY/OPENMODEL_API_KEY etc. referenced by name in config-check messages, never values). Writes only to an isolated mkdtempSync temp dir, torn down in finally; repoRoot throws rather than defaulting to process.cwd(), so no risk of mutating the real checkout.'
+  performance:
+    status: PASS
+    notes: 'One short generation per agent (≤6 model calls core; +5 with --helpers); no repo/clone/PR/tracker provisioning. Guard makes a bare invocation spend zero tokens.'
+  reliability:
+    status: PASS
+    notes: 'Guard-first cost safety; pre-flight config check reports CONFIG ERROR + exit 2 before spending on a missing credential (never a false FAIL); working dir torn down in finally; reuses the production 3×-retry + extractJsonObject fence-fallback path; non-zero exit on any FAIL.'
+  maintainability:
+    status: PASS
+    notes: 'Reuses the production generateStructured path (no re-implemented parsing); imports each {agent, schema} pair from one module per agent so a schema rename breaks at author time; mirrors each real step generate options; thorough header + inline docs; clean tsc/biome.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional second tier-matrix run with MODEL_TIER_* pointed at the Gemini default (current configured tier is DeepSeek) to record cross-tier parity — on-demand, not blocking.'
+      refs: ['scripts/agent-contract-smoke.ts']
+    - action: 'When task.40 lands, add qaCodeReviewAgent as the 7th CORE (review-tier) check (task.40 Phase 4 owns this edit).'
+      refs: ['scripts/agent-contract-smoke.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

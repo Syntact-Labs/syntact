@@ -1,0 +1,50 @@
+schema: 1
+task: 'task.105.in-run-cost-controls-metric-contract'
+task_title: 'In-run cost/rate controls & observability metric contract'
+gate: PASS
+status_reason: 'All 14 success criteria met; 3/3 phases verified; 38 unit + 24 harness + 146 ripple tests pass; typecheck + lint clean. Adversarial diff review found zero correctness bugs — only two LOW advisory cleanups. Additive + inert-by-default, no breaking changes.'
+reviewer: 'QA Engineer'
+updated: '2026-07-13T14:30:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 62
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+  success_criteria_covered: 14
+  success_criteria_met: 14
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets; env-read only (PIPELINE_MAX_*) via a pure resolver; no new attack surface; SensitiveDataFilter/observability wiring unchanged. Malformed env is treated as unset, never a crash.'
+  performance:
+    status: PASS
+    notes: 'Budget check is O(1) per checkpoint — reads the already-maintained running total; no new accounting or provider calls. Inert (uncapped) by default, so default-path cost is unchanged.'
+  reliability:
+    status: PASS
+    notes: 'Budget kill is a clean, non-interactive INCONCLUSIVE terminal (task.96 infra-error-class preserve-return; never suspends). Resume-safe: ceiling captured once in durable state.runBudget, elapsed derived from durable state.startedAt. Rollback = raise/unset env (no code deploy). budget-exceeded kept out of NON_ACCEPT_TERMINAL_REASONS so accept-rate/regression trends are unpolluted.'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors the established infra-error terminal + enum-sync pattern exactly; pure/zero-import predicate is strip-types-safe and unit-tested; enum-sync drift guard extended. Minor: the ~30-line checkpoint block is duplicated across the two loop bodies (CR-1, advisory) — an intentional mirror of the existing per-loop cap-check style; recorded as a future extraction.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'CR-1 (advisory) — extract the duplicated budget-check block shared by develop-loop-body-step and qa-loop-body-step into a small shared helper, leaving each loop to supply only its terminal output shape.'
+      refs: ['src/mastra/pipeline/loops/develop-loop-body-step.ts', 'src/mastra/pipeline/loops/qa-loop-body-step.ts']
+    - action: 'CR-2 (advisory) — in parsePositiveIntEnv, drop the redundant `Number.isFinite(n) &&` term (Number.isInteger already excludes NaN/±Infinity).'
+      refs: ['src/mastra/pipeline/agents/usage-accounting.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

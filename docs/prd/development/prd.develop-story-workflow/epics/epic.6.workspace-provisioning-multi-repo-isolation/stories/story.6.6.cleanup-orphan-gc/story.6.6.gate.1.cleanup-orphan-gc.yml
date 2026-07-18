@@ -1,0 +1,51 @@
+schema: 1
+story: "6.6"
+story_title: "Working-dir / sandbox cleanup + orphan GC"
+gate: PASS
+status_reason: "All 4 ACs and IV1–IV7 fully covered by 11 passing node:test cases; tsc clean; index.ts unchanged. Secret-free, best-effort, scope-guarded design with full DI coverage."
+reviewer: "QA Engineer (qa-story, develop-story pipeline)"
+updated: "2026-06-06T22:30:00Z"
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: "2026-06-20T22:30:00Z"
+
+review_methodology: "Adaptive strategy: direct tools (story is 3 source files, well-tested — parallel agents not justified). Caller-supplied traceability matrix consumed."
+
+evidence:
+  tests_reviewed: 11
+  tests_total_suite: 61
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+    iv_covered: ["IV1", "IV2", "IV3", "IV4", "IV5", "IV6", "IV7"]
+    iv_gaps: []
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: "Secret-free teardown logging (spec asserts no token-like material in warnings); no credential read or stored (NFR8). Sweeper scope guard rejects path escape — snapshot store structurally unreachable."
+  performance:
+    status: PASS
+    notes: "Pure side-effect-free predicate; sweeper enumerates only direct children of workspaceRoot. now is injected (no Date.now()), keeping the module deterministic."
+  reliability:
+    status: PASS
+    notes: "cleanupRun is best-effort — destroy()/rm failures warn and never throw, so a lifecycle callback can't crash teardown. rm({force:true}) is idempotent; isActive guard prevents sweeping a live run."
+  maintainability:
+    status: PASS
+    notes: "Entire module node:test-covered via DI (no tsc-only step). TerminalReason intentionally duplicated between cleanup.ts and state.ts (no relative import to stay node:test-runnable); documented in both files, tsc-guarded on the assembly epic's wiring."
+
+observations:
+  # Informational only — not gating.
+  - note: "TerminalReason enum duplicated in cleanup.ts and state.ts by design (node:test-runnable constraint). Documented + tsc-caught on drift. No action required this story."
+    severity: low
+
+recommendations:
+  immediate: []
+  future:
+    - action: "Epic 12 wires createCleanupHooks into createWorkflow(onFinish/onError) and schedules sweepOrphans; Epics 12/13 write state.terminalReason (deny/abort vs halt). Out of scope here."
+      refs: ["src/mastra/workspace/develop-story/cleanup.ts"]

@@ -1,0 +1,53 @@
+schema: 1
+task: 'task.123.durable-storage-backend-observability-retention'
+task_title: 'Durable storage backend + observability retention'
+gate: PASS
+status_reason: 'Cycle-1 CONCERNS resolved: prune-storage.ts now passes bounded PruneOptions (accurate cron model, --drain has teeth; live-verified against Docker Postgres) and resolveRetention rejects non-object JSON (new spec). No regressions — full suite 1857/0/2-skip; typecheck 0; lint clean.'
+reviewer: 'QA Engineer'
+updated: '2026-07-17T14:45:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 23
+  phases_verified: 4/4
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Connection string + retention read from env (not hardcoded); no secret logging; fail-fast on missing postgres URL.'
+  performance:
+    status: PASS
+    notes: 'Lazy Postgres construction; prune bounded/batched/resumable (now with per-pass caps); local hot path unchanged.'
+  reliability:
+    status: PASS
+    notes: 'Fail-fast on missing URL + invalid/non-object retention JSON; instant env rollback; prune skips-and-continues; prune-storage closes the pool in finally.'
+  maintainability:
+    status: PASS
+    notes: 'Cycle-1 dead --drain loop resolved (bounded PruneOptions passed) + docs corrected; retention shape guard added; test pools closed. Additive seam mirrors the sandbox provider pattern.'
+
+bug_resolution:
+  bugs_fixed: 2
+  bugs_remaining: 0
+  fix_date: '2026-07-17'
+  total_iterations: 1
+  verification_method: 'Unit specs (21/21 storage-backend + full suite 1857/0) + live Docker-Postgres prune-storage smoke (seeded 3 aged threads -> deleted=3)'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optionally add a gated live prune-storage --drain integration test (multi-batch) if a larger observability retention SLA is later required.'
+      refs: ['scripts/prune-storage.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

@@ -1,0 +1,43 @@
+schema: 1
+story: "10.1"
+story_title: "Linear .then() wiring of Phase -1 → Phase 0 → stages 1→8"
+gate: PASS
+status_reason: "Linear .then() spine wired and registered additively; tsc --noEmit clean (IV3), 441/441 tests pass (IV2), mastra build green. IV1 (live fixture run) and IV4 (Studio visual render) are manual/integration checks per the story and remain to be confirmed in a live environment."
+reviewer: "QA (develop-story pipeline)"
+updated: "2026-06-10T05:20:00Z"
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 90
+
+evidence:
+  tests_reviewed: 441
+  risks_identified: 0
+  trace:
+    ac_covered: ["main", "IV2", "IV3", "IV4 (build-validated)"]
+    ac_gaps: ["IV1 (happy-path fixture run — manual/integration, deferred)"]
+  notes: "Traceability matrix: .summaries/qa-traceability-matrix.md (21 ACs mapped). Reasoning-stage / workflow / step files cannot carry .spec.ts under the node --experimental-strip-types runner (project memory: test-runner-strip-types-constraints) — verified by tsc --noEmit; all strip-types-testable logic (state schema, resolveStoryRef, deriveStoryBranch, decideLiteMode) is covered by develop-story-workflow.spec.ts."
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: "No hardcoded secrets. Per-run gitCredential read from requestContext (never re-resolved or persisted — NFR8 preserved by reusing commit.ts helpers). Tracker hooks non-blocking (FR16). No agent is given commit/tracker tools (ADR 0001)."
+  performance:
+    status: PASS
+    notes: "Additive registration of one workflow; zero impact on weatherAgent/scorers (IV2). No hot-path changes."
+  reliability:
+    status: PASS
+    notes: "Discriminated-union {ok} outcomes throughout; HALT stages (review/develop/finalise) write terminalReason='halt'; onFinish/onError cleanup hooks classify terminal outcome (preserve on HALT/suspend, cleanup on success/deny-abort). rematerializeGateStep first (FR12a resume guard). Every stage re-roots via repoRoot(requestContext) (FR21)."
+  maintainability:
+    status: PASS
+    notes: "tsc --noEmit clean; named exports, kebab-case, no extensioned relative imports (coding-standards). Two deliberate, documented decisions: (1) deterministic stages invoke the branchTool/commitPushTool extracted pure helpers (ensureBranches; buildCommitMessage/stageChanges/commitAndPush) rather than tool.execute() — required because v1.38 Tool.execute needs a full ToolExecutionContext (with required observe) not constructible in step scope; functionally identical + ADR-0001-compliant. (2) a single asLinkedStep helper relaxes only the unused inputData type link at the pre-existing state-driven step seams (uses `any` type params, eslint-disable-commented, with rationale)."
+
+recommendations:
+  immediate: []
+  future:
+    - action: "Run the IV1 happy-path against a live fixture repo (needs GITHUB_TOKEN + model key) and confirm IV4 step-graph render in Studio once a dev environment is available."
+      refs: ["src/mastra/workflows/develop-story/develop-story-workflow.ts"]
+    - action: "Follow-on stories replace the stubs/single-pass behaviour: review-skip (10.2), real surface-map + bounded develop loop (10.3), qa-story→qa-fix loop (10.4), full lite-mode AC-count classification (10.5)."
+      refs: ["src/mastra/workflows/develop-story/steps/resolve-story-step.ts", "src/mastra/workflows/develop-story/steps/detect-lite-mode-step.ts"]

@@ -1,0 +1,73 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+.mastra/
+
+# Environment
+.env
+.env.local
+.env.*.local
+.env.bak*
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Transient develop/QA pipeline state artifacts
+# Only the transient state dir is ignored — tracked .claude/ content
+# (settings.json, the skills symlink) stays version-controlled per NFR3/CR1.
+.agents/state/
+.claude/state/
+
+# task.64 — zero-token e2e runner output (npm run e2e:file). The committed baselines live under
+# src/mastra/evals/e2e/*.baseline.json; only this runtime report dir is ignored.
+.e2e/
+# task.65 — machine-readable aggregate the trend reporter writes for CI artifact upload
+# (npm run e2e-report -- --json > e2e-aggregate.json). The committed trend is docs/testing/e2e-trend.jsonl.
+e2e-aggregate.json
+# task.126 — lcov coverage report written by the coverage gate (npm run test:coverage). Regenerated on
+# every run; the baseline + threshold are documented in docs/architecture/concepts/tech-stack.md instead.
+coverage/
+
+.plans/
+
+# Mastra Studio generated database artifacts (created at runtime by Studio)
+src/mastra/public/*.db
+src/mastra/public/*.duckdb
+src/mastra/public/*-memory.db
+# SQLite (LibSQL) and DuckDB write-ahead / shared-memory sidecar files
+src/mastra/public/*.db-shm
+src/mastra/public/*.db-wal
+src/mastra/public/*.db-journal
+src/mastra/public/*.duckdb.wal
+src/mastra/public/*.duckdb-wal
+# Repo-root runtime DBs created when the pipeline runner (`npm run pipeline`, scripts/pipeline.ts)
+# imports the real Mastra from cwd=repo-root (storage is `file:./mastra.db` relative to CWD).
+/mastra.db
+/mastra.db-shm
+/mastra.db-wal
+/mastra.db-journal
+/observability.duckdb
+/observability.duckdb.wal
+/observability.duckdb-wal
+
+# Python bytecode cache (skill helper scripts)
+__pycache__/
+*.pyc
+
+# graphify knowledge-graph output — regenerated locally via /graphify (large graph.json,
+# GRAPH_REPORT.md, cache). Machine-local, not a shared artifact.
+graphify-out/

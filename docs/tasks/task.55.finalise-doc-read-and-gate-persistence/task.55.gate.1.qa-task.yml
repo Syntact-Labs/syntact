@@ -1,0 +1,51 @@
+schema: 1
+task: 'task.55.finalise-doc-read-and-gate-persistence'
+task_title: 'Finalise reliability — doc-body read access + durable QA gate artifact'
+gate: PASS
+status_reason: 'All implementation phases (1–4) verified; tsc clean, 1240/1240 unit tests, harness 55/56 (sole failure a pre-existing load-flaky perf budget, green in isolation). Adversarial diff code review found zero correctness bugs. Additive, no schema/policy change.'
+reviewer: 'QA Engineer'
+updated: '2026-06-29T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+  reason: null
+  approved_by: null
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 1295
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/secrets/crypto surface. Additive readFileTool registration resolves the per-run clone via the existing FR6-guarded, contained workspace filesystem (NFR9) — no host process, no new path exposure. Diff scan found no secret/token/debug leaks.'
+  performance:
+    status: PASS
+    notes: 'persistGateOnce is idempotent (one gate-file write per cycle, keyed by cycleNum) — replaces, not adds to, the prior two write sites; no extra I/O. readFileTool adds one bounded file read at finalise.'
+  reliability:
+    status: PASS
+    notes: 'Closes the four post-gate onHaltAt gate-write-misses so loadFinaliseGate always finds the cycle gate (with nfr_validation) instead of degrading to verdict-only fallback. Resume Artifact Contract (Step 11) preserved; code review confirmed no double-write or stale/partial write at suspend boundaries.'
+  maintainability:
+    status: PASS
+    notes: 'Single idempotent choke point collapses scattered writes; clear task.55-tagged comments. New coverage: instruction-templates Phase-2 specs + qa-loop-body-step harness Scenario F (round-trip) + Scenario A negative boundary; byte-equivalence baseline kept in sync.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Run the live dogfood end-to-end PASS-path proof (commits *.implementation.*/*.gate.*/*.dod.* with format:check green) to close task.53.bug.4 / issue #288.'
+      refs: ['scripts/dogfood-task1-run.sh']
+    - action: 'Optional: the exit-path (≈1132) and Step-11 (≈1338) persistGateOnce calls are provable no-ops (the entry/convergence calls already persisted). Author kept them as Resume-Artifact-Contract markers — defensible; remove only if reducing surface is preferred.'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: CONDITIONAL
+  conditions:
+    - 'Live dogfood PASS-path proof is the acceptance gate for closing the task.53 residual; merge of the code change itself is unconditionally safe (additive, fully reverted by git revert).'

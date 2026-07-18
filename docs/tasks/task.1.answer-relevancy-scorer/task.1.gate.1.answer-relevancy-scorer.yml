@@ -1,0 +1,29 @@
+schema: 1
+story: "task.1.answer-relevancy-scorer"
+gate: PASS
+status_reason: "Additive wiring of answerRelevancyScorer (@mastra/evals/scorers/prebuilt) — all required success criteria met and verified: registered, dependency exercised, no regression, tsc --noEmit exit 0, mastra build successful, clean Studio boot. Live scorer execution was explicitly optional; the scorer is prebuilt library code so wiring/config correctness is fully covered by type-check + build + boot."
+reviewer: "develop-task pipeline (qa-task, standard mode)"
+updated: "2026-06-04T08:30:00Z"
+
+waiver: { active: false }
+
+top_issues: []
+
+evidence:
+  tests_reviewed: 0
+  risks_identified: 3
+  notes: "No automated test runner (project-wide constraint). Verification = tsc + mastra build + clean dev boot + registration/regression check. Risks (subpath resolution, model/key, version drift) all LOW and covered by the build/type gates."
+
+nfr_validation:
+  type_safety: { status: PASS, notes: "tsc --noEmit exit 0 on branch" }
+  additive_registration: { status: PASS, notes: "CR2 — only scorers map key added; no existing entry mutated" }
+  secrets: { status: PASS, notes: "no secrets introduced; reuses GOOGLE_API_KEY contract" }
+  api_correctness: { status: PASS, notes: "createAnswerRelevancyScorer signature + subpath export verified against installed package" }
+
+recommendations:
+  immediate: []
+  future:
+    - action: "Optionally exercise the scorer's actual scoring run once a test runner / eval harness exists"
+      refs: ["src/mastra/scorers/answer-relevancy-scorer.ts"]
+    - action: "Consider retiring the heuristic weatherScorer now that a real scorer is registered"
+      refs: ["src/mastra/scorers/weather-scorer.ts"]

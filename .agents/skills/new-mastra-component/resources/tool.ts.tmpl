@@ -1,0 +1,28 @@
+// Pure, dependency-injected logic for the {{name}} tool.
+//
+// Relative-import-free on purpose (node:test caveat): collaborators are INJECTED and the
+// error class is defined locally, so this module runs directly under
+// `node --experimental-strip-types --test` without resolving sibling modules or loading
+// @mastra/core. See references/strip-types-testing.md.
+
+export class {{Name}}Error extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = '{{Name}}Error';
+  }
+}
+
+export interface {{Name}}Args {
+  // TODO: the typed inputs the helper needs.
+  // Inject every external collaborator (client/fs/git) as an optional field with a default,
+  // so the spec can pass a fake — e.g. `run?: (args: string[]) => Promise<string>`.
+}
+
+export interface {{Name}}Result {
+  // TODO: the typed result shape.
+}
+
+export async function {{name}}(args: {{Name}}Args): Promise<{{Name}}Result> {
+  // TODO: implement. Throw {{Name}}Error on invalid input or runtime failure.
+  throw new {{Name}}Error('not implemented');
+}

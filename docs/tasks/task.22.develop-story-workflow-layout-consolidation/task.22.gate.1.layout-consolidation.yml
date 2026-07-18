@@ -1,0 +1,46 @@
+schema: 1
+task: 'task.22.develop-story-workflow-layout-consolidation'
+task_title: 'Consolidate develop-story under pipelines/ + neutralise the shared pipeline/ layer'
+gate: PASS
+status_reason: 'Behaviour-preserving structural move + import sweep. Zero dangling imports, durable state schema untouched, 935/935 tests + 12/12 touched harnesses green, develop-task path byte-equivalent.'
+reviewer: 'QA Engineer'
+updated: '2026-06-20T11:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 935
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/secret/credential logic changed. resolve-credentials-step / resolve-tracker-step only re-typed getInitData() from DevelopStoryInput → neutral PipelineInput; NFR8 (reference-only, requestContext for live secrets) behaviour identical. No secrets in diff.'
+  performance:
+    status: PASS
+    notes: 'Pure file move + import rewire — no runtime code path changed. Zero performance impact.'
+  reliability:
+    status: PASS
+    notes: 'Byte-equivalent: developStoryWorkflow runtime input schema unchanged (storyDescriptor now supplies developStoryInputSchema via the 15.1 seam; factory fallback is the neutral schema). Rollback = revert the single commit. develop-task + develop-story suites + 12 harnesses all green.'
+  maintainability:
+    status: PASS
+    notes: 'Improved — one directory per pipeline (symmetry with develop-task); generic pipeline/ production code is now work-item-neutral; unblocks the task.23 resolve dedup.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'task.23 — collapse the duplicated resolve logic (resolveStoryRef / resolveTaskRef) now that both sit in symmetric pipelines/ locations.'
+      refs: ['src/mastra/pipelines/develop-story/resolve-story.ts', 'src/mastra/pipelines/develop-task/resolve-task.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

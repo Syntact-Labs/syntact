@@ -1,0 +1,58 @@
+schema: 1
+story: '11.1'
+story_title: 'Snapshot persistence on existing LibSQL store'
+gate: PASS
+status_reason: 'Verification-only story — all ACs and IVs independently confirmed. The @mastra/core 1.38.0 default shouldPersistSnapshot=()=>true already persists snapshots for every status on the existing LibSQL composite store; a live run wrote a snapshot row to mastra.db with no pre-existing table altered. No source code changed; no migration introduced.'
+reviewer: 'QA Engineer'
+updated: '2026-06-10T18:05:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-24T18:05:00Z'
+
+evidence:
+  tests_reviewed: 0
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2]
+    ac_gaps: []
+  iv_covered: ['IV1', 'IV2', 'IV3']
+  notes: >-
+    No unit tests added — verification-only outcome (no pure predicate extracted),
+    consistent with the project strip-types testing boundary (@mastra/core does not
+    load under node --experimental-strip-types; workflow/index files are tsc-verified).
+    Primary verification is harness-level and was independently re-confirmed by QA.
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: >-
+      NFR8 boundary intact — snapshot payload carries the opaque credentialsRef only;
+      no raw token material (scanned ghp_/sk-/AIza/api_key/token patterns — none found).
+      Resolved tokens remain on ephemeral requestContext, never serialised.
+  performance:
+    status: PASS
+    notes: 'No performance surface — engine-owned snapshot persist on existing store; default predicate unchanged.'
+  reliability:
+    status: PASS
+    notes: >-
+      Durability mechanism confirmed: default shouldPersistSnapshot=()=>true persists for all
+      statuses (incl. suspended + preserved-HALT/bailed). cleanup hooks preserve (never delete)
+      snapshots on HALT/suspend. Snapshot row written and queryable in mastra.db.
+  maintainability:
+    status: PASS
+    notes: >-
+      Zero source change — no new store, no migration, no alteration of existing tables (33 tables
+      identical before/after). Additive framework table only (mastra_workflow_snapshot). No ADR 0001
+      regression (no lock/advance-pipeline machinery reintroduced).
+
+recommendations:
+  immediate: []
+  future:
+    - action: >-
+        Story 11.2 (kill-and-resume) should drive an end-to-end killed-process resume to exercise
+        durability beyond the initial-snapshot persist verified here.
+      refs: ['src/mastra/workflows/develop-story/develop-story-workflow.ts']

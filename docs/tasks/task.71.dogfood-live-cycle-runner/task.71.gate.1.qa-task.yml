@@ -1,0 +1,78 @@
+schema: 1
+task: 'task.71.dogfood-live-cycle-runner'
+task_title: 'One-command live dogfood cycle: reset → run → archive → trend'
+gate: PASS
+status_reason: >
+  All zero-token verification green (typecheck, lint, 1382 tests, e2e:file --check,
+  reset dry-run against the real remote). The adversarial diff review surfaced two
+  low-severity findings (CR-1 unguarded PR-list call; CR-2 duplicated budget
+  constants); both were fixed and re-verified in this same QA cycle. Two success
+  criteria (SC3 live archive/trend, SC5 bug.4 closure) are live-run-dependent and
+  explicitly deferred to the epic.16 live proof cycle — not gaps in this PR's scope.
+reviewer: 'QA (develop-task pipeline, Step 5)'
+updated: '2026-07-03T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1382
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+  traceability_matrix: 'docs/tasks/task.71.dogfood-live-cycle-runner/.summaries/qa-traceability-matrix.md'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: >
+      Authed dogfood URL is never logged (stdio: pipe + redacted catches); token
+      resolved via the resolveSecret tracker-auth seam, not hand-read env. Code
+      review confirmed no secret exposure. PR sweep is filtered to pipeline-headed
+      branches only (isPipelinePrHead, spec-pinned) so a human PR can never be closed.
+  performance:
+    status: PASS
+    notes: 'Zero-token composition; runner spawned as a child process. No hot paths.'
+  reliability:
+    status: PASS
+    notes: >
+      Reset now keeps every remote call within its documented no-throw / exit-3
+      contract after CR-1 fix; teardown guards each deletion; trend append is
+      idempotent by runId; archive naming is deterministic. Terminal work-item status
+      aborts (exit 3) before any mutation.
+  maintainability:
+    status: PASS
+    notes: >
+      Pure logic split into strip-types-safe *-core modules with specs (24 new tests);
+      budget defaults now single-sourced after CR-2 fix. Composes existing e2e
+      framework rather than forking it.
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Run the live task.1 cycle to satisfy SC3 and close task.53.bug.4 (SC5).'
+      refs: ['scripts/e2e/dogfood-cycle.ts']
+    - action: 'task.72 replaces the analytics placeholder print with `npm run live-report`.'
+      refs: ['scripts/e2e/dogfood-cycle.ts']
+
+code_review:
+  bugs_found: 1
+  cleanups_found: 1
+  blocking: 0
+  resolved_in_cycle: 2
+  notes: >
+    CR-1 (bug, low/med): listOpenDogfoodPrs() unguarded → wrapped in try/catch returning
+    exit 3 (dogfood-reset.ts). CR-2 (cleanup, low): DEFAULT_MAX_* hoisted into
+    dogfood-remote-core.ts, imported by both runner and cycle. Neither was a
+    high-confidence bug (so neither forced a gate), both fixed proactively.
+
+deployment_readiness:
+  staging: APPROVED
+  production: CONDITIONAL
+  conditions:
+    - 'SC3/SC5 require a live task.1 proof cycle (epic.16, opt-in real tokens) before the epic closes.'

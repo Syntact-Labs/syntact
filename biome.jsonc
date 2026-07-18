@@ -1,0 +1,35 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.0/schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["src/**/*.ts", "scripts/**/*.ts"] },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "complexity": {
+        // Harnesses deliberately wrap each test scenario in a lone `{ }` block to group
+        // and visually separate scenarios (23 such blocks across *.harness.ts). Off so the
+        // linter does not fight this intentional, repo-wide structuring convention.
+        "noUselessLoneBlockStatements": "off"
+      },
+      "style": {
+        // Non-null assertions (`!`) are an accepted, deliberate pattern in this codebase
+        // (mostly at framework/test boundaries). Off to keep the gate enforceable now;
+        // revisit as a follow-up cleanup if a stricter policy is desired.
+        "noNonNullAssertion": "off"
+      }
+      // `suspicious.noExplicitAny` is left at the recommended `warn` level on purpose: the
+      // three former eslint-disable sites carry explicit `biome-ignore` directives, and the
+      // remaining `any` warnings are a known, accepted backlog for a later cleanup pass.
+    }
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": { "quoteStyle": "single", "semicolons": "always" }
+  }
+}

@@ -1,0 +1,55 @@
+schema: 1
+task: 'task.122.unattended-job-intake-trigger'
+task_title: 'Unattended job-intake trigger for pipeline runs'
+gate: PASS
+status_reason: 'qa-fix cycle 1 resolved CR-1 (HIGH) and CR-2 (MEDIUM): GET /api/runs/:id now reads the raw persisted snapshot via storage and sources terminalReason/tokenUsage from context.__state. Cycle-2 re-review confirmed both resolved, no new bugs; full suite 1885/1885 (0 fail), typecheck + lint clean.'
+reviewer: 'QA Engineer'
+updated: '2026-07-17T15:55:48Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 25
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Routes inherit the task.119 auth provider (fail-closed under static-token); no secrets logged; zod-validated bodies; queue URL from env.'
+  performance:
+    status: PASS
+    notes: 'Non-blocking submission (detached run.start); status is a single workflow-agnostic storage read.'
+  reliability:
+    status: PASS
+    notes: 'CR-1 fixed — GET /runs/:id now reports the true terminal outcome (bail()ed non-acceptance → accepted:false; infra-error/budget-exceeded → inconclusive). Detached-run rejection routed to onError.'
+  maintainability:
+    status: PASS
+    notes: 'Pure @mastra/core-free helpers, thin route, 25 co-located tests incl. a CR-1 regression; thorough docs.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Live HTTP end-to-end contract test (submit → poll to terminal) against the file:// harness.'
+      refs: ['task.125']
+    - action: 'Concurrency cap on background execution.'
+      refs: ['task.127']
+
+bug_resolution:
+  bugs_fixed: 2
+  bugs_remaining: 0
+  fix_date: '2026-07-17'
+  total_iterations: 1
+  verification_method: 'Adversarial diff re-review + CR-1 regression test + full suite'
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

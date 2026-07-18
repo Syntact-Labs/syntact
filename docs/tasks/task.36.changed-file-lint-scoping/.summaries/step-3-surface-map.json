@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "step": 3,
+  "kind": "pre-develop-surface-map",
+  "created": "2026-06-25",
+  "summary": "Surface map for task.36 changed-file lint scoping. Extends task.34 Lint Gate.",
+  "files": [
+    { "path": "src/mastra/pipeline/gates/run-lint.ts", "note": "Pure helpers extractLintCommand / classifyLintRun; strip-types safe. Add changedLintFiles + substituteChangedToken here (or new lint-scope.ts)." },
+    { "path": "src/mastra/pipeline/gates/lint-gate.ts", "note": "runLintGate(runner, lintCommand); LintRunner=(cmd,args)=>Promise<{exitCode,stdout,stderr}>; LintGateVerdict; buildGateFromLintVerdict. Signature unchanged — receives substituted command." },
+    { "path": "src/mastra/pipeline/gates/run-lint.spec.ts", "note": "node:test + node:assert/strict; fake runner; add unit tests for new helpers here." },
+    { "path": "src/mastra/pipeline/gates/lint-gate.spec.ts", "note": "Test pattern template (fake runner factory)." },
+    { "path": "src/mastra/pipeline/loops/qa-loop-body-step.ts", "note": "Step 2e at ~lines 620-657. Currently: resolveLintPolicy(state.workItemDod,{failOnLint:false}); extractLintCommand; lintCmd = override ?? ['npm','run','lint']; runLintGate((cmd,args)=>runRepoCommand(sandbox,cmd,args), lintCmd). state.baseBranch in scope but NOT read. Add diff+substitute before runLintGate." },
+    { "path": "src/mastra/pipeline/state/work-item-dod.ts", "note": "WorkItemDoD.deterministicConstraints.lintCommandOverride?:string[], failOnLint?:boolean; resolveLintPolicy(dod,fallback)=>{lintCommandOverride?,failOnLint}. Document {{changed}} token in comments; likely no schema change." },
+    { "path": "src/mastra/pipeline/state/input-schema.ts", "note": "baseBranch: z.string().default('develop') ~line 26. Always set at runtime — safe-degrade on diff failure, not unset branch." },
+    { "path": "src/mastra/pipeline/loops/qa-loop-diff.ts", "note": "buildDiffPathspecs(workingDir,excludePaths) — HEAD-based precedent, NOT reused; task.36 uses base...HEAD." },
+    { "path": "src/mastra/pipeline/workspace/sandbox.ts", "note": "runRepoCommand(sandbox,command,args,opts?)=>CommandResult{exitCode,stdout,stderr} ~line 56. Run git diff via this seam." }
+  ],
+  "test_runner": "node:test + node:assert/strict (--experimental-strip-types); pure helpers, fake runner injection, no module mocking",
+  "key_finding_task34": "Naive scoping fails: repo lint scripts hardcode target (biome lint .); appending files (npm run lint -- <files>) still lints whole repo. Solution: pipeline computes base...HEAD changed set and substitutes a generic {{changed}} token the repo declares in lintCommandOverride.",
+  "initial_loop_state": { "total_checkboxes": 17, "checked": 0, "head": "893171867b7b2b5710072257c2e641d99182be28" }
+}

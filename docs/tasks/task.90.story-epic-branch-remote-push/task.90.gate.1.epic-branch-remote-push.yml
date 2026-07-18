@@ -1,0 +1,82 @@
+schema: 1
+task: 'task.90.story-epic-branch-remote-push'
+task_title: 'Push the parent epic branch to the remote before opening the story PR'
+gate: WAIVED
+status_reason: >-
+  Implementation is complete, sound, and independently code-reviewed clean (0 correctness bugs). Deterministic
+  proof is strong (4 pushBranch unit specs + fullspine harness now asserting the epic branch reaches origin
+  before the PR). The single open item — SC2, the LIVE `dogfood:cycle:story` acceptance proof — is WAIVED with
+  user approval: the harness proves the base ref is published pre-PR, and a real GitHub openPR against a present
+  base is standard behavior, so residual risk is very low; the live run is outward-facing/heavyweight and was
+  intentionally accepted-in-lieu-of by the user.
+reviewer: 'QA Engineer'
+updated: '2026-07-09T11:30:00Z'
+
+top_issues:
+  - id: QA-90-1
+    severity: medium
+    status: waived
+    finding: >-
+      SC2 (live `npm run dogfood:cycle:story` from a clean reset opens a real PR) is unproven. The deterministic
+      file:// fullspine harness proves the epic branch is pushed to origin before the PR, but it stubs openPR, so
+      it cannot confirm a real GitHub openPR succeeds against the pushed base — the exact reported 422 regression.
+    suggested_action: >-
+      WAIVED — user accepted the deterministic proof (harness proves base ref published pre-PR; real openPR against
+      a present base is standard). The live dogfood run remains available as an optional post-merge confidence check.
+    suggested_owner: dev
+
+waiver:
+  active: true
+  reason: >-
+    SC2's live `dogfood:cycle:story` acceptance proof is outward-facing (resets + pushes to the syntact-dogfood
+    sandbox, opens real PRs) and multi-LLM-costly. The deterministic file:// fullspine harness proves the exact
+    fixed behavior (epic branch on origin before the PR); a real openPR against a present base ref is standard
+    GitHub behavior, so residual risk is very low. User elected to accept the deterministic proof.
+  approver: 'gamaroff@gmail.com (user, via develop-task pipeline decision 2026-07-09)'
+
+quality_score: 90
+
+evidence:
+  tests_reviewed: 6
+  phases_verified: '3/3 (deterministic; live proof deferred)'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: [3]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: >-
+      NFR8 preserved — `pushBranch` scrubs the token from any push error and, critically, omits `--set-upstream`
+      on the credentialed (authed-URL) path so the token-bearing URL is never persisted into .git/config. Verified
+      empirically and by a dedicated spec.
+  performance:
+    status: PASS
+    notes: 'One extra idempotent ref push per story run; no-op when the remote ref already matches. Negligible.'
+  reliability:
+    status: PASS
+    notes: >-
+      openPRHook non-blocking contract (FR16) preserved. Diverged-remote-ref push hard-fails loudly (documented in
+      Risk Assessment) rather than silently no-op. PR-miss now loud + recorded (console.warn + report note).
+  maintainability:
+    status: PASS
+    notes: >-
+      `pushBranch` mirrors `commitAndPush`/`pushExisting` shape, thoroughly commented (incl. the HEAD-vs-ref trap and
+      NFR8 rationale). 4 unit specs + harness assertion. Stale harness header comment corrected.
+
+recommendations:
+  immediate:
+    - action: 'Run the live dogfood story cycle from a clean reset to close SC2, or record a user-approved waiver.'
+      refs: ['docs/tasks/task.90.story-epic-branch-remote-push/task.90.story-epic-branch-remote-push.md']
+  future:
+    - action: >-
+        Phase-2 PR-miss side-effects (warn/report-note) are executed by the fullspine harness but not asserted
+        (create-pr-step cannot load under --experimental-strip-types; harness tears down the per-run clone). Accept
+        as-is; a fragile side-effect assertion is not worth the coupling.
+      refs: ['src/mastra/pipeline/steps/create-pr-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions:
+    - 'SC2 live proof waived (user-approved); optional post-merge dogfood run available as a confidence check.'

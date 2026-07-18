@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.115.qa-loop-body-decomposition'
+task_title: 'Behavior-preserving decomposition of the QA-loop body god-function'
+gate: PASS
+status_reason: 'All 6 phases and 12 extraction units landed with zero regressions across every commit; full 3-runner gate green; diff code review found no correctness bugs, only one low-severity advisory cleanup.'
+reviewer: 'QA Engineer'
+updated: '2026-07-15T17:40:25Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 98
+
+evidence:
+  tests_reviewed: 1882 # 1801 specs + 81 harness tests, all green this cycle
+  phases_verified: 6/6
+  trace:
+    phases_covered: [0, 1, 2, 3, 4, 5, 6]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No security-relevant surface touched — pure internal control-flow refactor of an already-reviewed QA loop step. No new external inputs, no new trust boundaries, no secrets handling changed.'
+  performance:
+    status: PASS
+    notes: 'No performance claim in scope (task doc explicitly states none required). Ctx-construction-per-call-site adds trivial object-literal overhead (~16-20 fields), negligible against the LLM-call-dominated cost of a QA cycle.'
+  reliability:
+    status: PASS
+    notes: 'Zero regressions across 12 extraction commits, each independently gated with the full 3-runner suite (npm test 1801/1801, npm run harness 81/81, e2e --check 16/16 scenarios). One real regression (unit 1, a stale-read window in the cycle counter) was caught live by e2e --check, root-caused, and fixed before commit — the fix pattern was then explicitly checked for and avoided in every subsequent unit. Final full verification pass after all 12 units: all three runners green.'
+  maintainability:
+    status: PASS
+    notes: 'The stated goal — reducing a 1,475-line, 78%-of-file inline closure (c0 cohesion 0.05) to 12 named, independently reviewable phase functions plus a thin orchestrator — is achieved. PhaseResult discriminated union and QaCycleContext give the halt/suspend/terminal control flow and per-cycle state explicit, typed shape where it was previously implicit closure-local sharing. One largest unit (runCodeReviewPhase, 270 raw lines) is slightly over the ~250-line soft target in §9, but 112 of those lines are documentation comments — actual code is ~158 lines, well within bounds. Minor: the 12 ctx-construction call sites repeat the same ~16-field boilerplate verbatim (code review CR-1, low severity, non-blocking) — a natural low-risk follow-up, not a defect.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Factor the shared QaCycleContext fields (state, setState, requestContext, reportPath, epicId, storyId, workItemKind, workingDir, cycleNum, gate, trackerAdapter, trackerIssueRef, onHaltAt, persistGateOnce, resolved, qaFixFilesModified) repeated across all 12 ctx-construction call sites into a shared builder (e.g. baseCycleCtx()) to reduce duplication risk on future edits.'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.ts']
+    - action: 'Consider promoting individual phase-function cores to pure, @mastra/core-free siblings (per-PR npm test gating) now that the 12 units have stable, reviewed boundaries — explicitly deferred as out of scope by the task doc itself.'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

@@ -1,0 +1,67 @@
+schema: 1
+task: 'task.88.gate-determinism-full-matrix'
+task_title: 'Gate-determinism study: full model×fixture matrix + DeepSeek propagation arm'
+gate: PASS
+status_reason: 'qa-fix cycle 1 corrected both data-vs-claims defects (§4d now reports the substantive CONCERNS×5 matching the committed row; the propagation "proven" overclaims softened to the SC1-fallback outcome across description/Benefits/§8) and added an allNonAccepting-semantics note. SC1–SC5 met; study is internally consistent with its committed data; non-suppression holds on every substantive cell.'
+reviewer: 'QA Engineer'
+updated: '2026-07-08T11:35:00Z'
+
+top_issues:
+  - id: DOC-1
+    severity: medium
+    finding: '§4d "all cosmetic" claim contradicted committed row substantiveConcerns:5.'
+    suggested_action: 'Rewrite §4d to report a substantive CONCERNS×5 and reframe the cross-model divergence.'
+    suggested_owner: dev
+    status: closed
+    fixed_date: '2026-07-08'
+  - id: DOC-2
+    severity: low
+    finding: 'Frontmatter description / Benefits / §8 asserted DeepSeek propagation "is proven".'
+    suggested_action: 'Soften to the SC1-fallback outcome (empirically stable, not proven).'
+    suggested_owner: dev
+    status: closed
+    fixed_date: '2026-07-08'
+
+waiver:
+  active: false
+
+quality_score: 98
+
+evidence:
+  tests_reviewed: 13
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Fixtures/docs only; no secrets. Fixture code is illustrative, no live path.'
+  performance:
+    status: PASS
+    notes: 'N/A for a measurement study; live runs completed with 0 API skips.'
+  reliability:
+    status: PASS
+    notes: 'Held-constant inputs; pure-core spec 13/13; non-suppression holds on every substantive cell.'
+  maintainability:
+    status: PASS
+    notes: 'Data-vs-claims defects corrected in cycle 1; study now internally consistent; fixtures reproducible.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional: characterise the DeepSeek temp-0 reasoning-model residual at larger N to quantify its rate.'
+      refs: ['docs/testing/gate-determinism-study.md']
+
+bug_resolution:
+  bugs_fixed: 2
+  bugs_remaining: 0
+  fix_date: '2026-07-08'
+  total_iterations: 1
+  verification_method: 'Re-checked §4d prose against the committed trend row (substantiveConcerns:5); grep-verified no residual "all cosmetic" / propagation-"proven" overclaims; JSONL re-validated (29 rows).'
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

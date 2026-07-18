@@ -1,0 +1,22 @@
+import { createTool } from '@mastra/core/tools';
+import { z } from 'zod';
+import { {{name}} } from './{{name}}';
+
+// Thin wrapper: validate I/O with zod and delegate to the pure helper in `{{name}}.ts`.
+// Keep business logic OUT of here so the logic stays unit-testable under strip-types
+// (see references/strip-types-testing.md).
+export const {{name}}Tool = createTool({
+  id: '{{kebab-id}}',
+  description: 'TODO: one-line description of what this tool does.',
+  inputSchema: z.object({
+    // TODO: input fields — add a .describe() to each.
+  }),
+  outputSchema: z.object({
+    // TODO: output fields.
+  }),
+  execute: async (input) => {
+    // If this tool needs the per-run clone (FR21), take the second arg and resolve the
+    // working dir via repoRoot(requestContext) — never process.cwd(). See branch-tool.ts.
+    return {{name}}(input);
+  },
+});

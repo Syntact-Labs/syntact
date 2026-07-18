@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.15.develop-pipeline-tracker-status-transitions'
+task_title: 'Wire tracker status transitions & stage comments into the develop pipeline'
+gate: PASS
+status_reason: 'All 4 phases implemented via an extracted, tested wiring layer; 893/893 tests pass, tsc/lint/format clean; adapter transition contract verified; FR16 non-blocking preserved.'
+reviewer: 'QA Engineer'
+updated: '2026-06-19T08:30:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 893
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Comment bodies carry only PR URL / gate verdict / cycle number — no secrets. Error messages routed through the existing scrub()/nonBlocking guard. No new credential surface.'
+  performance:
+    status: PASS
+    notes: 'Adds a small number of non-blocking tracker calls per stage; negligible and off the critical control path.'
+  reliability:
+    status: PASS
+    notes: 'Every new call delegates to a non-blocking *Hook (FR16) — a throwing adapter logs-and-returns; transitionStatus silently skips on no-candidate-match (verified in both Jira and GitHub adapters). Asserted by tracker-stage-wiring.spec.ts.'
+  maintainability:
+    status: PASS
+    notes: 'Orchestration extracted into a single small, documented, type-strip-safe module (tracker-stage-wiring.ts) with 9 co-located unit tests. Steps stay declarative. Cycle markers/candidate lists centralised in tracker-hooks.ts.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional: thread the qa-fix commit hash into wireQaFixComment for a richer audit comment (currently omitted to avoid a host git call under NFR9). LOW.'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.ts']
+    - action: 'Optional: an end-to-end harness run against a stub tracker exercising the full In Progress → In Review → Done sequence across stages (the plan listed this as a nicety; unit coverage + verified adapter contracts already cover the success criteria).'
+      refs: ['src/mastra/pipeline/tracker/tracker-stage-wiring.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

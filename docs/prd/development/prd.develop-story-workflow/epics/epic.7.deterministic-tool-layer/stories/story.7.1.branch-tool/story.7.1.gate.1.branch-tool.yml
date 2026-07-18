@@ -1,0 +1,43 @@
+schema: 1
+story: '7.1'
+story_title: 'Branch tool (guarded epic-branch ensure + story-branch create)'
+gate: PASS
+status_reason: 'All 5 ACs and 3 IVs implemented and fully test-covered; all NFRs PASS; tsc clean; index.ts untouched (IV3). No issues at any severity.'
+reviewer: 'QA Engineer'
+updated: '2026-06-07T20:30:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-21T20:30:00Z'
+
+evidence:
+  tests_reviewed: 7
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5]
+    ac_gaps: []
+    iv_covered: ['IV1', 'IV2', 'IV3']
+    iv_gaps: []
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'No secrets read/logged (push/creds is Story 7.2); BranchToolError messages secret-free; prefix guards reject malformed refs before any mutation.'
+  performance:
+    status: PASS
+    notes: 'Minimal git plumbing; every mutation gated by a cheap show-ref check; no network, no loops.'
+  reliability:
+    status: PASS
+    notes: 'Idempotent by construction; branchExists swallows only the clean absent exit; post-ensure epic re-check throws rather than basing story on develop.'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors provision.ts/re-materialize.ts/git-auth.ts/weather-tool.ts patterns; relative-import-free core; co-located spec; documented baseBranch! rationale.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Wiring into a workflow / composition root is deferred to Epic 10 (control flow) — out of scope for this story.'
+      refs: ['src/mastra/index.ts']

@@ -1,0 +1,45 @@
+schema: 1
+story: '10.2'
+story_title: 'Conditional review-skip via .branch()'
+gate: PASS
+status_reason: 'All ACs and IV1–IV3 fully covered; tsc clean, 455/455 tests pass (14 new), no code-quality or NFR concerns. Additive, well-scoped change mirroring established step patterns.'
+reviewer: 'QA Engineer'
+updated: '2026-06-10T00:00:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-24T00:00:00Z'
+
+evidence:
+  tests_reviewed: 14
+  risks_identified: 0
+  trace:
+    ac_covered: ['main', 'branch-exclusive', 'IV1', 'IV2', 'IV3']
+    ac_gaps: []
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'No auth/secrets/crypto. Pure logic + two injectable file reads; no network I/O.'
+  performance:
+    status: PASS
+    notes: 'Two synchronous reads; short-circuit on non-promoted status avoids the directory scan. No agent invocation.'
+  reliability:
+    status: PASS
+    notes: 'Unresolved Phase-0 returns a blocking { ok: false } outcome (no throw, mirrors reviewStoryStep). .branch() predicates are a total partition (=== true / !== true) — exactly one arm runs for any value incl. unset; run-review is the safe default.'
+  maintainability:
+    status: PASS
+    notes: 'Additive to state + shared tool (raw status unchanged, no caller regression). Mirrors story-status/branch pure-helper + step-wrapper split. Decisions documented in Dev Agent Record (plan staleness, .ts import extensions, asLinkedStep).'
+
+observations:
+  - note: 'review-skip-check-step.ts, skip-review-step.ts, and the develop-story-workflow.ts .branch() wiring are tsc-verified-only (no runtime spec) — an intentional, documented consequence of the strip-types spec-runner constraint (@mastra/core cannot load under it). The logic-bearing helper computeReviewSkip IS unit-tested (5 scenarios) and IV3 covers the step files. Not a coverage gap.'
+    severity: low
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional: Studio path-render check (IV1 manual) — confirm skip→develop vs review-story→develop arms in the workflow graph during the next interactive Studio session.'
+      refs: ['src/mastra/workflows/develop-story/develop-story-workflow.ts']

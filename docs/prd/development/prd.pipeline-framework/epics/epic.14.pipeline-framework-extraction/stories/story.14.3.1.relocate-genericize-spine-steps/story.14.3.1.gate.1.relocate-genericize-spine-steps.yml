@@ -1,0 +1,50 @@
+schema: 1
+story: "14.3.1"
+story_title: "Relocate + genericize the develop-story spine step wrappers into pipeline/"
+gate: PASS
+status_reason: "Byte-equivalent relocation; all 4 ACs + 3 IVs satisfied with comprehensive evidence (tsc clean, 667 specs + 12 harnesses pass assertions-unedited, Task 7 layering grep returns nothing, CR2 schema byte-identical, write-persistence canary PASS, index.ts unchanged)."
+reviewer: "QA (qa-story, direct-tools — documented coverage 667 tests)"
+updated: "2026-06-15T00:00:00Z"
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: "2026-06-29T00:00:00Z"
+
+evidence:
+  tests_reviewed: 679   # 667 spec tests + 12 harnesses
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+    iv_covered: ["IV1", "IV2", "IV3"]
+  notes: >
+    AC1: 17 wrappers relocated into pipeline/{workspace/steps,tracker/steps,steps,loops}; resolve-story-step
+    stays story-side (AC3 exception) — 18 total accounted. AC2: Task 7 grep returns nothing over pipeline/**
+    (the 3 pre-existing gate/resume DevelopStoryState imports were also cleaned via type-identical repoint).
+    AC3: resolve-story-step is the lone story-flavoured step; other 17 carry no story module import. AC4:
+    workflow id 'develop-story-workflow' + wiring byte-identical; index.ts unchanged. IV1: 667 specs + 12
+    harnesses pass, assertions unedited. IV2: same developStoryWorkflow handle registered. IV3: gate
+    suspend/resume harnesses pass + write-persistence canary confirms extension-field writes persist.
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: "Pure module relocation — no auth/secret/crypto logic changed; credentialsRef handling untouched; no hardcoded secrets introduced."
+  performance:
+    status: PASS
+    notes: "Byte-equivalent runtime — no behavioural or hot-path change; only import paths + a relocated (value-identical) state schema."
+  reliability:
+    status: PASS
+    notes: "Suspend/resume payloads byte-identical (gate harnesses); error/halt paths unchanged; write-persistence verified (the failure mode the bare-base D1-a would have introduced is eliminated)."
+  maintainability:
+    status: PASS
+    notes: "Improves layering — spine steps now in pipeline/, Task 7 grep clean; single-source workItemPipelineStateSchema. Known debt (D2 agent imports, D3 tool imports, work-item-extension→qa-gate-output) is documented and explicitly deferred to 14.4."
+
+recommendations:
+  immediate: []
+  future:
+    - action: "14.4: genericize gate helpers + steps over <TState extends PipelineState> and remove D2/D3 agent/tool couplings + the work-item-extension→qa-gate-output edge."
+      refs: ["src/mastra/pipeline/gates/approval-gate-step.ts", "src/mastra/pipeline/state/work-item-extension.ts"]

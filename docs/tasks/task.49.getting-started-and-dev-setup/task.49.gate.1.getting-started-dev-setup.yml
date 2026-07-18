@@ -1,0 +1,54 @@
+schema: 1
+task: 'task.49.getting-started-and-dev-setup'
+task_title: 'New-developer getting-started guide + dev-environment setup script (incl. local Cognee)'
+gate: PASS
+status_reason: 'All 3 phases implemented and verified; 12/12 success criteria met; full gate green (1185 tests pass, typecheck/lint/sync-registry clean); additive-only with no breaking changes. The one high-confidence code-review finding was adversarially verified as a false positive.'
+reviewer: 'QA Engineer'
+updated: '2026-06-27T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 1185
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+  success_criteria_mapped: 12
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Script reads .env value-blind (never prints values); no secrets committed; cognee Setup doc uses placeholder API keys. No new attack surface (verify-and-guide only; never installs or writes global settings).'
+  performance:
+    status: PASS
+    notes: 'Dry-run measured 0.18s (< 2s criterion); Cognee health probe timeboxed with curl -m 3 so a missing server never hangs setup.'
+  reliability:
+    status: PASS
+    notes: 'Idempotent: .env created only when absent, verified non-clobber on re-run even after user edit. Exit non-zero only on the Node gate; guidance items exit 0. set -euo pipefail with grep || true guard verified. Rollback plan documented and additive.'
+  maintainability:
+    status: PASS
+    notes: 'setup-dev.sh mirrors the existing scripts/cognee-ingest-docs.sh conventions (strict mode, header-comment usage(), flag loop, >&2 logging); well-commented (ver_ge semver caveat, pipefail guard). Docs link rather than duplicate (no drift surface).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional cosmetic: quote $AGENT_SKILLS_DIR in the dry-run echo for style consistency (advisory; output-only, no functional impact).'
+      refs: ['scripts/setup-dev.sh']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []
+
+code_review:
+  bugs_found: 1
+  bugs_confirmed: 0
+  note: 'One high-confidence "bug" (usage() sed interval \{0,1\} claimed literal in BRE) was adversarially verified and REJECTED as a false positive — the interval is valid POSIX BRE in both BSD/macOS and GNU sed, and the --help output strips # prefixes correctly. Not promoted to top_issues.'
+  cleanups_found: 1
+  cleanups: ['scripts/setup-dev.sh: quote $AGENT_SKILLS_DIR in dry-run echo (advisory)']

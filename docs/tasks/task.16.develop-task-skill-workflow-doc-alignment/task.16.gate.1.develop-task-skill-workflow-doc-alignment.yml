@@ -1,0 +1,49 @@
+schema: 1
+task: 'task.16.develop-task-skill-workflow-doc-alignment'
+task_title: 'Align /develop-task skill ↔ workflow/code: docs, status-vocabulary, and deterministic lite-mode detection'
+gate: PASS
+status_reason: 'All 4 phases implemented and verified. 905 tests pass (incl. new normalizeStatus, lite-mode CLI, and prose-mention regression cases), tsc clean, lint clean. The task.14 → standard regression now passes via the approved parser-anchoring fix.'
+reviewer: 'QA Engineer'
+updated: '2026-06-19T11:20:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 905
+  phases_verified: 4/4
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/secrets/network surface. scripts/lite-mode.ts is strip-types-safe (no @mastra/core in load path), adds no dependency, reads a doc path and prints JSON only.'
+  performance:
+    status: PASS
+    notes: 'Pure functions + a dev-only CLI; no runtime hot path. The sliceSection fix is O(1) vs the prior indexOf and is strictly more correct.'
+  reliability:
+    status: PASS
+    notes: 'Detector rewire retains a prose fallback if the CLI is unavailable; Aggregation recomputes PIPELINE_MODE from booleans as defence-in-depth. Parser fix has a dedicated prose-mention regression spec.'
+  maintainability:
+    status: PASS
+    notes: 'Reduces drift: SKILL.md ↔ workflow cross-reference, normalizeStatus pinned against drift, lite-mode decision is now a single SSOT (the production parsers) rather than a prose copy. Cross-repo change released as agent-skills v0.15.3 and vendored.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional: extend the lite-mode CLI smoke spec with the real task.14 doc as a fixture to guard the prose-mention regression at the CLI layer (currently guarded at the parser layer in detect-lite-mode.spec.ts).'
+      refs: ['scripts/lite-mode.spec.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []
+
+notes:
+  - 'Scope deviation (user-approved, documented in task §9 + Implementation Record): the success criterion "no change to production parser logic" was intentionally deviated from — sliceSection/sliceSubsection in lite-mode-inputs.ts were fixed (one-line m.index anchoring). decideLiteMode is unchanged. This is a correctness fix with a regression test, not a gate concern.'

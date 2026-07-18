@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "step": "5-6",
+  "kind": "qa-traceability-mapper",
+  "created": "2026-06-25",
+  "matrix_file": "docs/tasks/task.36.changed-file-lint-scoping/.summaries/qa-traceability-matrix.md",
+  "criteria_mapped": 10,
+  "summary": "Traceability matrix for task.36 success criteria → code/tests. Functional criteria map to lint-scope.ts helpers + Step 2e wiring + harness E1-E6; code-quality criterion maps to strip-types spec + NFR9 injected runner + genericity guard."
+}

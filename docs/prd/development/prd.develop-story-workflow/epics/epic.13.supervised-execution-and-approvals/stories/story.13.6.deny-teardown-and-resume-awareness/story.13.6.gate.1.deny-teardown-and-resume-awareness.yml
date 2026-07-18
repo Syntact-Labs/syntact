@@ -1,0 +1,46 @@
+schema: 1
+story: '13.6'
+story_title: 'Deny/abort teardown + resume-detector awareness'
+gate: PASS
+status_reason: 'All 3 ACs and IV1–IV5 fully covered by 612/612 unit tests plus two passing end-to-end harnesses; tsc clean; additive-only diff with index.ts byte-identical to HEAD. No issues.'
+reviewer: 'QA Engineer'
+updated: '2026-06-12T16:30:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-06-26T16:30:00Z'
+
+evidence:
+  tests_reviewed: 612
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3]
+    ac_gaps: []
+  iv_covered: [1, 2, 3, 4, 5]
+  commands:
+    - 'node --experimental-strip-types --test "src/**/*.spec.ts" → 612/612 pass (14 in resume-gate-decision.spec.ts)'
+    - 'tsx deny-teardown.harness.ts → PASS (deny + abort teardown + NFR8)'
+    - 'tsx resume-represent.harness.ts → PASS (cold re-present + durability passthrough + gate guard + NFR8)'
+    - 'tsc --noEmit → exit 0 (clean)'
+    - 'git diff --quiet 3023f0a -- src/mastra/index.ts → unchanged (IV5)'
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'NFR8 no-leak asserted in both harnesses — a fake resolved git token is absent from serialized state, the snapshot, the re-presented pendingApproval payload, the report note, and the (forced) teardown warning logs. cleanupRun logs only error messages. No hardcoded secrets (FAKE_SECRET is a test sentinel).'
+  performance:
+    status: PASS
+    notes: 'No performance-sensitive paths added. The approval-aware branch short-circuits BEFORE the model-backed resume-detector agent, saving a model call on an approval re-present. Warm/cold resume budgets (Epic-11) are unchanged.'
+  reliability:
+    status: PASS
+    notes: 'Teardown is best-effort (sandbox.destroy() and rm in separate try/catch — a failed destroy still removes the dir). Re-present preserves suspendedFor/pendingApproval (never drops a request). Durability path byte-identical to Story 11.3 (IV4 regression guard).'
+  maintainability:
+    status: PASS
+    notes: 'Pure discriminators unit-tested (14 tests under strip-types), strip-types boundary respected, additive-only diff, mirrors existing patterns (resolveResumeChoice, approval-gate-step.harness). index.ts byte-identical to HEAD.'
+
+recommendations:
+  immediate: []
+  future: []

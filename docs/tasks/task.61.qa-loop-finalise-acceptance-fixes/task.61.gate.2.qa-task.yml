@@ -1,0 +1,53 @@
+schema: 1
+task: 'task.61.qa-loop-finalise-acceptance-fixes'
+task_title: 'Autonomous acceptance fixes (QA-loop escape + finalise gate discovery + agent doc-completion)'
+gate: PASS
+status_reason: 'Cycle-2 re-review: all three cycle-1 CONCERNS (F6-1/F6-2/F6-3 + the F6-4 cleanup) are FIXED in scripts/dogfood-task1-run.sh, cross-checked against run-outcome.ts classifyRunOutcome, with no new correctness bug introduced. The runtime fixes (F1/F2/F3) were already confirmed correct in cycle 1.'
+reviewer: 'QA Engineer'
+updated: '2026-07-01T09:55:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 95
+
+evidence:
+  tests_reviewed: 54
+  phases_verified: 4/4
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/crypto surface; script logs no secrets.'
+  performance:
+    status: PASS
+    notes: 'O(n) regex additions, no catastrophic backtracking. Script poll is a bounded 10s loop.'
+  reliability:
+    status: PASS
+    notes: 'F6-1 status-aware reconcile + F6-3 transient-curl tolerance resolve the cycle-1 reliability CONCERNS. F1 improves runtime reliability (legible terminals).'
+  maintainability:
+    status: PASS
+    notes: 'Runtime fixes covered by new unit + harness tests; script mirrors run-outcome.ts with a sync comment.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Post-merge: run scripts/dogfood-task1-run.sh poll against syntact-dogfood task.1 to live-validate; record as task.39.review.6.'
+      refs: ['scripts/dogfood-task1-run.sh']
+
+bug_resolution:
+  bugs_fixed: 3
+  bugs_remaining: 0
+  fix_date: '2026-07-01'
+  total_iterations: 1
+  verification_method: 'bash -n + functional checks (failed→exit1, success+concerns-unfixable→exit1, outermost-reason-wins) + independent re-review vs run-outcome.ts'
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

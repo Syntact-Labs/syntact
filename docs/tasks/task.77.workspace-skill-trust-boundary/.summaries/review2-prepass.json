@@ -1,0 +1,21 @@
+{
+  "step": "2-review-task",
+  "prepass_architecture": {
+    "alignment": "aligned",
+    "verdict": "all technical claims verified; cited line numbers accurate (skill-tools.ts:39-57 resolveRunSkills, :135-142 fragment, :66-105 skillTool, :107-128 skillReadTool; skill-adapter.ts:44-47 get, :35-43 list; six agents confirmed; review agents tool-free; ADRs 0001-0004 exist)",
+    "open_notes": [
+      "requestContext seeding site for skillTrust not pinned down; follow file-edit-tools.ts resolveRunFilesystem / bind-sandbox-step pattern",
+      "instruction-baselines.ts lives under pipeline/agents/ (task cites bare filename)"
+    ]
+  },
+  "prepass_codebase": {
+    "implementation_status": "not-started",
+    "verdict": "all 5 deliverables unbuilt; skillTrust zero hits outside doc; resolveRunSkills builds repo provider unconditionally (skill-tools.ts:53-56)",
+    "open_notes": [
+      "skill-tools.spec.ts does NOT exist yet (task labels it new/extended - OK)",
+      "harness IV1-IV3 (skill-tools.harness.ts:115-145) assert TODAY's unconditional/un-delimited behaviour; Phase 2/3 must UPDATE these assertions, not just add"
+    ]
+  },
+  "outcome": "READY TO IMPLEMENT",
+  "critical": 0, "important": 0, "optional": 3, "score": 9
+}

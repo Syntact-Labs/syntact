@@ -1,0 +1,48 @@
+schema: 1
+task: 'task.17.develop-pipeline-task-path-terminology'
+task_title: 'Reduce story-centric terminology on the generic develop-pipeline task path'
+gate: PASS
+status_reason: 'Tier A clarity pass delivered: clarifying comments at all generic resolvedStoryFile read sites + contained local renames. Zero behaviour change, durable schema byte-equivalent (empty diff), tsc clean, 905 full-suite + 456 pipeline specs pass. One LOW, non-blocking observation (qa-loop-body locals annotated rather than renamed — a documented, intentional scope decision).'
+reviewer: 'QA Engineer'
+updated: '2026-06-19T11:55:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 456
+  phases_verified: '3/3'
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No security surface touched — comments + local-identifier renames only; no secrets; no auth/crypto code involved.'
+  performance:
+    status: PASS
+    notes: 'No runtime behaviour change. Identifiers compile away; agent-prompt string literals byte-identical (only interpolated variable names changed).'
+  reliability:
+    status: PASS
+    notes: 'develop-story byte-equivalence preserved (durable work-item-extension.ts empty diff). Rollback trivial (revert cosmetic diff). Full + pipeline suites green.'
+  maintainability:
+    status: PASS
+    notes: 'Primary objective and clear net improvement — generic pipeline steps now read as work-item-generic; clarifying comments directly de-risk the task-14 class of concealed story-shaped assumptions.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'If the durable-field neutralisation is ever pursued, implement Tier B′ (additive optional resolvedWorkItemFile read as `resolvedWorkItemFile ?? resolvedStoryFile`, mirroring workItemBranch) — byte-equivalent under CR2. Do NOT do the destructive Tier B rename.'
+      refs: ['src/mastra/pipeline/state/work-item-extension.ts']
+    - action: 'Optionally complete the local-rename pass in qa-loop-body-step.ts (storyFileAbs/storyDirAbs/storyText/storyId → workItem*) in a dedicated follow-up; currently annotated rather than renamed to respect the byte-equivalence / low-risk guardrail. Module-helper params would need renaming in lockstep.'
+      refs: ['src/mastra/pipeline/loops/qa-loop-body-step.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

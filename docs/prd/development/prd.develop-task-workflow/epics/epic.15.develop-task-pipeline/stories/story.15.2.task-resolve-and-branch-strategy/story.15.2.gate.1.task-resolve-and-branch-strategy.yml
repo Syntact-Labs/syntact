@@ -1,0 +1,41 @@
+schema: 1
+story: '15.2'
+story_title: 'Task resolve step (docs/tasks + registry) + branch-from-develop strategy'
+gate: PASS
+status_reason: 'All 6 ACs fully implemented and test-covered; full suite 705/705 green, typecheck clean, diff scoped to new task files + additive generic edits with the story path byte-equivalent.'
+reviewer: 'QA Engineer'
+updated: '2026-06-17T04:40:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-07-01T00:00:00Z'
+
+evidence:
+  tests_reviewed: 705
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6]
+    ac_gaps: []
+
+nfr_validation:
+  _assessed: [security, performance, reliability, maintainability]
+  security:
+    status: PASS
+    notes: 'Pipeline-internals change, no auth/crypto surface. No hardcoded secrets. FR21 out-of-clone guard prevents reads outside the per-run clone.'
+  performance:
+    status: PASS
+    notes: 'Pure zod/node:path helpers; resolution is filesystem-glob bound, no hot path. No regressions in the 705-test suite runtime.'
+  reliability:
+    status: PASS
+    notes: 'HALT-before-side-effect (setState terminalReason:halt FIRST then bail) preserves the snapshot (D2). ensureStandaloneBranch is idempotent. Status gating HALTs on terminal/unexpected.'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors resolve-story conventions; co-located strip-types-safe specs (34 new + 4 ensureStandaloneBranch cases); ESM/named-export/zod-schema coding standards followed; ensureBranches body + its specs untouched.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Story 15.4 wires the task descriptor + workflow registration and supplies developTaskInputSchema via the inputSchema seam; Story 15.5 dogfoods to confirm the E2 escalation resolved with no local fork.'
+      refs: ['src/mastra/pipelines/develop-task/']

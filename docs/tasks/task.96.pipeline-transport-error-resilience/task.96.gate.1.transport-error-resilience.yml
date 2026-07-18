@@ -1,0 +1,73 @@
+schema: 1
+task: 'task.96.pipeline-transport-error-resilience'
+task_title: 'Pipeline resilience to transient model-API transport errors'
+gate: CONCERNS
+status_reason: 'All 6 success criteria implemented and fully covered by tests (1612/1612 + harness green). Adversarial diff code review surfaced one genuine correctness-robustness hole in the transport/validation classifier boundary (CR-1) plus a defensive guard (CR-2); no high-confidence blocking bug. Fixing CR-1/CR-2 before merge.'
+reviewer: 'QA Engineer'
+updated: '2026-07-10T09:30:00Z'
+
+top_issues:
+  - id: 'CR-1'
+    severity: medium
+    finding: >
+      isStructuredOutputValidationError (require-agent-object.ts:82) matches "structured output validation"
+      (SPACE) but generateStructured's own exhaustion throw (line 288) emits "structured-output validation
+      failed" (HYPHEN). The wrapped validation error is therefore NOT recognised, so isTransportError's
+      short-circuit `if (isStructuredOutputValidationError(err)) return false` does not fire for it. If the
+      embedded zod message carries a transport token, a genuine substantive validation failure could be
+      misclassified as transport → retried, then degraded to a graceful infra-error (masking a real fail).
+    suggested_action: 'Broaden the regex to /structured[- ]output (validation|schema)/i so both the space and hyphen forms are recognised; add a locking unit test.'
+    suggested_owner: dev
+  - id: 'CR-2'
+    severity: low
+    finding: >
+      withTransportRetry throws `lastErr` (undefined) if called with attempts < 1 — unreachable today
+      (default 4, no caller passes 0) but a silent `throw undefined` is an unpleasant failure mode.
+    suggested_action: 'Clamp attempts to at least 1 (Math.max(1, attempts)).'
+    suggested_owner: dev
+
+waiver:
+  active: false
+
+quality_score: 90
+
+evidence:
+  tests_reviewed: 46
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No new external surface. No secrets. The classifier reads error code/name/message only; no credential handling touched.'
+  performance:
+    status: PASS
+    notes: 'Bounded added latency documented (~3.5s over the default 4 attempts, capped 8s/attempt). Retry fires only on transport-classified errors; happy path is unchanged (first-call success does not sleep).'
+  reliability:
+    status: PASS
+    notes: 'Core resilience goal. Graceful infra-error terminal + preserve-return replaces an unhandled crash. classifyRunOutcome/e2e pre-gate/findings-stub correctly treat infra-error as inconclusive. All boundary-catch invariants verified by the reviewer (resolved always assigned, cycleNum not used in catch, output shape valid, .dountil exits).'
+  maintainability:
+    status: PASS
+    notes: 'One uniform seam API (generateStructuredResilient) replaces 12 ad-hoc call sites; enum-sync spec guards drift; comprehensive unit + harness coverage. Clear doc comments throughout.'
+
+recommendations:
+  immediate:
+    - action: 'Fix CR-1 (classifier regex hyphen hole) + add locking test'
+      refs: ['src/mastra/pipeline/agents/require-agent-object.ts', 'src/mastra/pipeline/agents/require-agent-object.spec.ts']
+    - action: 'Fix CR-2 (clamp withTransportRetry attempts to >= 1)'
+      refs: ['src/mastra/pipeline/agents/require-agent-object.ts']
+  future:
+    - action: 'Document at-least-once side-effect semantics of the outer transport retry for tool-mutating seams (qa-fix/develop) and the best-effort token-usage accounting on retry.'
+      refs: ['src/mastra/pipeline/agents/require-agent-object.ts']
+    - action: 'Document that the graceful infra-error TERMINAL transition is intentionally QA-loop-scoped (SC3); other stages get bounded retry (SC2) but a sustained blackout there still ends the run (per Non-goals).'
+      refs: ['docs/tasks/task.96.pipeline-transport-error-resilience/task.96.pipeline-transport-error-resilience.md']
+    - action: 'Consider stamping a minimal inconclusive live report in the run-e2e-live infra-error branch so trend aggregation never reads a stale accept-class report.'
+      refs: ['scripts/e2e/run-e2e-live.ts']
+
+deployment_readiness:
+  staging: CONDITIONAL
+  production: CONDITIONAL
+  conditions:
+    - 'Fix CR-1 and CR-2 (immediate recommendations) before merge.'

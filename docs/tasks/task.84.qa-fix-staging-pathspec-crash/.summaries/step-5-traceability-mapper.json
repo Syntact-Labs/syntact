@@ -1,0 +1,8 @@
+{
+  "step": "5-traceability-mapper",
+  "agent": "Explore",
+  "status": "ok",
+  "outcome": "Wrote qa-traceability-matrix.md mapping 9 Success Criteria to commit.spec.ts coverage",
+  "artifact": "docs/tasks/task.84.qa-fix-staging-pathspec-crash/.summaries/qa-traceability-matrix.md",
+  "sc_count": 9
+}

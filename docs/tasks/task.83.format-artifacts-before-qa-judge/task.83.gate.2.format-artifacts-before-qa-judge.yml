@@ -1,0 +1,53 @@
+schema: 1
+task: 'task.83.format-artifacts-before-qa-judge'
+task_title: 'Format pipeline-generated doc artifacts before the QA judge'
+gate: PASS
+status_reason: 'qa-fix cycle 1 closed the CR-1-1 FILENAME_TOKEN scope hole (now captures any-extension filenames so a consumer-source file disqualifies the gate) and applied the two low cleanups. Full suite 1535/0; harness 61/0; tsc + lint clean. No remaining issues.'
+reviewer: 'QA Engineer'
+updated: '2026-07-07T07:25:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 44
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No auth/crypto/secret surface; no new dependency; formatter via existing injected sandbox seam.'
+  performance:
+    status: PASS
+    notes: 'Pre-judge pass deterministic / zero-token; no-op on clean tree / detectFormatter none. Step 5b bounded by MAX_QA_CYCLES.'
+  reliability:
+    status: PASS
+    notes: 'formatGeneratedArtifacts swallows all errors (best-effort); Step 5b continue bounded — cycle 5 falls through to the normal terminal. No infinite-loop/stall risk.'
+  maintainability:
+    status: PASS
+    notes: 'CR-1-1 resolved; predicate now correctly scoped (any-extension filename tokens); +2 regression spec cases. Well-documented; 44 tests across the QA-loop/gate/format-artifact suites.'
+
+bug_resolution:
+  bugs_fixed: 1
+  bugs_remaining: 0
+  fix_date: '2026-07-07'
+  total_iterations: 1
+  verification_method: 'Automated tests (1535/0) + harness (61/0) + tsc + lint'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Run the deferred live dogfood:cycle --kind task under DeepSeek + Google to confirm the acceptance-path improvement empirically (manual, real-token).'
+      refs: ['docs/runbooks/live-e2e-dogfood-run.md']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

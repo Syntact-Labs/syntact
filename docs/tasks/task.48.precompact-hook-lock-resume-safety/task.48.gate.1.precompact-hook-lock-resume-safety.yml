@@ -1,0 +1,73 @@
+schema: 1
+task: 'task.48.precompact-hook-lock-resume-safety'
+task_title: 'PreCompact hook: snapshot resume state before removing the develop-pipeline lock'
+gate: PASS
+status_reason: 'All 5 success criteria met; regression test 3/3 green; adversarial review found no correctness bugs; vendored copies byte-identical to the released v0.17.1 bundle. Additive, no breaking changes.'
+reviewer: 'QA Engineer'
+updated: '2026-06-27T00:00:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 3
+  phases_verified: '3/3'
+  notes: >-
+    Cross-repo task. Canonical change + regression test live in agent-skills
+    (PR #161, v0.17.1). Evidence gathered here: agent-skills regression test
+    re-run (3/3 pass), full agent-skills suite previously 183/183, vendored
+    develop-pipeline-on-precompact.sh diff vs v0.17.1 bundle = identical,
+    adversarial diff review of the hook (no correctness bugs).
+  trace:
+    phases_covered: [1, 2, 3]
+    phases_with_issues: []
+  success_criteria:
+    - id: SC1
+      text: 'Snapshot exists after success OR kill, preserving current_step/branch/report_path/tracker'
+      status: PASS
+      note: 'Regression scenarios 1 (jq-absent kill) + 2 (success) both assert snapshot present with current_step intact.'
+    - id: SC2
+      text: 'Success-path pause flow unchanged (report + commit + push + comment + PIPELINE-PAUSE-SIGNAL)'
+      status: PASS
+      note: 'Scenario 2 asserts signal emitted + lock removed; flow code unchanged below the early snapshot write.'
+    - id: SC3
+      text: 'Simulated mid-run kill leaves snapshot though lock removed (regression test passes)'
+      status: PASS
+      note: 'Scenario 1 green: lock removed by EXIT trap, cp-fallback snapshot survives with current_step=4.'
+    - id: SC4
+      text: 'Phase 0b resume offers Resume from current_step from a pause_reason:precompact snapshot'
+      status: PASS
+      note: 'Snapshot writes halt_step alias; resume-detector-prompt updated to read pause_reason/paused_at + halt_step.'
+    - id: SC5
+      text: 'Vendored syntact copies match the agent-skills bundle after setup-consumer.sh'
+      status: PASS
+      note: 'diff of vendored develop-pipeline-on-precompact.sh vs agent-skills main (v0.17.1) = identical.'
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secrets/tokens/auth touched. Snapshot is a copy of the existing lock JSON (no new sensitive data). No new external calls.'
+  performance:
+    status: PASS
+    notes: 'One additional small file write per PreCompact pause (rare, pause-only path). Negligible; no hot-path impact.'
+  reliability:
+    status: PASS
+    notes: 'This is a reliability fix — closes the unlocked-and-unresumable window. Availability-first: snapshot guarded with || true so it never blocks compaction; cp fallback when jq absent.'
+  maintainability:
+    status: PASS
+    notes: 'Well-commented helper; PIPELINE_LOCK override mirrors advance-pipeline-lock.sh; covered by a dedicated regression test. Docs updated (hooks, pause, resume-detector).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Optional: emit a stderr note when BOTH jq and cp fail to write the snapshot (currently silent by design). Low value.'
+      refs: ['shared/resources/develop-pipeline-on-precompact.sh']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

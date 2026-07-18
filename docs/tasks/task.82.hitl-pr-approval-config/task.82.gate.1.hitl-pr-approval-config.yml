@@ -1,0 +1,60 @@
+schema: 1
+task: 'task.82.hitl-pr-approval-config'
+task_title: 'Easy-to-configure HITL for PRs (reuse pre-finalise gate)'
+gate: PASS
+status_reason: 'CR-1 fixed in cycle 1 (dogfood-cycle.ts now skips archiveAndAnalyse on a suspended run). Re-verified: typecheck, lint, and the full 1486-test suite green. No new issues in the delta.'
+reviewer: 'QA Engineer'
+updated: '2026-07-05T12:20:00Z'
+
+top_issues:
+  - id: CR-1
+    severity: medium
+    finding: 'On a suspended (exit 4) run the runner returns before writing .e2e/live.<scenario>.report.json, but dogfood-cycle.ts calls archiveAndAnalyse unconditionally — it then either warns "runner crashed before emitting one" (inaccurate) or re-archives/re-trends a stale prior-run report as if it belonged to this run.'
+    suggested_action: 'Skip archiveAndAnalyse when runnerCode === CYCLE_EXIT.suspended so a paused run does not process a missing/stale report.'
+    suggested_owner: dev
+    status: closed
+    fixed_date: '2026-07-05'
+
+waiver:
+  active: false
+
+quality_score: 100
+
+bug_resolution:
+  bugs_fixed: 1
+  bugs_remaining: 0
+  fix_date: '2026-07-05'
+  total_iterations: 1
+  verification_method: 'typecheck + lint + full test suite (1486/1486) + delta code review'
+
+evidence:
+  tests_reviewed: 24
+  phases_verified: 4/4
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: [3]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'No secret handling changed; gate payload carries context only (NFR8, unchanged). Gate names validated against approvalGateEnum; unknown throws (no injection surface). No new auth/crypto.'
+  performance:
+    status: PASS
+    notes: 'Pure plumbing; no hot-path or allocation change. resolveApprovalGates is O(n) over a tiny gate list.'
+  reliability:
+    status: PASS
+    notes: 'CR-1 fixed — suspended run now skips archiveAndAnalyse (no stale/absent report processed). Autonomous parity preserved.'
+  maintainability:
+    status: PASS
+    notes: 'Single shared resolver (no divergent parsing); explicit EXIT_SEVERITY documented; dedicated + extended specs. .ts import extension matches the established strip-types convention.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Manual real-token verification of the interactive approve/deny and dogfood --keep-branches PR-open paths (deferred [~] success criteria).'
+      refs: ['scripts/pipeline.ts', 'scripts/e2e/run-e2e-live.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

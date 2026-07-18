@@ -1,0 +1,7 @@
+{
+  "step": "5-6-qa-loop",
+  "subagent": "qa-traceability-mapper",
+  "produced": "qa-traceability-matrix.md",
+  "summary": "Mapped 13 ACs/IVs (AC1-AC3 + IV1-IV3 + sub-items) to relocated specs/harnesses at new pipeline/ paths. Move-only story; coverage = relocated co-located .spec.ts + .harness.ts.",
+  "status": "ok"
+}

@@ -1,0 +1,41 @@
+schema: 1
+story: "9.4"
+story_title: "qaFixAgent — targeted fixes per the gate"
+gate: PASS
+status_reason: "All 4 ACs fully covered and IV1–IV4 verified (live harness + tsc clean + 346/346 tests). Clean, well-tested implementation matching established sibling-agent patterns; no blocking or medium issues."
+reviewer: "QA Story Agent"
+updated: "2026-06-09T00:00:00Z"
+
+top_issues: []
+waiver: { active: false, reason: null, approved_by: null }
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 346
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: "NFR9 sandbox isolation enforced — every target-repo command routes through runRepoCommand/runTestsTool; no host node:child_process/execSync; requestContext guards throw if the sandbox handle is absent. No secrets in code. Verified live: po-owned issue skipped, edits ran inside the sandbox."
+  performance:
+    status: PASS
+    notes: "Pure reasoning node + pure helpers (prioritizeIssues O(n log n) stable sort). No performance-sensitive paths."
+  reliability:
+    status: PASS
+    notes: "blocker{halted,reason} structured-output contract; testStatus enum {pass,fail,none}; requestContext guards throw early. IV3 confirmed autonomous default (never halts on ambiguity)."
+  maintainability:
+    status: PASS
+    notes: "17 co-located unit tests (all green); agent/tool files verified by tsc --noEmit + throwaway harness (the established strip-types pattern). Matches 9.1–9.3 construction. Three clarificationSchema copies noted for wiring-epic consolidation (documented, matches precedent — not a defect)."
+
+recommendations:
+  immediate: []
+  future:
+    - action: "Consolidate the three identical clarificationSchema definitions (review-output.ts, qa-gate-output.ts, qa-fix-output.ts) into one shared module"
+      refs: ["src/mastra/agents/develop-story/qa-fix-output.ts"]
+    - action: "Epic 10 callers MUST pass structuredOutput.jsonPromptInjection=true AND a sufficient maxSteps (default 5 truncates the tool loop mid-pass) when invoking qaFixAgent.generate()"
+      refs: ["src/mastra/agents/develop-story/qa-fix-agent.ts"]

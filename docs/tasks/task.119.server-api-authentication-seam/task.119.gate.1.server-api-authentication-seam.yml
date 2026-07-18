@@ -1,0 +1,54 @@
+schema: 1
+task: 'task.119.server-api-authentication-seam'
+task_title: 'Server API authentication seam for the Mastra trigger surface'
+gate: PASS
+status_reason: 'Config-driven fail-closed auth seam implemented per spec and live-verified (401/200/open-metrics + prototype-key rejection). All success criteria met; full suite green; 3 low-confidence code-review hardening findings applied in-cycle.'
+reviewer: 'QA Engineer'
+updated: '2026-07-17T12:45:00Z'
+
+top_issues: []
+
+waiver:
+  active: false
+
+quality_score: 100
+
+evidence:
+  tests_reviewed: 12
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: >
+      Core goal met. Fail-closed when configured (unauth /api/* → 401, verified live); inert-by-default
+      preserves keyless local boot with a loud WARNING (visible, not silent). Token read from env (never
+      committed); no leak on the auth path. Hardened in-cycle: null-prototype tokens map (prototype-key
+      probes __proto__/toString → 401, verified live); accepted-credential headers made explicit and
+      documented. Exact-match bearer; blank/whitespace token rejected at resolve time.
+  performance:
+    status: PASS
+    notes: 'Auth is a per-request header check via the framework middleware; negligible overhead. Registration is additive/env-gated; unconfigured runtime is byte-identical to before.'
+  reliability:
+    status: PASS
+    notes: 'Rollback is env-only (unset token / mode=none → open surface restored, no code redeploy). resolveApiAuth throws actionable errors on misconfig (static-token w/o token, unknown mode).'
+  maintainability:
+    status: PASS
+    notes: 'Mirrors the established storage-backend/sandbox resolve-seam; dependency-free seam module keeps the co-located spec strip-safe; 12 unit tests pin precedence/inert-default/accept-reject/throw; deployment-contract §3a + SECURITY.md document the surface.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Formalise the HTTP boot-and-curl matrix (unauth 401 / auth 200 / open metrics) as an automated server-contract test.'
+      refs: ['docs/tasks/task.125.*']
+    - action: 'Optional: add a per-credentialsRef / multi-token authorization mode if staging needs multi-tenant RBAC.'
+      refs: ['src/mastra/server/auth-backend.ts']
+
+deployment_readiness:
+  staging: APPROVED
+  production: CONDITIONAL
+  conditions:
+    - 'Set SYNTACT_API_AUTH_MODE=static-token + SYNTACT_API_AUTH_TOKEN (or wire an SSO provider) before exposing :4111 — the default is intentionally open with a boot WARNING.'

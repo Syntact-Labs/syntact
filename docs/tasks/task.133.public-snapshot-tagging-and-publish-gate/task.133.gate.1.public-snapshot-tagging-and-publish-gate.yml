@@ -1,0 +1,85 @@
+schema: 1
+task: 'task.133.public-snapshot-tagging-and-publish-gate'
+task_title: 'Public snapshot tagging + publish divergence gate'
+gate: PASS
+status_reason: 'All 4 phases implemented and verified end-to-end. Both medium-severity code-review bugs (CR-1, CR-2) fixed in qa-fix cycle 1 and each verified by a dedicated regression test — the subset-warning path is now reachable for the first time. 22/22 integration assertions, 100% helper coverage, all four CI gates green.'
+reviewer: 'QA Engineer'
+updated: '2026-07-18T15:05:00Z'
+
+top_issues:
+  - id: CR-1
+    issue: '`git rm --cached` is all-or-nothing across its pathspecs, so a single absent PRIVATE_WORKFLOWS entry leaves ALL THREE staged; the `|| true` swallows the failure and the publish then aborts at the workflow-set gate with the misleading "Unexpected workflow set in snapshot". This makes the deliberately non-blocking MISSING/stale-allowlist path (review.2 Q1) unreachable in practice.'
+    severity: medium
+    finding: 'Verified: `git rm -n --cached <present> <absent>` prints "fatal: pathspec ... did not match any files" and removes nothing. With `--ignore-unmatch` it correctly removes the present entry.'
+    suggested_action: 'Add `--ignore-unmatch` to the `git rm --cached` invocation and drop the `2>/dev/null || true` masking, so an absent allowlist entry degrades to the intended MISSING warning rather than a misleading hard abort.'
+    suggested_owner: dev
+    status: closed
+    fixed_date: '2026-07-18'
+    verification: 'Dedicated regression test: published with `--source=<branch missing e2e-live.yml>`. Now warns naming the absent entry and CONTINUES (exit 0), with no "Unexpected workflow set" abort. 3/3 assertions pass; the same test fails on the pre-fix script.'
+  - id: CR-2
+    issue: 'Under `set -euo pipefail`, `TAG_NAME="$(... | grep ... | cut ...)"` aborts the script when grep matches nothing, so the explanatory "Could not derive a tag name" diagnostic immediately below is unreachable dead code.'
+    severity: medium
+    finding: 'Verified with an isolated repro: the guard branch never executes; the script exits 1 silently.'
+    suggested_action: 'Append `|| true` to the pipeline inside the command substitution so the empty-TAG_NAME branch can run and print its guidance.'
+    suggested_owner: dev
+    status: closed
+    fixed_date: '2026-07-18'
+    verification: 'Isolated repro of the fixed construct now reaches the guard and exits 2 with the diagnostic, where the pre-fix construct exited 1 silently.'
+  - id: CR-3
+    issue: 'The `--tag=` failure handler printed "(--tag= was given an empty value…)" for ANY helper failure, misdiagnosing a missing node, an unsupported Node version, or a corrupt helper as an operator typo.'
+    severity: low
+    suggested_action: 'Make the message generic; the helper already writes the specific cause to stderr.'
+    suggested_owner: dev
+    status: closed
+    fixed_date: '2026-07-18'
+    verification: 'Fixed opportunistically alongside CR-2 (same code region). Integration TEST 8 still confirms empty `--tag=` exits 2, with the helper stderr carrying the specific reason.'
+
+waiver:
+  active: false
+
+quality_score: 95 # all promoted issues closed and regression-verified; LOW advisories remain open
+
+bug_resolution:
+  bugs_fixed: 3 # CR-1, CR-2 (both promoted/blocking) + CR-3 (low, adjacent)
+  bugs_remaining: 0
+  fix_date: '2026-07-18'
+  total_iterations: 1
+  verification_method: 'Dedicated per-bug regression tests + full 22/22 integration suite + all four CI gates'
+
+evidence:
+  tests_reviewed: 1965
+  phases_verified: '4/4'
+  trace:
+    phases_covered: [1, 2, 3, 4]
+    phases_with_issues: [1, 2]
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Net improvement to the public boundary. The divergence gate is the only check evaluating the tree that actually ships, and it demonstrably blocks a cross-branch .gitignore leak (integration TEST 9). No secrets introduced; the pre-existing sensitive-file gate still fires (regression-verified with a root-level .db). Tag pushes are never forced, so a published pin cannot be silently moved.'
+  performance:
+    status: PASS
+    notes: 'Added work on a manual, low-frequency command: 2 node invocations (~50ms each) and 3 single-ref git operations. No measurable change to publish wall-time. Note the pre-push hook (full coverage suite) dominates any local push timing — unrelated to this change.'
+  reliability:
+    status: PASS
+    notes: 'The core lifecycle is sound and proven: the annotated tag is created before any exit path can fire `trap restore EXIT` and survives it (verified, including under SIGTERM); collisions abort as preconditions against both remote and local refs and are never force-moved; partial-push failure reports the exact recovery command. Three defects were found and fixed: a latent restore() stranding bug (during development) plus CR-1 and CR-2 (qa-fix cycle 1). CR-1 in particular means the stale-allowlist warning path is now reachable for the first time — the design was correct but previously unexercisable. Each fix carries a dedicated regression test that fails against the pre-fix script.'
+  maintainability:
+    status: PASS
+    notes: 'Helper at 100% line / 94.44% branch coverage across 32 specs, including 12 subprocess tests pinning the bash-facing CLI contract. Single-implementation constraint honoured — no parallel bash copy of the extracted logic. Rationale comments explain the non-obvious ordering and prefix-tagging decisions. CR-4 notes the workflow-set gate still hardcodes `ci.yml`, so PRIVATE_WORKFLOWS is not quite the sole source of truth it is documented to be (pre-existing; advisory).'
+
+recommendations:
+  immediate: []   # CR-1 and CR-2 fixed and regression-verified in qa-fix cycle 1
+  future:
+    - action: 'CR-4 — derive the expected workflow set from PRIVATE_WORKFLOWS instead of hardcoding `ci.yml`, so adding any workflow does not silently break publishing'
+      refs: ['scripts/publish-public.sh']
+    - action: 'CR-5 — `deriveTagName(explicit, today)` takes parameters in the opposite order to the documented CLI (`derive-tag <today> [explicit]`); both are strings, so transposition is easy'
+      refs: ['scripts/publish-public-helpers.ts']
+    - action: 'CR-6 — restore() no-ops onto a branch literally named HEAD when invoked from a detached HEAD'
+      refs: ['scripts/publish-public.sh']
+    - action: 'Build the snapshot from tracked files only (git archive / checkout-index) to remove the leak class at source rather than gating it'
+      refs: ['scripts/publish-public.sh']
+
+deployment_readiness:
+  staging: APPROVED
+  production: APPROVED
+  conditions: []

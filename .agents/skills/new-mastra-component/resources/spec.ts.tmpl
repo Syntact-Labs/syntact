@@ -1,0 +1,18 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+// Import the PURE helper with the `.ts` extension (required under --experimental-strip-types).
+// Never import the Mastra-wired export (createTool/Agent/createScorer) here — it won't load.
+// See references/strip-types-testing.md.
+import { {{name}}, {{Name}}Error } from './{{name}}.ts';
+
+test('{{name}}: TODO describe the behavior under test', async () => {
+  // Arrange — build inputs and inject fakes for any collaborators.
+  // Act
+  // const result = await {{name}}({ /* ... */ });
+  // Assert
+  // assert.equal(result. /* ... */);
+});
+
+test('{{name}}: throws {{Name}}Error on invalid input', async () => {
+  await assert.rejects(() => {{name}}({ /* invalid */ } as never), {{Name}}Error);
+});
